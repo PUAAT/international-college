@@ -1,0 +1,417 @@
+{
+  "generator": {
+    "name": "造島工坊 IsleForge",
+    "version": 1,
+    "createdAt": "2026-11-22"
+  },
+  "site": {
+    "title": "靜宜國際學院島",
+    "slug": "pu-international-college",
+    "tagline": "歡迎來到靜宜大學國際學院",
+    "author": "Alex PUGFLEP",
+    "audience": "老師與教育工作者",
+    "language": "zh-TW+en",
+    "mascot": {
+      "name": "尼莫",
+      "description": "熱帶魚、愛探險、背包包、國際生"
+    }
+  },
+  "islandType": {
+    "id": "life",
+    "name": "個人品牌島",
+    "description": "把你的作品、課程、服務與生活興趣，變成一個個可以逛的地點。"
+  },
+  "centerIsland": {
+    "name": "靜宜國際學院島",
+    "role": "中央廣場",
+    "description": "中央廣場：網站主人的自我介紹、聯絡方式，以及前往各地點的總覽。"
+  },
+  "extraLabel": "代表建築／物件",
+  "islands": [
+    {
+      "order": 1,
+      "id": "island-01",
+      "name": "寰宇管理學士學位學島",
+      "group": "管理、國際學院",
+      "intro": "",
+      "points": [
+        "跨文化管理人才培育",
+        "國際企業管理與行銷",
+        "英語能力訓練",
+        "國際學術交流及留學"
+      ],
+      "extra": "方濟樓",
+      "link": "https://b011.pu.edu.tw/app/index.php",
+      "material": "",
+      "materials": []
+    },
+    {
+      "order": 2,
+      "id": "island-02",
+      "name": "寰宇外語教育學士學位學程島",
+      "group": "教育、科技、國際學院",
+      "intro": "",
+      "points": [
+        "外語能力培養",
+        "雙語教育",
+        "數位教學與 AI 應用",
+        "SDGs 與跨文化合作",
+        "海外交換及實習"
+      ],
+      "extra": "方濟樓",
+      "link": "https://gflep.pu.edu.tw/",
+      "material": "",
+      "materials": []
+    },
+    {
+      "order": 3,
+      "id": "island-03",
+      "name": "智慧媒體與創新科技應用學士學位學程島",
+      "group": "媒體、科技、國際學院",
+      "intro": "",
+      "points": [
+        "新媒體內容製作",
+        "社群媒體行銷",
+        "人工智慧應用",
+        "大數據分析",
+        "物聯網與創新科技",
+        "全英語專業課程"
+      ],
+      "extra": "方濟樓",
+      "link": "https://imita.pu.edu.tw/",
+      "material": "",
+      "materials": []
+    }
+  ],
+  "theme": {
+    "style": "溫暖手繪插畫",
+    "font": "圓體",
+    "primary": "#2f7a6b",
+    "accent": "#d9792f",
+    "backgrounds": [
+      {
+        "name": "晨光",
+        "background": "#f6f0e4",
+        "default": true
+      },
+      {
+        "name": "海霧",
+        "background": "#dcebee",
+        "default": false
+      },
+      {
+        "name": "夜海",
+        "background": "#16222e",
+        "default": false
+      }
+    ],
+    "autoByTime": {
+      "enabled": true,
+      "day": "晨光",
+      "dusk": "海霧",
+      "night": "夜海",
+      "spec": "references/theme.md"
+    }
+  },
+  "features": [
+    {
+      "id": "search",
+      "name": "搜尋",
+      "description": "用關鍵字找島嶼與內容"
+    },
+    {
+      "id": "list",
+      "name": "地點清單",
+      "description": "不用 3D 也能讀完所有內容"
+    },
+    {
+      "id": "dayNight",
+      "name": "晝夜切換",
+      "description": "白天、黃昏、夜晚光線"
+    },
+    {
+      "id": "clock",
+      "name": "即時時鐘",
+      "description": "顯示目前時間與天色"
+    },
+    {
+      "id": "reducedMotion",
+      "name": "減少動態",
+      "description": "暫停動畫，保護容易暈眩的人"
+    },
+    {
+      "id": "guidedTour",
+      "name": "自動導覽路線",
+      "description": "按「開始導覽」鏡頭依序飛到每座島並跳出介紹卡，可暫停、上一站、下一站"
+    },
+    {
+      "id": "walkMode",
+      "name": "地面漫遊",
+      "description": "切到第一人稱走在島上與橋上，WASD／方向鍵或畫面方向鍵移動，拖曳環顧"
+    },
+    {
+      "id": "people",
+      "name": "小人物散步",
+      "description": "島上有小人物沿著道路走動，增加生活感"
+    },
+    {
+      "id": "npcTalk",
+      "name": "居民對話與交易",
+      "description": "點居民會停下來揮手聊天，可以用撿到的東西跟居民交換"
+    },
+    {
+      "id": "skyLife",
+      "name": "天空與海的動態",
+      "description": "雲朵飄移、鳥群飛過、帆船繞島、海浪起伏"
+    },
+    {
+      "id": "nightLights",
+      "name": "夜晚燈光",
+      "description": "天黑後路燈、窗戶、市集燈亮起，還有螢火蟲"
+    },
+    {
+      "id": "progress",
+      "name": "探索進度",
+      "description": "記錄看過哪些島（存在瀏覽器）"
+    },
+    {
+      "id": "quiz",
+      "name": "小測驗",
+      "description": "每座島或中央島的測驗題"
+    },
+    {
+      "id": "certificate",
+      "name": "完成證書",
+      "description": "全部完成後可下載或列印"
+    },
+    {
+      "id": "saveCode",
+      "name": "接關碼",
+      "description": "換電腦或手機時，用一串代碼接著玩"
+    },
+    {
+      "id": "dailyKey",
+      "name": "每日鑰匙",
+      "description": "每天可開寶箱的次數"
+    },
+    {
+      "id": "guide",
+      "name": "小嚮導問答",
+      "description": "從網站內容找答案並附出處，不需 API 金鑰"
+    },
+    {
+      "id": "music",
+      "name": "背景音樂",
+      "description": "使用者按下才播放，可關閉"
+    },
+    {
+      "id": "styleSwitch",
+      "name": "訪客切換畫風",
+      "description": "訪客可即時切換 4～6 種畫風（黏土、方塊、白模、藍圖…），島的形狀不變"
+    },
+    {
+      "id": "weatherBoard",
+      "name": "天氣看板小島",
+      "description": "島上立一面大看板，顯示即時天氣與五天預報（Open-Meteo 開放資料，免金鑰），點看板可放大、切換 22 縣市"
+    },
+    {
+      "id": "meteorShower",
+      "name": "流星雨",
+      "description": "夜晚不定時劃過流星，偶爾來一陣流星雨，可以按「🌠 許願」叫出一陣"
+    },
+    {
+      "id": "guestbook",
+      "name": "訪客留名",
+      "description": "訪客可以在島上留下暱稱和一句話，大家都看得到；留名存在你的 Google 試算表"
+    },
+    {
+      "id": "visitCounter",
+      "name": "訪客計數器",
+      "description": "畫面角落顯示累計多少人次來過、今天幾人；是真實數字，同一台裝置一天只算一次，連不上就不顯示"
+    },
+    {
+      "id": "paletteDeck",
+      "name": "訪客配色面板",
+      "description": "訪客可以從 24 組亮暗配色裡選自己喜歡的，選擇會記住；島的形狀不變"
+    },
+    {
+      "id": "seaGuide",
+      "name": "海龜接駁嚮導",
+      "description": "一隻大海龜沿著群島游動，背上載著小人物，靠岸時會把人接到下一座島"
+    }
+  ],
+  "rpgMode": {
+    "enabled": true,
+    "spec": "references/rpg-mode.md",
+    "npcRole": "島民嚮導",
+    "challenge": "「認識島主」三題，答案都在該地點介紹裡",
+    "rules": {
+      "firstVisit": 5,
+      "firstCorrect": 10,
+      "repeatCorrect": 2,
+      "firstClear": 10,
+      "passPerIsland": "2/3",
+      "centerUnlockStamps": 2
+    }
+  },
+  "livingWorld": {
+    "enabled": true,
+    "spec": "references/living-world.md",
+    "residentsPerIsland": 2,
+    "trade": true,
+    "dayNight": [
+      "day",
+      "dusk",
+      "night",
+      "auto",
+      "realtime"
+    ],
+    "sky": [
+      "clouds",
+      "birds",
+      "boats"
+    ],
+    "nightLights": true
+  },
+  "look": {
+    "spec": "references/look-and-feel.md",
+    "shape": {
+      "id": "snow",
+      "name": "冰雪群島"
+    },
+    "detail": {
+      "level": 4,
+      "name": "極致",
+      "requirement": "在精緻之上：每島至少 1 個會動的小機關（風車、水車、旗子、噴泉）、地面有色塊拼貼與陰影細節、島底岩層分層；需提供「低畫質」切換並在手機自動降級"
+    },
+    "animals": [
+      {
+        "id": "squirrel",
+        "icon": "🐿️",
+        "name": "松鼠",
+        "where": "land"
+      },
+      {
+        "id": "rabbit",
+        "icon": "🐰",
+        "name": "兔子",
+        "where": "land"
+      },
+      {
+        "id": "duck",
+        "icon": "🦆",
+        "name": "鴨子",
+        "where": "shore"
+      },
+      {
+        "id": "butterfly",
+        "icon": "🦋",
+        "name": "蝴蝶",
+        "where": "air"
+      },
+      {
+        "id": "cat",
+        "icon": "🐱",
+        "name": "貓咪",
+        "where": "land"
+      },
+      {
+        "id": "hedgehog",
+        "icon": "🦔",
+        "name": "刺蝟",
+        "where": "land"
+      },
+      {
+        "id": "penguin",
+        "icon": "🐧",
+        "name": "企鵝",
+        "where": "shore"
+      },
+      {
+        "id": "whale",
+        "icon": "🐋",
+        "name": "鯨魚",
+        "where": "sea"
+      },
+      {
+        "id": "seal",
+        "icon": "🦭",
+        "name": "海豹",
+        "where": "shore"
+      }
+    ],
+    "extras": [
+      {
+        "id": "flowers",
+        "name": "花田"
+      },
+      {
+        "id": "windmill",
+        "name": "風車"
+      },
+      {
+        "id": "waterfall",
+        "name": "瀑布"
+      },
+      {
+        "id": "rainbow",
+        "name": "彩虹"
+      }
+    ],
+    "cinema": {
+      "id": "epic",
+      "name": "電影史詩",
+      "requirement": "開場 4～6 秒：從遠方高空穿過雲層、環繞群島半圈、俯衝拉近再拉遠成全景（可加輕微景深模糊與標題淡入）；點島時鏡頭先拉高、沿弧線繞到島的正面再推近（1.5～2.5 秒）；任何時候點畫面或按 Esc 可以跳過"
+    }
+  },
+  "guestbook": {
+    "enabled": true,
+    "spec": "references/guestbook.md",
+    "style": "flag",
+    "styleName": "到此一遊旗",
+    "review": true,
+    "message": true,
+    "backend": "server",
+    "gasUrl": ""
+  },
+  "visitCounter": {
+    "enabled": true,
+    "spec": "references/visit-counter.md",
+    "backend": "server"
+  },
+  "exploreLive": {
+    "enabled": true,
+    "spec": "references/explore-and-live.md",
+    "features": [
+      "guidedTour",
+      "walkMode",
+      "styleSwitch",
+      "weatherBoard",
+      "meteorShower",
+      "paletteDeck",
+      "seaGuide"
+    ],
+    "liveData": [
+      {
+        "id": "weather",
+        "source": "Open-Meteo",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "license": "CC BY 4.0",
+        "keyRequired": false
+      }
+    ]
+  },
+  "release": {
+    "version": 1,
+    "basedOn": null,
+    "updatedAt": "2026-11-22",
+    "history": [
+      {
+        "version": 1,
+        "date": "2026-11-22",
+        "summary": "第一版"
+      }
+    ]
+  },
+  "publishMaterials": false
+}

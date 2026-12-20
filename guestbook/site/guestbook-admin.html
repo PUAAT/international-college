@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fa23bf51-c52b-4528-904b-7f1198185e2f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>留名管理</title>
+<style>
+body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.6 system-ui,sans-serif;color:#1d2b36;background:#f7f4ec}
+input,button{min-height:44px;font:inherit;border-radius:10px;border:1px solid #b8c2cc;padding:0 12px}
+button{cursor:pointer;background:#fff}.ok{background:#1f7a5c;color:#fff;border:0}
+article{display:grid;gap:4px;margin:8px 0;padding:10px;border-radius:10px;background:#fff;overflow-wrap:anywhere}
+.bar{display:flex;gap:8px;flex-wrap:wrap}#msg{font-weight:700}
+</style>
+</head>
+<body>
+<h1>留名管理</h1>
+<p>輸入島主管理密碼。密碼只在這一頁使用，關掉就要重打。</p>
+<form id="f" class="bar"><input id="k" type="password" autocomplete="off" placeholder="島主管理密碼" required><button class="ok">讀取</button></form>
+<p id="msg" role="status"></p>
+<h2>等待確認（<span id="np">0</span>）</h2><div id="p"></div>
+<h2>已公開（<span id="ne">0</span>）</h2><div id="e"></div>
+<script>
+const $ = s => document.querySelector(s), api = '/api/guestbook';
+let key = '';
+async function call(path, opt = {}) {
+  const r = await fetch(api + path, { ...opt, cache: 'no-store', headers: { 'x-admin-key': key, 'content-type': 'application/json' } }), j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(j.message || 'HTTP ' + r.status);
+  return j;
+}
+function row(e, pending) {
+  const a = document.createElement('article'), b = document.createElement('b'), s = document.createElement('span'), m = document.createElement('small'), bar = document.createElement('div');
+  b.textContent = e.name; s.textContent = e.message;
+  m.textContent = [e.island, new Date(e.at).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })].filter(Boolean).join('・');
+  bar.className = 'bar';
+  const btn = (t, fn, c) => {
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = t; if (c) x.className = c;
+    x.onclick = async () => { try { await fn(); await load(); } catch (err) { $('#msg').textContent = err.message; } };
+    bar.append(x);
+  };
+  if (pending) btn('公開', () => call('', { method: 'PATCH', body: JSON.stringify({ id: e.id, action: 'approve' }) }), 'ok');
+  else btn('收回', () => call('', { method: 'PATCH', body: JSON.stringify({ id: e.id, action: 'hide' }) }));
+  btn('刪除', () => call('?id=' + encodeURIComponent(e.id), { method: 'DELETE' }));
+  a.append(b, s, m, bar);
+  return a;
+}
+async function load() {
+  const j = await call('?view=admin');
+  $('#p').replaceChildren(...j.pending.map(e => row(e, true)));
+  $('#e').replaceChildren(...j.published.map(e => row(e, false)));
+  $('#np').textContent = j.pending.length; $('#ne').textContent = j.published.length; $('#msg').textContent = '已更新';
+}
+$('#f').onsubmit = async ev => { ev.preventDefault(); key = $('#k').value; try { await load(); } catch (err) { $('#msg').textContent = err.message; } };
+</script>
+</body>
+</html>
