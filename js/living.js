@@ -100,7 +100,7 @@ function tryAttachAnimalGLB(wrapperGroup, animalType) {
     cat: 0.72, hedgehog: 0.48, penguin: 0.88, whale: 1.45, seal: 0.64
   };
   const targetHeight = heightMap[animalType] || 0.65;
-  const url = `./assets/models/animal-${animalType}.glb?v=14`;
+  const url = `./assets/models/animal-${animalType}.glb?v=15`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);
