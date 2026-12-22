@@ -2351,55 +2351,147 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
 
 @media (max-width: 720px) {
   .top-header {
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-  }
-
-  .brand-card {
-    padding: 8px 12px;
-    max-width: 100%;
-  }
-
-  .brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
-  .brand-text { min-width: 0; }
-  .site-title { font-size: 0.96rem; }
-  .site-tagline { font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .top-actions {
-    justify-content: space-between;
     gap: 6px;
   }
 
-  .theme-switch-group { flex: 1; justify-content: space-between; }
-  .theme-opt-btn { min-width: 0; flex: 1; padding: 0 6px; font-size: 0.74rem; }
-  .mascot-pill span { display: none; }
-  .mascot-pill { min-width: 40px; padding: 0 10px; }
+  /* 精簡單行品牌膠囊，釋放 80% 以上手機 3D 視野 */
+  .brand-card {
+    padding: 6px 10px;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    gap: 8px;
+  }
 
+  .brand-mark { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; }
+  .brand-mark svg { width: 16px; height: 16px; }
+  .brand-text {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-title-row { min-width: 0; flex: 1; }
+  .site-title { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-tagline { font-size: 0.68rem; white-space: nowrap; flex-shrink: 0; margin-top: 0; }
+  .site-tagline > span:first-child,
+  .tagline-sep { display: none; }
+
+  .top-right-stack {
+    width: 100%;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  /* 第二列：日夜切換＋音樂＋語系＋問答＋背包（橫向滑動絕不折行、不裁切） */
+  .top-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    padding: 1px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-actions::-webkit-scrollbar { display: none; }
+
+  .theme-switch-group {
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    padding: 2px;
+    border-radius: 999px;
+  }
+  .theme-opt-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 0.72rem;
+  }
+  .music-pill,
+  .lang-select,
+  .mascot-pill,
+  .bag-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 34px;
+    height: 34px;
+  }
+  .music-pill { min-width: 36px; padding: 0 9px; }
+  .music-pill span { display: none; }
+  .lang-select { padding: 0 8px; font-size: 0.72rem; }
+  .mascot-pill span { display: none; }
+  .mascot-pill { min-width: 36px; padding: 0 9px; }
+  .bag-pill { padding: 0 10px; font-size: 0.74rem; }
+
+  /* 第三列：鏡頭預設視角（靠左平滑橫滑，五顆按鈕全數完整可點） */
+  .camera-preset-bar {
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px 4px;
+    gap: 4px;
+    border-radius: 999px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .camera-preset-bar::-webkit-scrollbar { display: none; }
+  .cam-preset-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 5px 11px;
+    font-size: 0.72rem;
+    min-height: 28px;
+  }
+
+  /* 手機版 3D 島嶼懸浮標籤縮小比例，避免彼此遮擋 */
+  .island-label {
+    font-size: 0.7rem;
+    padding: 3px 7px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .label-code {
+    font-size: 0.6rem;
+    padding: 1px 4px;
+  }
+
+  /* 底部浮動導覽列：6 項等寬對齊＋保留 iOS 底部安全區 */
   .toolbar-container {
-    bottom: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom));
     left: 8px;
     right: 8px;
     transform: none;
     max-width: none;
+    border-radius: 16px;
     justify-content: space-between;
     padding: 4px;
-    gap: 1px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 2px;
+    overflow-x: hidden;
   }
 
   .tool-btn {
     min-height: 44px;
-    min-width: 36px;
-    padding: 0 4px;
-    flex: 1 0 auto;
+    min-width: 0;
+    padding: 4px 2px;
+    flex: 1 1 0;
     flex-direction: column;
+    justify-content: center;
     gap: 2px;
-    font-size: 0.63rem;
+    font-size: 0.64rem;
+    white-space: nowrap;
+    border-radius: 11px;
   }
 
   .toolbar-divider { display: none; }
@@ -2407,7 +2499,7 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
   .more-menu {
     left: auto;
     right: 10px;
-    bottom: 72px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
     transform: none;
   }
 
@@ -2421,7 +2513,7 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
     border-left: none;
     border-top: 1px solid var(--line);
     border-radius: 18px 18px 0 0;
-    padding: 18px 18px 24px;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
   }
 
   .fact-grid { grid-template-columns: 1fr; }
@@ -2436,13 +2528,22 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
   .welcome-card {
     left: 10px;
     right: 10px;
-    bottom: 72px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
     width: auto;
+    padding: 14px;
+  }
+
+  .dialog-bubble {
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
   }
 
   .gb-open {
     right: 10px !important;
-    bottom: 74px !important;
+    bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+    padding: 6px 11px !important;
+    font-size: 0.74rem !important;
+    min-height: 34px !important;
   }
 }
 
