@@ -30,9 +30,11 @@
 
 ### 主要功能
 
+- **多語系自適應介面與完整對話翻譯**：支援 6 語系（繁體中文、English、日本語、한국어、Tiếng Việt、Bahasa Indonesia），涵蓋頁首、即時時段、12 座 3D 島嶼標籤、歡迎選角卡片、全部 11 位駐點 NPC 校園情境對話選項、9 種動物互動與師資公告中心，切換語系即時生效且桌機／手機自動換行不跑版。
 - **3D 微縮群島與視角控制**：非對稱高低落差地形、日／暮／夜光影切換、5 組預設視角快捷鍵（鍵盤 `1`–`5`），支援桌機滑鼠與手機觸控操作。
-- **角色模型與情境對話**：內建 13 個標準 `.glb` 3D 角色模型（3 款使用者主角＋10 位駐點 NPC），透過 `GLTFLoader` 自動載入；點擊 NPC 可進行各島真實校園情境問答，並依角色播放對應語音區段。
-- **官方宣傳影片看板**：收錄 33 支經 YouTube oEmbed 驗證的靜宜國際學院、學程、ColleGo! 與 411 嘉年華公開影片，開啟影片時自動暫停背景鋼琴音樂。
+- **關節化 3D 角色與重雕動物模型**：內建 22 個標準 Binary `.glb` 模型（3 款使用者主角＋10 位駐點 NPC＋9 種重雕 3D 動物），具 `BodyRoot / HeadPivot / ArmPivot / LegPivot / TailPivot / WingPivot` 關節階層，支援平滑轉向、步態節奏、待命呼吸、揮手互動與分物種生態動作；點擊 NPC 可進行真實校園情境問答並播放對應語音。
+- **師資資訊館與各系公告整合中心**：彙整國際學院與五大學程（IBAP、GFLEP、IMITA、GMBA、GMET）官網之專兼任師資、行政團隊、最新公告、榮譽榜與法規表單下載，於底部「師資公告」按鈕與各學程島嶼抽屜皆可一鍵直達。
+- **官方宣傳影片看板**：收錄 33 支經 YouTube oEmbed 驗證的靜宜國際學院、學程、ColleGo! 與 411 嘉年華公開影片，開啟影片時自動暫停背景鋼琴音樂（快捷鍵 `M`）。
 - **海面漂流信（Google 試算表永久留名）**：串接 Google Apps Script Web App，訪客留言永久寫入 Google 試算表並於 3D 海面呈現為可點擊的漂流瓶。
 - **探索護照與集章圖卡**：記錄 10 座主題島探索／測驗進度與 9 種動物發現紀錄，可於瀏覽器端即時產生 PNG 紀念圖卡與活動核對序號（不蒐集個資）。
 
@@ -48,14 +50,17 @@
 ├── data/
 │   └── content.json         # 各島介紹、聯絡資訊、影片清單、FAQ、測驗與 API 設定
 ├── js/
-│   ├── main.js              # 主入口、互動邏輯、影音看板、語音與情境對話
+│   ├── main.js              # 主入口、互動邏輯、影音看板、師資公告、語音與情境對話
 │   ├── scene.js             # Three.js 場景、地形、建築、冰山遠景與運鏡
-│   ├── living.js            # GLTFLoader 角色載入、居民行為、動物、雲鳥帆船
+│   ├── living.js            # GLTFLoader 角色與動物載入、關節自然動作、雲鳥帆船
 │   ├── features.js          # 自動導覽、第一人稱漫遊、畫風／配色與 Open-Meteo 氣象
-│   └── rpg.js               # 探索護照、測驗、紀念圖卡產生與跨裝置接關碼
+│   ├── rpg.js               # 探索護照、測驗、紀念圖卡產生與跨裝置接關碼
+│   ├── i18n.js              # 6 語系介面與 12 座 3D 島嶼標籤翻譯模組
+│   ├── npc-i18n.js          # 6 語系 NPC 校園情境劇本、動物與對話框翻譯
+│   └── campus-hub.js        # 師資資訊館、各系公告、榮譽榜與法規下載整合資料
 └── assets/
     ├── audio/               # 背景鋼琴曲（bgm.mp3）與 32 秒 NPC 語音包（npc-voices.mp3）
-    ├── models/              # 13 個 Unity / Three.js 相容 .glb 3D 角色檔與替換說明
+    ├── models/              # 22 個 Unity / Three.js 相容 .glb（13 角色＋9 精雕動物）
     ├── portraits/           # 13 張角色設定圖頭像（供選角與對話框顯示）
     └── logos/               # 選用本地去背 Logo 放置說明
 ```
@@ -116,8 +121,10 @@ A static Three.js 3D interactive campus guide for the **International College, P
 
 ### Core Features
 
+- **6-Language Adaptive UI & Dialogue Localization**: Supports Traditional Chinese, English, Japanese, Korean, Vietnamese, and Indonesian across the header, live clock, all 12 3D island labels, welcome picker, all 11 NPC campus scenario scripts, 9 animal interactions, and the Faculty & News Hub—with responsive layout wrapping on desktop and mobile.
 - **Interactive 3D Archipelago**: Asymmetric multi-elevation terrain, day/dusk/night lighting transitions, 5 camera presets (keyboard shortcuts `1`–`5`), and responsive desktop/mobile controls.
-- **GLB Character Pipeline & Voiced Scenarios**: Loads 13 binary `.glb` character models (3 selectable player avatars and 10 island NPCs) via Three.js `GLTFLoader`. Clicking an NPC triggers campus-specific Q&A prompts paired with character-mapped voice audio sprites.
+- **Articulated 3D Characters & Sculpted Animal GLBs**: Ships 22 binary `.glb` models (3 selectable player avatars, 10 island NPCs, and 9 sculpted 3D animals) with named pivot hierarchies (`BodyRoot`, `HeadPivot`, `ArmLPivot`, `ArmRPivot`, `LegLPivot`, `LegRPivot`, `TailPivot`, `WingPivot`) for smooth turning, walk cycles, idle breathing, waving, and species-specific motion.
+- **Faculty Directory, Department News & Regulations Hub**: Centralizes verified official links to faculty rosters, administrative teams, department announcements, honors, and downloadable regulations across PU International College and its 5 degree programs (accessible from the bottom dock and each department island drawer).
 - **Official Video Wall**: Curated catalog of 33 verified official YouTube videos (college interviews, ColleGo! Open Day talks, VR/AR exhibitions, and 411 Study Abroad highlights). Automatically pauses background piano audio (`M` to toggle) when opened.
 - **Permanent Drift-Bottle Guestbook**: Connected to a Google Apps Script Web App backed by Google Sheets; visitor notes persist permanently and render as clickable floating glass bottles in the 3D scene.
 - **Exploration Passport & Souvenir Cards**: Tracks visited islands, quiz stamps, and animal sightings locally in `localStorage`, with client-side PNG souvenir card generation and cross-device save codes.

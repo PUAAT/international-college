@@ -63,7 +63,7 @@ function bindArticulatedParts(wrapperGroup, model) {
 // 若該角色有對應的 Unity / Blender 3D .glb 檔，自動載入替換並綁定關節群組
 function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
   if (!modelSlug || !AVAILABLE_GLB_SLUGS.has(modelSlug)) return;
-  const url = `./assets/models/${modelSlug}.glb?v=14`;
+  const url = `./assets/models/${modelSlug}.glb?v=17`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);
@@ -100,7 +100,7 @@ function tryAttachAnimalGLB(wrapperGroup, animalType) {
     cat: 0.72, hedgehog: 0.48, penguin: 0.88, whale: 1.45, seal: 0.64
   };
   const targetHeight = heightMap[animalType] || 0.65;
-  const url = `./assets/models/animal-${animalType}.glb?v=16`;
+  const url = `./assets/models/animal-${animalType}.glb?v=17`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);

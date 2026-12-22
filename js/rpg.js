@@ -104,7 +104,7 @@ function createPlayerMesh() {
   scene.add(playerMesh);
 
   // 若 site/assets/models/player-<style>.glb 存在（具關節階層之 3D 模型），自動無縫替換並綁定關節！
-  const playerGlbUrl = `./assets/models/player-${style}.glb?v=14`;
+  const playerGlbUrl = `./assets/models/player-${style}.glb?v=17`;
   playerGltfLoader.load(playerGlbUrl, (gltf) => {
     const model = gltf.scene;
     const box = new THREE.Box3().setFromObject(model);
