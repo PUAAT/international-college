@@ -93,6 +93,9 @@ let driftBottles = [];
 let smokePuffs = [];
 let fairyLightMeshes = [];
 let underwaterGlows = [];
+let horizonBalloons = [];
+let horizonShips = [];
+let auroraMesh = null;
 let glowTexture = null;
 let softDotTexture = null;
 let lagoonTexture = null;
@@ -185,7 +188,7 @@ function init(canvas) {
   if (canvas.parentElement) canvas.parentElement.appendChild(labelRenderer.domElement);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(TIME_SETTINGS.day.fogColor, 58, 150);
+  scene.fog = new THREE.Fog(TIME_SETTINGS.day.fogColor, 72, 195);
 
   camera = new THREE.PerspectiveCamera(44, w / h, 0.2, 420);
   camera.position.copy(OVERVIEW_POS);
@@ -206,6 +209,7 @@ function init(canvas) {
   _buildOcean();
   _buildDistantMountains();
   _buildIcebergs();
+  _buildHorizonObjects();
   _buildSnow();
   _buildIslands();
   _buildBridges();
@@ -416,33 +420,39 @@ function _buildOcean() {
 function _buildDistantMountains() {
   const rng = mulberry32(2026);
   const group = new THREE.Group();
-  const count = 24;
+  const count = 26;
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.14;
-    const dist = 84 + rng() * 20;
-    const h = 8 + rng() * 14;
-    const r = 9 + rng() * 7;
+    const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.12;
+    const dist = 68 + rng() * 18;
+    const h = 11 + rng() * 16;
+    const r = 8.5 + rng() * 6.5;
 
     const peakGroup = new THREE.Group();
     const rockMat = new THREE.MeshStandardMaterial({
-      color: i % 2 === 0 ? 0x8ea4b8 : 0x7e96ac,
-      roughness: 0.92,
+      color: i % 2 === 0 ? 0x7b95ad : 0x6b869e,
+      roughness: 0.88,
       flatShading: true,
     });
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), rockMat);
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), rockMat);
     peak.position.y = h * 0.42;
     peakGroup.add(peak);
 
+    // 副峰剪影（打破單一圓錐感，呈現真實峽灣山脈）
+    const subH = h * (0.55 + rng() * 0.25);
+    const subPeak = new THREE.Mesh(new THREE.ConeGeometry(r * 0.65, subH, 6), rockMat);
+    subPeak.position.set(r * 0.48, subH * 0.38, r * 0.18);
+    peakGroup.add(subPeak);
+
     // 雪頂山冠
-    const capH = h * 0.42;
+    const capH = h * 0.45;
     const cap = new THREE.Mesh(
-      new THREE.ConeGeometry(r * 0.43, capH, 7),
-      new THREE.MeshStandardMaterial({ color: 0xf2f7fc, roughness: 0.85, flatShading: true })
+      new THREE.ConeGeometry(r * 0.46, capH, 6),
+      new THREE.MeshStandardMaterial({ color: 0xf4f9fd, roughness: 0.82, flatShading: true })
     );
     cap.position.y = h * 0.64;
     peakGroup.add(cap);
 
-    peakGroup.position.set(Math.cos(angle) * dist, -0.5, Math.sin(angle) * dist);
+    peakGroup.position.set(Math.cos(angle) * dist, -0.4, Math.sin(angle) * dist);
     peakGroup.rotation.y = rng() * Math.PI * 2;
     group.add(peakGroup);
   }
@@ -451,42 +461,191 @@ function _buildDistantMountains() {
 
 function _buildIcebergs() {
   const rng = mulberry32(99);
+  // 中遠景大型立體冰山群（18 座，環繞群島外海不擋島嶼）
   const positions = [
-    [-26, 2], [26, -24], [-25, -22], [29, 4],
-    [0, -29], [28, 22], [-27, 22], [-2, 26], [14, -30],
+    [-34, -24, 1.8], [-22, -35, 2.2], [-4, -38, 2.5], [18, -36, 2.1], [34, -26, 2.3],
+    [40, -8, 1.9], [42, 12, 2.2], [34, 28, 1.8], [16, 36, 1.7], [-8, 35, 1.6],
+    [-28, 32, 1.9], [-42, 18, 2.1], [-44, -4, 2.0], [-36, -14, 1.4],
+    [28, -20, 1.4], [24, 28, 1.3], [-16, -29, 1.3], [10, -31, 1.2],
   ];
-  for (const [px, pz] of positions) {
+  const aquaBaseMat = new THREE.MeshStandardMaterial({ color: 0x76c7d6, roughness: 0.45, flatShading: true });
+  const iceMidMat = new THREE.MeshStandardMaterial({ color: 0xd6ebf7, roughness: 0.48, metalness: 0.05, flatShading: true });
+  const snowPeakMat = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.45, flatShading: true });
+
+  for (const [px, pz, sc] of positions) {
     const g = new THREE.Group();
-    const scale = 0.9 + rng() * 1.1;
-    const baseGeo = new THREE.DodecahedronGeometry(scale * 1.2, 0);
-    baseGeo.scale(1.25, 0.52, 1.0);
-    const mat = new THREE.MeshStandardMaterial({
-      color: rng() > 0.45 ? 0xe8f3fa : 0xd0e7f5,
-      roughness: 0.55,
-      metalness: 0.04,
-      flatShading: true,
-    });
-    const main = new THREE.Mesh(baseGeo, mat);
-    main.position.y = 0.28;
+    const scale = sc * (0.85 + rng() * 0.35);
+
+    // 水線透藍冰座
+    const under = new THREE.Mesh(new THREE.CylinderGeometry(scale * 1.35, scale * 1.55, 0.42, 7), aquaBaseMat);
+    under.position.y = -0.04;
+    g.add(under);
+
+    // 冰山主體切面
+    const baseGeo = new THREE.DodecahedronGeometry(scale * 1.22, 0);
+    baseGeo.scale(1.28, 0.62, 1.0);
+    const main = new THREE.Mesh(baseGeo, iceMidMat);
+    main.position.y = 0.42 * scale * 0.6;
     main.receiveShadow = true;
     main.castShadow = true;
     g.add(main);
 
-    const spire = new THREE.Mesh(
-      new THREE.ConeGeometry(scale * 0.65, scale * 1.15, 5),
-      new THREE.MeshStandardMaterial({ color: 0xf5faff, roughness: 0.5, flatShading: true })
-    );
-    spire.position.set(scale * 0.25, scale * 0.55, -scale * 0.15);
-    spire.rotation.z = (rng() - 0.5) * 0.25;
+    // 雙層冰尖峰
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(scale * 0.72, scale * 1.85, 5), snowPeakMat);
+    spire.position.set(scale * 0.22, scale * 0.92, -scale * 0.12);
+    spire.rotation.z = (rng() - 0.5) * 0.24;
+    spire.castShadow = true;
     g.add(spire);
 
-    g.position.set(px + (rng() - 0.5) * 3, 0, pz + (rng() - 0.5) * 3);
+    const spire2 = new THREE.Mesh(new THREE.ConeGeometry(scale * 0.46, scale * 1.25, 5), iceMidMat);
+    spire2.position.set(-scale * 0.45, scale * 0.58, scale * 0.24);
+    spire2.rotation.z = (rng() - 0.5) * 0.28;
+    g.add(spire2);
+
+    g.position.set(px + (rng() - 0.5) * 2.5, 0, pz + (rng() - 0.5) * 2.5);
     g.rotation.y = rng() * Math.PI * 2;
     g.userData.baseY = 0;
     g.userData.floatPhase = rng() * Math.PI * 2;
     scene.add(g);
     icebergMeshes.push(g);
   }
+
+  // 2 座地標級「極地冰拱門」（左右遠景海峽）
+  [[-38, -28, 0.55], [37, -22, -0.6]].forEach(([ax, az, rot], idx) => {
+    const arch = new THREE.Group();
+    const archGeo = new THREE.TorusGeometry(2.6, 0.75, 5, 10, Math.PI);
+    const archMesh = new THREE.Mesh(archGeo, iceMidMat);
+    archMesh.scale.set(1.15, 1.35, 0.9);
+    archMesh.castShadow = true;
+    arch.add(archMesh);
+    for (const sx of [-2.8, 2.8]) {
+      const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), snowPeakMat);
+      foot.scale.set(1.1, 0.6, 1.0);
+      foot.position.set(sx, 0.25, 0);
+      arch.add(foot);
+    }
+    arch.position.set(ax, -0.1, az);
+    arch.rotation.y = rot;
+    arch.userData.baseY = -0.1;
+    arch.userData.floatPhase = idx * 2.1;
+    scene.add(arch);
+    icebergMeshes.push(arch);
+  });
+
+  // 散落外海的平頂碎浮冰塊（增加海面層次）
+  for (let i = 0; i < 16; i++) {
+    const ang = rng() * Math.PI * 2;
+    const rad = 32 + rng() * 18;
+    const fr = 0.75 + rng() * 1.15;
+    const floe = new THREE.Mesh(new THREE.CylinderGeometry(fr * 0.9, fr, 0.16, 6), snowPeakMat);
+    floe.position.set(Math.cos(ang) * rad, 0.02, Math.sin(ang) * rad);
+    floe.rotation.y = rng() * Math.PI;
+    floe.userData.baseY = 0.02;
+    floe.userData.floatPhase = rng() * Math.PI * 2;
+    scene.add(floe);
+    icebergMeshes.push(floe);
+  }
+}
+
+function _buildHorizonObjects() {
+  // 1. 遠景雙熱氣球（象徵 411 遊留學與國際探索，緩緩巡航於高空背景）
+  const balloonSpecs = [
+    { angle: -0.75, rad: 48, y: 18.5, speed: 0.028, mainCol: 0xc85d46, bandCol: 0xf7eedc },
+    { angle: 2.35,  rad: 52, y: 21.0, speed: 0.022, mainCol: 0x266559, bandCol: 0xe8b556 },
+  ];
+  balloonSpecs.forEach((sp, idx) => {
+    const bg = new THREE.Group();
+    const env = new THREE.Mesh(
+      new THREE.SphereGeometry(1.65, 10, 8),
+      new THREE.MeshStandardMaterial({ color: sp.mainCol, roughness: 0.72, flatShading: true })
+    );
+    env.scale.set(1, 1.22, 1);
+    env.position.y = 2.6;
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(1.64, 0.14, 6, 14),
+      new THREE.MeshStandardMaterial({ color: sp.bandCol, roughness: 0.75 })
+    );
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 2.65;
+    const basket = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 0.56, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0x8a5e3b, roughness: 0.9 })
+    );
+    basket.position.y = 0.25;
+    const flame = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: glowTexture, color: 0xffc86b, transparent: true, opacity: 0.85, depthWrite: false })
+    );
+    flame.scale.set(1.4, 1.4, 1);
+    flame.position.y = 0.95;
+    bg.add(env, band, basket, flame);
+    bg.position.set(Math.cos(sp.angle) * sp.rad, sp.y, Math.sin(sp.angle) * sp.rad);
+    bg.userData = { angle: sp.angle, rad: sp.rad, baseY: sp.y, speed: sp.speed, phase: idx * 2.5 };
+    scene.add(bg);
+    horizonBalloons.push(bg);
+  });
+
+  // 2. 外海雙桅遠航帆船（在冰山航道間緩慢滑行）
+  [
+    { angle: 0.5,  rad: 44, speed: 0.025 },
+    { angle: 3.6,  rad: 50, speed: -0.02 },
+  ].forEach((sp, idx) => {
+    const ship = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x5c3c28, roughness: 0.88, flatShading: true });
+    const sailMat = new THREE.MeshStandardMaterial({ color: 0xfbf6ea, roughness: 0.82, side: THREE.DoubleSide });
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 2.7), hullMat);
+    hull.position.y = 0.22;
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4), hullMat);
+    bow.rotation.x = Math.PI / 2;
+    bow.rotation.z = Math.PI / 4;
+    bow.position.set(0, 0.24, 1.75);
+    const mast1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.5, 5), hullMat);
+    mast1.position.set(0, 1.45, 0.35);
+    const mast2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.9, 5), hullMat);
+    mast2.position.set(0, 1.15, -0.65);
+    const sail1 = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.55), sailMat);
+    sail1.position.set(0.05, 1.6, 0.35);
+    sail1.rotation.y = Math.PI / 2 + 0.18;
+    const sail2 = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.15), sailMat);
+    sail2.position.set(0.05, 1.3, -0.65);
+    sail2.rotation.y = Math.PI / 2 + 0.18;
+    const lantern = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: glowTexture, color: 0xffd584, transparent: true, opacity: 0.7, depthWrite: false })
+    );
+    lantern.scale.set(1.1, 1.1, 1);
+    lantern.position.set(0, 0.85, -1.25);
+    ship.add(hull, bow, mast1, mast2, sail1, sail2, lantern);
+    ship.userData = { angle: sp.angle, rad: sp.rad, speed: sp.speed, phase: idx * 1.9 };
+    scene.add(ship);
+    horizonShips.push(ship);
+  });
+
+  // 3. 夜海北方極光柔光帶（僅於夜晚緩緩浮現）
+  const auCanvas = document.createElement('canvas');
+  auCanvas.width = 512;
+  auCanvas.height = 128;
+  const ctx = auCanvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 128);
+  g.addColorStop(0, 'rgba(64, 224, 188, 0)');
+  g.addColorStop(0.25, 'rgba(72, 232, 184, 0.55)');
+  g.addColorStop(0.55, 'rgba(104, 188, 240, 0.45)');
+  g.addColorStop(0.8, 'rgba(156, 128, 224, 0.35)');
+  g.addColorStop(1, 'rgba(156, 128, 224, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 18, 512, 92);
+  const auTex = new THREE.CanvasTexture(auCanvas);
+  const auGeo = new THREE.PlaneGeometry(115, 22, 20, 2);
+  const auMat = new THREE.MeshBasicMaterial({
+    map: auTex,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false,
+  });
+  auroraMesh = new THREE.Mesh(auGeo, auMat);
+  auroraMesh.position.set(0, 34, -82);
+  auroraMesh.rotation.y = 0.08;
+  scene.add(auroraMesh);
 }
 
 function _buildSnow() {
@@ -2079,6 +2238,10 @@ function _syncVisuals(v) {
   lampHalos.forEach(h => {
     h.material.opacity = lit ? Math.min(0.85, (nf - 0.2) * 1.1) : 0;
   });
+  if (auroraMesh) {
+    auroraMesh.visible = nf > 0.35;
+    auroraMesh.material.opacity = nf > 0.35 ? Math.min(0.52, (nf - 0.35) * 0.8) : 0;
+  }
 }
 
 function setTimeOfDay(mode) {
@@ -2445,6 +2608,37 @@ function tick(dt) {
       const ph = g.userData.phase || 0;
       g.material.opacity = 0.24 + (Math.sin(_elapsedTime * 1.6 + ph) * 0.5 + 0.5) * 0.3;
     });
+
+    // 遠景熱氣球緩慢巡航
+    horizonBalloons.forEach(b => {
+      const u = b.userData;
+      u.angle += dt * u.speed;
+      b.position.x = Math.cos(u.angle) * u.rad;
+      b.position.z = Math.sin(u.angle) * u.rad;
+      b.position.y = u.baseY + Math.sin(_elapsedTime * 0.7 + u.phase) * 0.85;
+      b.rotation.y += dt * 0.12;
+    });
+
+    // 外海雙桅帆船航行
+    horizonShips.forEach(s => {
+      const u = s.userData;
+      u.angle += dt * u.speed;
+      s.position.x = Math.cos(u.angle) * u.rad;
+      s.position.z = Math.sin(u.angle) * u.rad;
+      s.position.y = Math.sin(_elapsedTime * 1.2 + u.phase) * 0.08;
+      s.rotation.y = -u.angle + (u.speed > 0 ? 0 : Math.PI);
+      s.rotation.z = Math.sin(_elapsedTime * 1.4 + u.phase) * 0.04;
+    });
+
+    // 夜海極光緩慢波動
+    if (auroraMesh && auroraMesh.visible) {
+      const ap = auroraMesh.geometry.attributes.position;
+      for (let i = 0; i < ap.count; i++) {
+        const x = ap.getX(i);
+        ap.setZ(i, Math.sin(x * 0.06 + _elapsedTime * 0.7) * 4.5);
+      }
+      ap.needsUpdate = true;
+    }
 
     // 旗子飄揚
     if (flagMesh) {
