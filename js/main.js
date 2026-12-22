@@ -1098,24 +1098,28 @@ function toggleBackgroundMusic(forceState) {
 
   const nextState = typeof forceState === 'boolean' ? forceState : !musicPlaying;
   if (nextState) {
-    audio.volume = 0.02;
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.then === 'function') {
-      playPromise.then(() => {
-        musicPlaying = true;
-        fadeAudioTo(audio, 0.45);
-        if (lbl) lbl.textContent = '開';
-        if (pill) { pill.classList.add('playing'); pill.setAttribute('aria-pressed', 'true'); }
-        if (pillLbl) pillLbl.textContent = '播放中';
-      }).catch(() => {
-        musicPlaying = false;
-      });
-    } else {
+    if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+    // 略過音檔開頭約 2 秒靜音前奏，點擊當下立刻聽到鋼琴聲
+    if (audio.currentTime < 1.9) {
+      try { audio.currentTime = 1.9; } catch {}
+    }
+    audio.muted = false;
+    audio.volume = 0.85;
+    const onStarted = () => {
       musicPlaying = true;
-      fadeAudioTo(audio, 0.45);
       if (lbl) lbl.textContent = '開';
       if (pill) { pill.classList.add('playing'); pill.setAttribute('aria-pressed', 'true'); }
       if (pillLbl) pillLbl.textContent = '播放中';
+    };
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(onStarted).catch((err) => {
+        console.warn('BGM 播放受阻:', err);
+        musicPlaying = false;
+        if (pillLbl) pillLbl.textContent = '請再點一次';
+      });
+    } else {
+      onStarted();
     }
   } else {
     musicPlaying = false;
