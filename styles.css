@@ -940,6 +940,69 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .nav-hint { display: none; }
 }
 
+/* 多語系自適應排版防跑版（徹底解決英／日／韓／越／印尼文寬度溢位） */
+.brand-card {
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 440px));
+  overflow: hidden;
+}
+
+.brand-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.site-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  line-height: 1.25;
+}
+
+.site-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+}
+
+/* 非中文語系自動隱藏重複的英文副標，避免雙重標題溢出卡片 */
+html[data-lang]:not([data-lang="zh"]) .site-title-en {
+  display: none;
+}
+
+.lang-select {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+}
+
+.lang-select:hover,
+.lang-select:focus {
+  border-color: var(--primary);
+}
+
+@media (max-width: 1120px) {
+  .brand-card { max-width: min(420px, calc(100vw - 380px)); }
+}
+
+@media (max-width: 720px) {
+  .brand-card { width: auto; max-width: 100%; }
+  .lang-select { padding: 0 7px; font-size: 0.72rem; }
+}
+
 .island-label:hover {
   transform: translateY(-2px);
   border-color: #1e5f53;

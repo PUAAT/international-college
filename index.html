@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -52,7 +52,7 @@
   </div>
 
   <!-- 輕量操作引導條（首次互動或 7 秒後自動淡出，不遮擋畫面） -->
-  <div class="nav-hint" id="nav-hint" aria-hidden="true">
+  <div class="nav-hint" id="nav-hint" data-i18n="navHint" aria-hidden="true">
     拖曳旋轉視角 · 滾輪縮放 · 點擊島嶼、人物或海面漂流瓶互動
   </div>
 
@@ -84,10 +84,10 @@
       <div class="top-actions">
         <!-- 天色與底色控制 -->
         <div class="theme-switch-group" role="group" aria-label="天色與底色主題切換">
-          <button class="theme-opt-btn" data-theme-btn="auto" title="依當地時間自動切換">自動</button>
-          <button class="theme-opt-btn active" data-theme-btn="dawn" title="晨光（白天）">晨光</button>
-          <button class="theme-opt-btn" data-theme-btn="mist" title="海霧（黃昏）">海霧</button>
-          <button class="theme-opt-btn" data-theme-btn="night" title="夜海（夜晚）">夜海</button>
+          <button class="theme-opt-btn" data-theme-btn="auto" data-i18n="themeAuto" title="依當地時間自動切換">自動</button>
+          <button class="theme-opt-btn active" data-theme-btn="dawn" data-i18n="themeDawn" title="晨光（白天）">晨光</button>
+          <button class="theme-opt-btn" data-theme-btn="mist" data-i18n="themeMist" title="海霧（黃昏）">海霧</button>
+          <button class="theme-opt-btn" data-theme-btn="night" data-i18n="themeNight" title="夜海（夜晚）">夜海</button>
         </div>
 
         <!-- 背景鋼琴音樂快捷開關 -->
@@ -100,8 +100,15 @@
           <span id="music-pill-label" data-i18n="musicOff">音樂</span>
         </button>
 
-        <!-- 中英切換（呼應國際學院 EMI 特色） -->
-        <button class="lang-pill" id="btn-lang-toggle" aria-label="切換中文與英文介面">EN</button>
+        <!-- 六語系切換器（繁中 / EN / 日本語 / 한국어 / Tiếng Việt / Bahasa Indonesia） -->
+        <select class="lang-select" id="lang-select" aria-label="選擇介面語言">
+          <option value="zh">繁中</option>
+          <option value="en">EN</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="id">Indonesia</option>
+        </select>
 
         <!-- 尼莫小嚮導入口 -->
         <button class="mascot-pill" id="mascot-guide-pill" aria-label="開啟尼莫導覽問答">
@@ -124,11 +131,11 @@
 
       <!-- 視角快速切換列（參考航行視角切換，一鍵飛入微縮聚落特寫） -->
       <div class="camera-preset-bar" role="group" aria-label="群島視角切換">
-        <button class="cam-preset-btn active" data-cam-preset="overview">全島</button>
-        <button class="cam-preset-btn" data-cam-preset="francis">方濟廣場</button>
-        <button class="cam-preset-btn" data-cam-preset="masters">雙碩士峰</button>
-        <button class="cam-preset-btn" data-cam-preset="bachelors">三學士灣</button>
-        <button class="cam-preset-btn" data-cam-preset="harbor">燈塔港</button>
+        <button class="cam-preset-btn active" data-cam-preset="overview" data-i18n="camOverview">全島</button>
+        <button class="cam-preset-btn" data-cam-preset="francis" data-i18n="camFrancis">方濟廣場</button>
+        <button class="cam-preset-btn" data-cam-preset="masters" data-i18n="camMasters">雙碩士峰</button>
+        <button class="cam-preset-btn" data-cam-preset="bachelors" data-i18n="camBachelors">三學士灣</button>
+        <button class="cam-preset-btn" data-cam-preset="harbor" data-i18n="camHarbor">燈塔港</button>
       </div>
     </div>
   </header>
@@ -137,7 +144,7 @@
   <nav class="toolbar-container" role="navigation" aria-label="地圖操作工具列">
     <button class="tool-btn primary" id="btn-tour" aria-label="開始自動導覽路線">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
-      <span>導覽</span>
+      <span data-i18n="tourBtn">導覽</span>
     </button>
     <button class="tool-btn" id="btn-open-videos" aria-label="開啟系所官方宣傳影片看板">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"/></svg>
@@ -156,31 +163,31 @@
     <span class="toolbar-divider" aria-hidden="true"></span>
     <button class="tool-btn" id="btn-more" aria-label="開啟完整功能選單" aria-expanded="false" aria-controls="more-menu">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <span>選單</span>
+      <span data-i18n="menuBtn">選單</span>
     </button>
   </nav>
 
   <!-- 完整功能選單（收納探索工具與視覺設定，保持主畫面純淨） -->
   <div class="more-menu" id="more-menu" hidden role="menu" aria-label="完整功能與設定">
-    <div class="menu-section-label">探索工具</div>
-    <button class="menu-item-btn" id="btn-open-list" role="menuitem">群島地點清單</button>
-    <button class="menu-item-btn" id="btn-open-search" role="menuitem">全文搜尋</button>
-    <button class="menu-item-btn" id="btn-walk" role="menuitem">第一人稱漫遊</button>
-    <button class="menu-item-btn" id="btn-open-rewards" role="menuitem">集章獎勵兌換室</button>
-    <button class="menu-item-btn" id="btn-reset-view" role="menuitem">回到群島全景</button>
+    <div class="menu-section-label" data-i18n="mSecExplore">探索工具</div>
+    <button class="menu-item-btn" id="btn-open-list" data-i18n="mList" role="menuitem">群島地點清單</button>
+    <button class="menu-item-btn" id="btn-open-search" data-i18n="mSearch" role="menuitem">全文搜尋</button>
+    <button class="menu-item-btn" id="btn-walk" data-i18n="mWalk" role="menuitem">第一人稱漫遊</button>
+    <button class="menu-item-btn" id="btn-open-rewards" data-i18n="mRewards" role="menuitem">集章獎勵兌換室</button>
+    <button class="menu-item-btn" id="btn-reset-view" data-i18n="mReset" role="menuitem">回到群島全景</button>
     <div class="menu-divider"></div>
-    <div class="menu-section-label">視覺與氛圍</div>
-    <button class="menu-item-btn" id="btn-style" role="menuitem">畫風切換 <span class="menu-val" id="style-current-label">手繪</span></button>
-    <button class="menu-item-btn" id="btn-palette" role="menuitem">24 組配色主題</button>
-    <button class="menu-item-btn" id="btn-wish" role="menuitem">夜晚流星雨</button>
-    <button class="menu-item-btn" id="btn-replay-intro" role="menuitem">重播開場運鏡</button>
+    <div class="menu-section-label" data-i18n="mSecVisual">視覺與氛圍</div>
+    <button class="menu-item-btn" id="btn-style" role="menuitem"><span data-i18n="mStyle">畫風切換</span> <span class="menu-val" id="style-current-label">手繪</span></button>
+    <button class="menu-item-btn" id="btn-palette" data-i18n="mPalette" role="menuitem">24 組配色主題</button>
+    <button class="menu-item-btn" id="btn-wish" data-i18n="mWish" role="menuitem">夜晚流星雨</button>
+    <button class="menu-item-btn" id="btn-replay-intro" data-i18n="mReplay" role="menuitem">重播開場運鏡</button>
     <div class="menu-divider"></div>
-    <div class="menu-section-label">聲音與效能</div>
-    <button class="menu-item-btn" id="btn-toggle-music" role="menuitem">環境音樂 <span class="menu-val" id="music-status-label">關</span></button>
-    <button class="menu-item-btn" id="btn-toggle-motion" role="menuitem">減少動態 <span class="menu-val" id="motion-status-label">關</span></button>
-    <button class="menu-item-btn" id="btn-toggle-quality" role="menuitem">低畫質模式 <span class="menu-val" id="quality-status-label">關</span></button>
+    <div class="menu-section-label" data-i18n="mSecAudio">聲音與效能</div>
+    <button class="menu-item-btn" id="btn-toggle-music" role="menuitem"><span data-i18n="mMusic">環境音樂</span> <span class="menu-val" id="music-status-label">關</span></button>
+    <button class="menu-item-btn" id="btn-toggle-motion" role="menuitem"><span data-i18n="mMotion">減少動態</span> <span class="menu-val" id="motion-status-label">關</span></button>
+    <button class="menu-item-btn" id="btn-toggle-quality" role="menuitem"><span data-i18n="mQuality">低畫質模式</span> <span class="menu-val" id="quality-status-label">關</span></button>
     <div class="menu-divider"></div>
-    <button class="menu-item-btn" id="btn-open-sources" role="menuitem">資料來源與說明</button>
+    <button class="menu-item-btn" id="btn-open-sources" data-i18n="mSources" role="menuitem">資料來源與說明</button>
   </div>
 
   <!-- 畫風選擇選單 -->
@@ -223,36 +230,36 @@
 
     <!-- 核心亮點 -->
     <section class="panel-section">
-      <h3 class="section-heading">學習重點</h3>
+      <h3 class="section-heading" data-i18n="secPoints">學習重點</h3>
       <ul class="island-points"></ul>
     </section>
 
     <!-- 模組 / 課程架構 / 旗下單位 -->
     <section class="panel-section" id="island-tracks-section" hidden>
-      <h3 class="section-heading" id="island-tracks-heading">課程模組與學分學程</h3>
+      <h3 class="section-heading" id="island-tracks-heading" data-i18n="secTracks">課程模組與學分學程</h3>
       <ul class="compact-list" id="island-tracks"></ul>
     </section>
 
     <!-- 雙聯合作 / 實習管道 -->
     <section class="panel-section" id="island-partners-section" hidden>
-      <h3 class="section-heading">國際交流與合作方向</h3>
+      <h3 class="section-heading" data-i18n="secPartners">國際交流與合作方向</h3>
       <ul class="compact-list" id="island-partners"></ul>
     </section>
 
     <!-- 畢業門檻與職涯 -->
     <section class="panel-section" id="island-grad-section" hidden>
-      <h3 class="section-heading">畢業門檻與規定</h3>
+      <h3 class="section-heading" data-i18n="secGrad">畢業門檻與規定</h3>
       <p class="section-prose" id="island-graduation"></p>
     </section>
 
     <section class="panel-section" id="island-career-section" hidden>
-      <h3 class="section-heading">職涯發展方向</h3>
+      <h3 class="section-heading" data-i18n="secCareers">職涯發展方向</h3>
       <p class="section-prose" id="island-careers"></p>
     </section>
 
     <!-- 高中生解惑互動 FAQ（僅於高中生解惑島顯示） -->
     <section class="panel-section" id="island-hs-faq-section" hidden>
-      <h3 class="section-heading">高中生最常問（ColleGo! 018073 參考）</h3>
+      <h3 class="section-heading" data-i18n="secHsFaq">高中生最常問（ColleGo! 018073 參考）</h3>
       <div class="hs-faq-list" id="island-hs-faq-list"></div>
     </section>
 
@@ -260,7 +267,7 @@
 
     <!-- 相關特色子島串聯（借鏡故事連線，不擋畫面） -->
     <section class="panel-section" id="island-related-section" hidden>
-      <h3 class="section-heading">相關主題子島</h3>
+      <h3 class="section-heading" data-i18n="secRelated">相關主題子島</h3>
       <div class="related-chips" id="island-related-chips"></div>
     </section>
 
@@ -268,10 +275,10 @@
 
     <div class="panel-actions">
       <button class="tool-btn ghost" id="btn-island-talk-npc">與本島 NPC 對話</button>
-      <button class="tool-btn ghost" id="btn-island-video" hidden>觀看學程官方宣傳影片</button>
-      <button class="btn-island-challenge">接受學程小測驗</button>
-      <a class="island-link-btn" href="#" target="_blank" rel="noopener noreferrer">前往官方網站</a>
-      <a class="island-sublink-btn" id="island-college-link" href="https://b011.pu.edu.tw/app/index.php" target="_blank" rel="noopener noreferrer" hidden>靜宜國際學院總覽</a>
+      <button class="tool-btn ghost" id="btn-island-video" data-i18n="btnWatchVid" hidden>觀看學程官方宣傳影片</button>
+      <button class="btn-island-challenge" data-i18n="btnQuiz">接受學程小測驗</button>
+      <a class="island-link-btn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btnOfficialSite">前往官方網站</a>
+      <a class="island-sublink-btn" id="island-college-link" href="https://b011.pu.edu.tw/app/index.php" target="_blank" rel="noopener noreferrer" data-i18n="btnCollegeSite" hidden>靜宜國際學院總覽</a>
     </div>
   </aside>
 
@@ -627,6 +634,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=12"></script>
+  <script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

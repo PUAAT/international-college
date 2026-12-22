@@ -7,6 +7,7 @@ import * as sceneMod from './scene.js';
 import * as livingMod from './living.js';
 import * as rpgMod from './rpg.js';
 import * as featuresMod from './features.js';
+import { getLang, setLang, t, applyTranslations } from './i18n.js';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -276,6 +277,7 @@ async function bootstrap() {
   setupClock();
   setupBackgroundMusic();
   setupVisitCounterAndGuestbook();
+  applyTranslations();
   syncBagBadge();
 
   window.addEventListener('backpack-updated', syncBagBadge);
@@ -400,9 +402,9 @@ export function openIslandPanel(islandId) {
       logoEl.removeAttribute('src');
     }
   }
-  panel.querySelector('.island-title').textContent = data.name;
-  panel.querySelector('.island-subtitle').textContent = data.nameEn || '';
-  panel.querySelector('.island-intro').textContent = data.intro || '';
+  panel.querySelector('.island-title').textContent = (getLang() !== 'zh' && data.nameEn) ? data.nameEn : data.name;
+  panel.querySelector('.island-subtitle').textContent = (getLang() !== 'zh') ? data.name : (data.nameEn || '');
+  panel.querySelector('.island-intro').textContent = (getLang() !== 'zh' && data.introEn) ? data.introEn : (data.intro || '');
   panel.querySelector('.island-desc').textContent = data.desc || '';
   document.getElementById('island-extra').textContent = `代表建築：${data.landmark || '方濟樓'}`;
 
@@ -513,7 +515,7 @@ export function openIslandPanel(islandId) {
     const npcInfo = islandNpcMap[islandId];
     if (npcInfo) {
       talkNpcBtn.hidden = false;
-      talkNpcBtn.textContent = `與 ${npcInfo.name} 對話`;
+      talkNpcBtn.textContent = getLang() === 'zh' ? `與 ${npcInfo.name} 對話` : `${t('btnTalkNpc')} ${npcInfo.name}`;
       talkNpcBtn.onclick = () => {
         panel.hidden = true;
         showResidentBubble(npcInfo);
@@ -978,43 +980,15 @@ function setupRewardsModal() {
 }
 
 function setupLangToggle() {
-  const btn = document.getElementById('btn-lang-toggle');
-  if (!btn) return;
-  const dict = {
-    zh: {
-      siteTitle: '靜宜國際學院島',
-      siteTagline: '臺中沙鹿・方濟樓・三學士二碩士與國際移動',
-      qaBtn: '導覽問答',
-      videosBtn: '影音',
-      hsBtn: '高中專區',
-      passportBtn: '護照',
-      rewardsBtn: '獎勵'
-    },
-    en: {
-      siteTitle: 'PU International College Isle',
-      siteTagline: 'St. Francis Hall · 3 BA, 2 MA & Global Mobility',
-      qaBtn: 'Guide QA',
-      videosBtn: 'Videos',
-      hsBtn: 'High School',
-      passportBtn: 'Passport',
-      rewardsBtn: 'Rewards'
-    }
-  };
-  let lang = localStorage.getItem('puisle_lang') || 'zh';
-  const apply = () => {
-    const pack = dict[lang] || dict.zh;
-    document.querySelectorAll('[data-i18n]').forEach(node => {
-      const k = node.getAttribute('data-i18n');
-      if (pack[k]) node.textContent = pack[k];
-    });
-    btn.textContent = lang === 'zh' ? 'EN' : '中文';
-  };
-  btn.onclick = () => {
-    lang = lang === 'zh' ? 'en' : 'zh';
-    localStorage.setItem('puisle_lang', lang);
-    apply();
-  };
-  apply();
+  const sel = document.getElementById('lang-select');
+  if (!sel) return;
+  sel.value = getLang();
+  sel.addEventListener('change', (e) => {
+    setLang(e.target.value);
+    const pillLbl = document.getElementById('music-pill-label');
+    if (pillLbl) pillLbl.textContent = musicPlaying ? t('musicOn') : t('musicOff');
+  });
+  setLang(getLang());
 }
 
 function setupMoreMenu() {
@@ -1345,11 +1319,12 @@ function setupClock() {
     const now = new Date();
     const h = String(now.getHours()).padStart(2, '0');
     const m = String(now.getMinutes()).padStart(2, '0');
-    const labels = { day: '白天', dusk: '黃昏', night: '夜晚' };
+    const labels = { day: t('clockDay'), dusk: t('clockDusk'), night: t('clockNight') };
     const r = sceneMod.getResolvedTime?.() || 'day';
-    clockEl.textContent = `${labels[r] || '白天'} ${h}:${m}`;
+    clockEl.textContent = `${labels[r] || t('clockDay')} ${h}:${m}`;
   };
   setInterval(update, 1000);
+  window.addEventListener('lang-changed', update);
   update();
 }
 
@@ -1426,9 +1401,9 @@ function toggleBackgroundMusic(forceState) {
     audio.volume = 0.85;
     const onStarted = () => {
       musicPlaying = true;
-      if (lbl) lbl.textContent = '開';
+      if (lbl) lbl.textContent = t('on');
       if (pill) { pill.classList.add('playing'); pill.setAttribute('aria-pressed', 'true'); }
-      if (pillLbl) pillLbl.textContent = '播放中';
+      if (pillLbl) pillLbl.textContent = t('musicOn');
     };
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.then === 'function') {
@@ -1442,9 +1417,9 @@ function toggleBackgroundMusic(forceState) {
     }
   } else {
     musicPlaying = false;
-    if (lbl) lbl.textContent = '關';
+    if (lbl) lbl.textContent = t('off');
     if (pill) { pill.classList.remove('playing'); pill.setAttribute('aria-pressed', 'false'); }
-    if (pillLbl) pillLbl.textContent = '音樂';
+    if (pillLbl) pillLbl.textContent = t('musicOff');
     fadeAudioTo(audio, 0, () => {
       if (!musicPlaying) audio.pause();
     });
