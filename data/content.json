@@ -2,8 +2,8 @@
   "site": {
     "title": "靜宜國際學院島",
     "titleEn": "PU International College Isle",
-    "tagline": "方濟樓・三學士二碩士與五大國際特色導覽",
-    "taglineEn": "Francis Hall · 3 Bachelor's, 2 Master's & Global Features",
+    "tagline": "方濟樓・三學士二碩士、高中解惑與五大國際特色",
+    "taglineEn": "Francis Hall · 3 BA, 2 MA, High School FAQ & Global Hubs",
     "author": "Alex PUGFLEP",
     "address": "433303 臺中市沙鹿區臺灣大道7段200號（方濟樓）",
     "phone": "04-2632-8001 ext. 19200–19205",
@@ -13,67 +13,148 @@
       "name": "尼莫",
       "desc": "熱帶魚、愛探險、背包包、國際生"
     },
+    "guestbook": {
+      "gasUrl": "",
+      "guideFile": "google-sheets-guestbook.gs"
+    },
     "dataSources": [
-      {
-        "url": "https://b011.pu.edu.tw/app/index.php",
-        "date": "2026-12-23",
-        "note": "靜宜大學國際學院官方網站（發展三大方向、學程單位、聯絡資訊）"
-      },
-      {
-        "url": "https://ibap.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "寰宇管理學士學位學程（雙聯學制、六大跨領域學分學程、畢業門檻）"
-      },
-      {
-        "url": "https://gflep.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "寰宇外語教育學士學位學程（三大模組、CEFR B2、VR 體驗、泰國見習、海外志工、City & Guilds 證照）"
-      },
-      {
-        "url": "https://imita.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "智慧媒體與創新科技應用學士學位學程（四大課程、英檢自學獎勵、聯絡資訊）"
-      },
-      {
-        "url": "https://gmba.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "寰宇管理碩士學位學程 GMBA（多國籍學生、法國 ESDES 與英國 Essex 雙聯／三聯碩士）"
-      },
-      {
-        "url": "https://flc.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "外語教學中心 FLC（英檢加強班、英語角、國際文化村、TOEIC/IELTS/Aptis/劍橋領思校園考、EMI 寫作中心）"
-      },
-      {
-        "url": "https://iec.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "國際教育中心 IEC（EMI 工作坊、跨文化講座、AI 素養參與式學習研習）"
-      },
-      {
-        "url": "https://411.pu.edu.tw/",
-        "date": "2026-12-23",
-        "note": "靜宜大學 411 遊留學中心（411 制度、ISEP、ACUCA SMS、雙聯學制、海外實習與獎學金）"
-      }
+      { "url": "https://b011.pu.edu.tw/app/index.php", "date": "2026-12-23", "note": "靜宜大學國際學院官方網站（發展三大方向、學程單位、聯絡資訊）" },
+      { "url": "https://ibap.pu.edu.tw/", "date": "2026-12-23", "note": "寰宇管理學士學位學程（雙聯學制、六大跨領域學分學程、官方影片）" },
+      { "url": "https://gflep.pu.edu.tw/", "date": "2026-12-23", "note": "寰宇外語教育學士學位學程（三大模組、CEFR B2、VR 體驗、泰國見習、海外志工、官方 YouTube）" },
+      { "url": "https://imita.pu.edu.tw/", "date": "2026-12-23", "note": "智慧媒體與創新科技應用學士學位學程（四大課程、英檢自學獎勵、聯絡資訊）" },
+      { "url": "https://gmba.pu.edu.tw/", "date": "2026-12-23", "note": "寰宇管理碩士學位學程 GMBA（多國籍學生、法國 ESDES 與英國 Essex 雙聯／三聯）" },
+      { "url": "https://gmet.pu.edu.tw/", "date": "2026-12-23", "note": "教育科技碩士學位學程 GMET（方濟樓 210 室、AI 學習環境、數位學習與語言科技）" },
+      { "url": "https://flc.pu.edu.tw/", "date": "2026-12-23", "note": "外語教學中心 FLC（英檢加強班、英語角、校園檢定、EMI 寫作中心）" },
+      { "url": "https://iec.pu.edu.tw/", "date": "2026-12-23", "note": "國際教育中心 IEC（EMI 工作坊、跨文化講座、AI 素養研習）" },
+      { "url": "https://411.pu.edu.tw/", "date": "2026-12-23", "note": "靜宜大學 411 遊留學中心（411 制度、ISEP、ACUCA SMS、雙聯與獎學金）" },
+      { "url": "https://collego.edu.tw/Highschool/DepartmentIntro?dept_id=018073", "date": "2026-12-23", "note": "ColleGo! 大學選才與高中育才輔助系統（靜宜國際學院學程核心素養與學習歷程指引）" }
     ],
-    "disclaimer": "本站為非官方整理之 3D 互動導覽網站，所有學程資訊、活動與辦法均整理自靜宜大學公開網站，最新規定與公告請以各官方網站為準。RPG 角色、對話、集章圖卡與練習題為自編示意內容。"
+    "disclaimer": "本站為非官方整理之 3D 互動導覽網站，所有學程資訊、影片連結與聯絡方式均整理自靜宜大學與 ColleGo! 公開網站，最新規定與招生簡章請以各官方網站為準。RPG 角色、對話、集章圖卡與練習題為自編示意內容。"
   },
+  "videos": [
+    {
+      "id": "yt-ic-1",
+      "category": "國際學院",
+      "islandId": "center",
+      "title": "靜宜大學國際學院院長及學生訪談（一）",
+      "ytId": "-F0SaQe36oY",
+      "url": "https://www.youtube.com/watch?v=-F0SaQe36oY",
+      "source": "ibap.pu.edu.tw"
+    },
+    {
+      "id": "yt-ic-2",
+      "category": "國際學院",
+      "islandId": "center",
+      "title": "靜宜大學國際學院院長及學生訪談（二）",
+      "ytId": "j9hm_7RWTrU",
+      "url": "https://www.youtube.com/watch?v=j9hm_7RWTrU",
+      "source": "ibap.pu.edu.tw"
+    },
+    {
+      "id": "yt-ibap-1",
+      "category": "寰宇管理",
+      "islandId": "island-01",
+      "title": "寰宇管理學程學生出國研修分享（一）",
+      "ytId": "Au6cCpyGmK4",
+      "url": "https://www.youtube.com/watch?v=Au6cCpyGmK4",
+      "source": "ibap.pu.edu.tw"
+    },
+    {
+      "id": "yt-ibap-2",
+      "category": "寰宇管理",
+      "islandId": "island-01",
+      "title": "寰宇管理學程學生出國研修分享（二）",
+      "ytId": "RI5Dfq9TgaU",
+      "url": "https://www.youtube.com/watch?v=RI5Dfq9TgaU",
+      "source": "ibap.pu.edu.tw"
+    },
+    {
+      "id": "yt-gflep-1",
+      "category": "寰宇外語教育",
+      "islandId": "island-02",
+      "title": "【ColleGo! 系列影音】寰宇外語教育學士學位學程－深化外語、科技教育、數位學習",
+      "ytId": "O6wtddDcXnw",
+      "url": "https://www.youtube.com/watch?v=O6wtddDcXnw",
+      "source": "gflep.pu.edu.tw"
+    },
+    {
+      "id": "yt-gflep-2",
+      "category": "寰宇外語教育",
+      "islandId": "island-02",
+      "title": "大一英檢輔導自學平台宣傳片",
+      "ytId": "u4YQCgcPGYI",
+      "url": "https://www.youtube.com/watch?v=u4YQCgcPGYI",
+      "source": "gflep.pu.edu.tw"
+    },
+    {
+      "id": "yt-gflep-3",
+      "category": "寰宇外語教育",
+      "islandId": "island-02",
+      "title": "大一學生通過英語檢定 B2 門檻訪談",
+      "ytId": "kOsbPonqnx4",
+      "url": "https://www.youtube.com/watch?v=kOsbPonqnx4",
+      "source": "gflep.pu.edu.tw"
+    },
+    {
+      "id": "yt-gflep-4",
+      "category": "寰宇外語教育",
+      "islandId": "island-02",
+      "title": "大一實用英語口語訓練：雙語自然科教學演示",
+      "ytId": "EswcJAHL32U",
+      "url": "https://www.youtube.com/watch?v=EswcJAHL32U",
+      "source": "gflep.pu.edu.tw"
+    },
+    {
+      "id": "yt-gflep-5",
+      "category": "寰宇外語教育",
+      "islandId": "island-02",
+      "title": "國際靜宜 雙語寰外：討論與辯論統整課程",
+      "ytId": "1yn72zfsHI0",
+      "url": "https://www.youtube.com/watch?v=1yn72zfsHI0",
+      "source": "gflep.pu.edu.tw"
+    }
+  ],
+  "highSchoolFaq": [
+    {
+      "q": "英文還不夠流利，念全英語授課的國際學院會不會跟不上？",
+      "a": "學院設有完整的新生銜接機制：外語教學中心（FLC）開辦「大一英檢加強班」、每週 7 位中外師帶領的「英語角」口說練習、大一英文 TA 課輔與 LiveABC 線上題庫；寰外與智慧媒體學程亦設有英檢自學助教與社群獎勵，一步步建立全英學習信心。",
+      "islandId": "island-08"
+    },
+    {
+      "q": "出國交換或攻讀雙聯學位，學費會不會非常昂貴？",
+      "a": "透過靜宜「411 遊留學制度」與 ISEP 國際交換方案，交換期間可繳交靜宜母校相關費用換取海外合作大學學費／食宿；GMBA 赴法國 ESDES 雙聯亦僅需繳交靜宜學費。此外還有教育部「學海飛颺／惜珠／築夢」與校內多項獎學金可申請。",
+      "islandId": "island-06"
+    },
+    {
+      "q": "高中學習歷程檔案與面試，國際學院最看重哪些特質？（參考 ColleGo! 018073）",
+      "a": "切忌只寫「喜歡英文」，建議扣緊三大核心素養：① 科技資訊與媒體素養（簡報視覺化、短片剪輯、網頁、AI 或 VR 探索經驗）；② 溝通表達與多元文化（英文演講、國際交流、志工服務）；③ 系統思考與問題解決（專題合作、自學新工具、SDGs 議題反思）。",
+      "islandId": "island-10"
+    },
+    {
+      "q": "三個學士學程（寰宇管理、寰宇外語教育、智慧媒體）該怎麼選？",
+      "a": "想走跨國商管、國際貿易行銷與 2+2 商管雙聯選「01 寰宇管理」；對雙語教育、語言教學結合 AI／VR／AR 數位學習有興趣選「02 寰宇外語教育（116 學年度更名教育科技與語言應用）」；想結合影音敘事、社群行銷、大數據與物聯網選「03 智慧媒體」。",
+      "islandId": "island-01"
+    }
+  ],
   "rpgRules": {
     "firstVisit": 5,
     "firstCorrect": 10,
     "repeatCorrect": 2,
     "firstClear": 10,
     "passPerIsland": "2/3",
-    "centerUnlockStamps": 4,
-    "levels": [0, 30, 80, 150, 250, 380]
+    "centerUnlockStamps": 5,
+    "levels": [0, 30, 80, 150, 250, 380, 520]
   },
   "centerIsland": {
     "id": "center",
+    "code": "PUIC",
+    "color": "#1e5f53",
     "name": "靜宜國際學院島",
     "nameEn": "International College, Providence University",
     "group": "學院總覽",
-    "intro": "立足臺灣、邁向世界：串聯三個學士學程、兩個碩士學程與四大特色資源的核心廣場。",
-    "desc": "靜宜大學國際學院位於校本部方濟樓（Francis Hall），承襲 1956 年創校以來的國際化傳統，以「外語奠基、專業領航、國際移動」為三大發展主軸，結合全英語學位學程、外語教學中心與國際教育中心，打造軟硬體齊備的國際友善校園。",
-    "landmark": "方濟樓主塔（107 室・國際學院辦公室）",
+    "intro": "以方濟樓紅磚圓塔與穿透迴廊為核心，串聯三學士、二碩士、高中解惑與四大國際特色。",
+    "desc": "靜宜大學國際學院位於校本部方濟樓（St. Francis Hall），承襲 1956 年創校以來的國際化傳統，以「外語奠基、專業領航、國際移動」為三大發展主軸，統籌三個學士學程、兩個碩士學程、外語教學中心與國際教育中心。",
+    "landmark": "方濟樓（紅磚圓塔・迴廊・107 室學院辦公室）＋系所影音看板",
     "office": "方濟樓 107 室",
     "phone": "04-2632-8001 分機 19200–19205",
     "fax": "04-2631-7695",
@@ -81,12 +162,12 @@
     "link": "https://b011.pu.edu.tw/app/index.php",
     "sourceUrl": "https://b011.pu.edu.tw/p/412-1028-5235.php?Lang=zh-tw",
     "sourceDate": "2026-12-23",
-    "related": ["island-01", "island-02", "island-03", "island-04", "island-05"],
+    "related": ["island-01", "island-02", "island-03", "island-04", "island-05", "island-10"],
     "points": [
-      "三個學士學程：寰宇管理、寰宇外語教育、智慧媒體與創新科技應用",
-      "兩個碩士學程：寰宇管理碩士（GMBA）、教育科技碩士（GMET）",
-      "兩大教學支援中心：外語教學中心（FLC）、國際教育中心（IEC）",
-      "四大特色體驗：國際交流、社會服務、專業訓練、科技支持"
+      "三個學士學程：寰宇管理、寰宇外語教育（116更名教育科技與語言應用）、智慧媒體",
+      "兩個獨立碩士學程：寰宇管理碩士（GMBA）、教育科技碩士（GMET）",
+      "四大特色支援：國際交流、社會服務、專業訓練、科技支持",
+      "專屬高中生解惑島與系所 YouTube 宣傳影音看板"
     ],
     "facts": [
       { "label": "所在位置", "value": "臺中市沙鹿區臺灣大道7段200號・方濟樓 107 室" },
@@ -107,24 +188,26 @@
       "name": "尼莫",
       "role": "學院導覽員（示意）",
       "lines": [
-        "嗨！我是尼莫，歡迎來到靜宜大學國際學院的方濟樓廣場。",
-        "外圈共有 8 座主題子島：涵蓋三個學士、兩個碩士，以及國際交流、社會服務、專業訓練與科技支持。",
-        "新生與高中生可以沿路集章＋找尋 9 種極地動物，集滿即可到「獎勵」領取紀念圖卡與通關憑證！"
+        "嗨！我是尼莫，這裡是以紅磚圓塔與迴廊重現的靜宜方濟樓廣場。",
+        "廣場旁邊立著系所宣傳影片看板，外海漂浮的玻璃瓶是大家的永久漂流信！",
+        "高中生和新生推薦先去「10 高中生解惑島」逛逛，還能集滿 10 座島章兌換獎勵。"
       ]
     },
     "quiz": {
       "title": "國際學院綜合挑戰",
-      "note": "集滿 4 枚島章解鎖；隨機抽 5 題、答對 4 題以上過關（自編練習題）"
+      "note": "集滿 5 枚島章解鎖；隨機抽 5 題、答對 4 題以上過關（自編練習題）"
     }
   },
   "islands": [
     {
       "id": "island-01",
       "order": 1,
+      "code": "IBAP",
+      "color": "#9b4632",
       "name": "寰宇管理學士學位學島",
       "officialName": "寰宇管理學士學位學程",
       "nameEn": "Global Management (IBAP)",
-      "group": "學位學程",
+      "group": "學士學程",
       "intro": "專業科目全英語授課，畢業前須赴國外非華語大學研修至少一學年。",
       "introEn": "English-taught business core with a mandatory full year of overseas study.",
       "desc": "隸屬國際學院（官網全稱：寰宇管理學士學位學程），以全英語教授商管核心課程，結合 2+2、3+1 雙聯學制與 3+1+1 學碩一貫方案，讓學生「大學即留學」，畢業授予管理學學士學位。",
@@ -157,13 +240,14 @@
       ],
       "graduation": "須修畢畢業學分並通過指定英語檢定（如 TOEFL iBT 61／ITP 500、IELTS 5.5 或 TOEIC 600 等，多益須配合出國累計滿一年），完成海外研修一學年，並取得至少 1 張跨領域學分學程證書或校內外競賽初賽通過以上。",
       "careers": "外商與跨國企業管理、國際貿易與全球物流、品牌行銷、財務會計、人力資源。",
-      "landmark": "方濟樓 108 室＋跨國會議廳（示意副建築）",
-      "extra": "方濟樓",
+      "landmark": "方濟樓 108 室（紅磚會議廳＋風車＋IBAP 院徽）",
+      "extra": "方濟樓 108 室",
       "link": "https://ibap.pu.edu.tw/",
       "collegeLink": "https://b011.pu.edu.tw/app/index.php",
+      "videoId": "Au6cCpyGmK4",
       "sourceUrl": "https://ibap.pu.edu.tw/",
       "sourceDate": "2026-12-23",
-      "related": ["island-04", "island-05", "island-07"],
+      "related": ["island-04", "island-06", "island-10"],
       "npc": {
         "id": "marco",
         "name": "Marco",
@@ -211,30 +295,22 @@
         }
       ],
       "residents": [
-        {
-          "id": "r01-1",
-          "name": "Marco",
-          "role": "管理學程學生（示意）",
-          "lines": ["方濟樓 108 室是學程辦公室，申請雙聯資訊都可以去問。", "全英語討論商業個案，讓我更習慣跨文化團隊合作。"]
-        },
-        {
-          "id": "r01-2",
-          "name": "Bella",
-          "role": "行銷模組學生（示意）",
-          "lines": ["我選修的是行銷與物流運籌管理學分學程。", "跨國企業重視的不只是理論，還有實際的英文簡報能力。"]
-        }
+        { "id": "r01-1", "name": "Marco", "role": "管理學程學生（示意）", "lines": ["方濟樓 108 室是學程辦公室，申請雙聯資訊都可以去問。", "全英語討論商業個案，讓我更習慣跨文化團隊合作。"] },
+        { "id": "r01-2", "name": "Bella", "role": "行銷模組學生（示意）", "lines": ["我選修的是行銷與物流運籌管理學分學程。", "跨國企業重視的不只是理論，還有實際的英文簡報能力。"] }
       ]
     },
     {
       "id": "island-02",
       "order": 2,
+      "code": "GFLEP",
+      "color": "#1e5f53",
       "name": "寰宇外語教育學士學位學程島",
       "officialName": "寰宇外語教育學士學位學程",
       "nameEn": "Global Foreign Language Education (GFLEP)",
-      "group": "學位學程",
+      "group": "學士學程",
       "intro": "結合外語專業、雙語教育與 AI／VR／AR 數位學習科技的特色學程。",
       "introEn": "Integrating foreign language education, bilingual pedagogy, and learning technologies.",
-      "desc": "以「語言 × 教育 × 科技」為核心，規劃教育科技與數位學習、語言應用與教學、跨域應用與職涯發展三大模組，將 AI、VR、AR 與 SDGs 永續議題融入教學實作。依公開資料，116 學年度起將更名為「教育科技與語言應用學士學位學程」。",
+      "desc": "以「語言 × 教育 × 科技」為核心，規劃教育科技與數位學習、語言應用與教學、跨域應用與職涯發展三大模組，將 AI、VR、AR 與 SDGs 永續議題融入教學實作。依 ColleGo! 公開資料，116 學年度起將更名為「教育科技與語言應用學士學位學程」。",
       "points": [
         "外語能力培養與 CEFR B2 英語檢定畢業門檻",
         "雙語教育與教育學程修習管道",
@@ -262,12 +338,14 @@
       ],
       "graduation": "畢業前須通過相當於 CEFR B2 等級（聽說讀寫）之英語檢定（未於大四上通過者須依規定修習 4 學分補強課程），並至少出國交換研修一學期、攻讀雙聯，或於國內外專業單位實習一學期。",
       "careers": "雙語中小學師資、英語及外語教師、數位教材研發、華語教學、跨國文教機構與國際交流行政。",
-      "landmark": "方濟樓 210 室＋雙語書院與瀑布彩虹（示意）",
-      "extra": "方濟樓",
+      "landmark": "方濟樓 210 室（紅磚雙語書院＋瀑布彩虹＋GFLEP 院徽）",
+      "extra": "方濟樓 210 室",
       "link": "https://gflep.pu.edu.tw/",
+      "collegeLink": "https://collego.edu.tw/Highschool/DepartmentIntro?dept_id=018073",
+      "videoId": "O6wtddDcXnw",
       "sourceUrl": "https://gflep.pu.edu.tw/",
       "sourceDate": "2026-12-23",
-      "related": ["island-06", "island-08", "island-07"],
+      "related": ["island-05", "island-07", "island-09", "island-10"],
       "npc": {
         "id": "lyra",
         "name": "Lyra",
@@ -275,7 +353,7 @@
         "lines": [
           "這裡是方濟樓 210 室所在的寰宇外語教育學程島。",
           "我們將 VR、AR 與 AI 融入雙語教學，也舉辦高中生 VR 體驗參訪！",
-          "學程學生還曾前往泰國清邁見習、菲律賓與泰北擔任國際志工。"
+          "想繼續深造教育科技，隔壁還有獨立的「05 教育科技碩士島（GMET）」喔。"
         ],
         "trade": { "give": "💼", "receive": "📖", "hint": "用迷你公事包交換語言手冊" }
       },
@@ -304,38 +382,30 @@
         },
         {
           "id": "q02-3",
-          "q": "依公開資料，寰宇外語教育學程自 116 學年度起將更名為？",
+          "q": "依 ColleGo! 公開資料，寰宇外語教育學程自 116 學年度起將更名為？",
           "options": [
             { "id": "a", "text": "教育科技與語言應用學士學位學程" },
             { "id": "b", "text": "海洋工程學士學位學程" },
             { "id": "c", "text": "古典文學翻譯學程" }
           ],
           "answer": "a",
-          "explanation": "根據公開資料，該學程自 116 學年度起更名為「教育科技與語言應用學士學位學程」。"
+          "explanation": "根據 ColleGo! 018073 公開資料，該學程自 116 學年度起更名為「教育科技與語言應用學士學位學程」。"
         }
       ],
       "residents": [
-        {
-          "id": "r02-1",
-          "name": "Lyra",
-          "role": "外語教育學生（示意）",
-          "lines": ["我們常利用 VR 與 AI 設計互動式語言教學活動。", "有 10 位學長姐考取英國 City & Guilds 行銷管理師 A 級證照！"]
-        },
-        {
-          "id": "r02-2",
-          "name": "Kai",
-          "role": "雙語教學助教（示意）",
-          "lines": ["學程辦公室在方濟樓 210 室。", "泰國清邁見習和菲律賓海外志工都是很寶貴的實務經歷。"]
-        }
+        { "id": "r02-1", "name": "Lyra", "role": "外語教育學生（示意）", "lines": ["我們常利用 VR 與 AI 設計互動式語言教學活動。", "有 10 位學長姐考取英國 City & Guilds 行銷管理師 A 級證照！"] },
+        { "id": "r02-2", "name": "Kai", "role": "雙語教學助教（示意）", "lines": ["學程辦公室在方濟樓 210 室。", "泰國清邁見習和菲律賓海外志工都是很寶貴的實務經歷。"] }
       ]
     },
     {
       "id": "island-03",
       "order": 3,
+      "code": "IMITA",
+      "color": "#2f5778",
       "name": "智慧媒體與創新科技應用學士學位學程島",
       "officialName": "智慧媒體與創新科技應用學士學位學程",
       "nameEn": "Intelligent Media & Innovative Technology (IMITA)",
-      "group": "學位學程",
+      "group": "學士學程",
       "intro": "中部地區唯一的媒體相關全英語授課學士學位學程，跨域結合傳播與前瞻科技。",
       "introEn": "Central Taiwan's only English-taught media degree integrating AI, big data, and IoT.",
       "desc": "以小班制與外籍生共學為特色，課程涵蓋媒體內容產製與應用、創新資訊科技、語言與統整課程四大類別，從影音敘事、社群行銷延伸至人工智慧、大數據分析、虛擬實境與物聯網設計應用。",
@@ -368,12 +438,13 @@
       ],
       "graduation": "適用該學程專屬之英語能力規定，且畢業前須至少出國交換研修一學期、攻讀國外雙學位，或於國內外相關專業單位實習一學期。",
       "careers": "新媒體企劃與內容製作、AI 應用與數位內容研發、大數據與行銷科技（MarTech）、數位平台營運。",
-      "landmark": "方濟樓 106 室＋媒體創作工作室（示意副建築）",
-      "extra": "方濟樓",
+      "landmark": "方濟樓 106 室（斜頂媒體創作室＋飄旗＋IMITA 院徽）",
+      "extra": "方濟樓 106 室",
       "link": "https://imita.pu.edu.tw/",
+      "collegeLink": "https://b011.pu.edu.tw/app/index.php",
       "sourceUrl": "https://imita.pu.edu.tw/",
       "sourceDate": "2026-12-23",
-      "related": ["island-08", "island-05", "island-07"],
+      "related": ["island-09", "island-06", "island-10"],
       "npc": {
         "id": "pixel",
         "name": "Pixel",
@@ -421,77 +492,69 @@
         }
       ],
       "residents": [
-        {
-          "id": "r03-1",
-          "name": "Pixel",
-          "role": "新媒體學生（示意）",
-          "lines": ["從數位影音創作到社群整合行銷都能實作。", "方濟樓 106 室就在一樓，歡迎新生預約參觀。"]
-        },
-        {
-          "id": "r03-2",
-          "name": "Nova",
-          "role": "數據視覺化學生（示意）",
-          "lines": ["資訊視覺化跟大數據分析是我最喜歡的工具課。", "學程還有英檢自學助教與社群獎勵喔！"]
-        }
+        { "id": "r03-1", "name": "Pixel", "role": "新媒體學生（示意）", "lines": ["從數位影音創作到社群整合行銷都能實作。", "方濟樓 106 室就在一樓，歡迎新生預約參觀。"] },
+        { "id": "r03-2", "name": "Nova", "role": "數據視覺化學生（示意）", "lines": ["資訊視覺化跟大數據分析是我最喜歡的工具課。", "學程還有英檢自學助教與社群獎勵喔！"] }
       ]
     },
     {
       "id": "island-04",
       "order": 4,
-      "name": "國際碩士學程島（GMBA & GMET）",
-      "officialName": "寰宇管理碩士／教育科技碩士學位學程",
-      "nameEn": "Master's Programs · GMBA & GMET",
-      "group": "學位學程",
-      "intro": "匯聚美、歐、亞多國籍研究生的全英語碩士殿堂，提供雙碩士與三碩士跨國學位。",
-      "introEn": "English-taught graduate programs with double & triple master's degree pathways.",
-      "desc": "國際學院設有兩大國際化碩士學位學程：「寰宇管理碩士學位學程（GMBA）」創立於 100 學年度，採全英語授課並延攬業界高階主管進班，學生來自逾 15 國；「教育科技碩士學位學程（GMET）」聚焦 AI、數位學習與語言科技，培養具國際視野的教育科技專家。",
+      "code": "GMBA",
+      "color": "#274363",
+      "name": "寰宇管理碩士學位學程島（GMBA）",
+      "officialName": "寰宇管理碩士學位學程",
+      "nameEn": "Global Master of Business Administration (GMBA)",
+      "group": "碩士學程",
+      "intro": "匯聚歐、美、亞逾 15 國籍研究生的全英語商管碩士，提供雙碩士與三碩士跨國學位。",
+      "introEn": "English-taught MBA with 15+ nationalities and double/triple master's degrees.",
+      "desc": "創立於 100 學年度，為靜宜推動國際化的重要里程碑。採全英語授課並延攬業界經理與高階主管進班授課，招收來自美國、法國、匈牙利、奧地利、芬蘭、東南亞、印度、立陶宛、西班牙與墨西哥等國學生，並提供歐洲與亞洲雙聯／三聯碩士途徑。",
       "points": [
-        "寰宇管理碩士（GMBA）：全英語授課，學生涵蓋美、法、匈牙利、奧地利、芬蘭、東南亞、印度、立陶宛、西班牙、墨西哥等國",
-        "GMBA 雙聯與三聯碩士：合作法國 ESDES（僅付靜宜學費＋6 個月實習）、英國 University of Essex、印尼天主教大學",
-        "業界經理與高階主管進班授課，競賽表現亮眼（GMBA 團隊曾全數闖進決賽奪雙料第二名與四組佳作）",
-        "教育科技碩士（GMET）：結合教育理念、人工智慧、數位學習與語言科技之跨領域研究"
+        "全英語授課，多國籍研究生同堂共學（涵蓋歐美亞逾 15 國）",
+        "法國 ESDES（里昂天主教大學）雙聯碩士：僅繳靜宜學費＋6 個月跨國實習",
+        "英國 University of Essex（MSc Global Project Management）雙聯碩士與三聯碩士選項",
+        "業界經理與高階主管進班實務授課，競賽屢創佳績"
       ],
       "facts": [
-        { "label": "GMBA 辦公室", "value": "方濟樓 108 室" },
-        { "label": "GMBA 創立", "value": "100 學年度（全英語授課）" },
-        { "label": "法國雙聯", "value": "ESDES Business School（UCLy）每年 5 名、付靜宜學費" },
-        { "label": "英國雙聯", "value": "University of Essex（MSc Global Project Management）" },
-        { "label": "教育科技碩士", "value": "GMET（AI、數位學習與語言科技）" },
-        { "label": "實務連結", "value": "產學合作、國內外企業 6 個月實習與商業倫理展覽" }
+        { "label": "辦公室", "value": "方濟樓 108 室" },
+        { "label": "創立學年", "value": "100 學年度（全英語授課）" },
+        { "label": "法國雙聯", "value": "ESDES（UCLy）每年 5 名、僅繳靜宜學費、含 6 個月實習" },
+        { "label": "英國雙聯", "value": "University of Essex（每年 5 名，GPA 3.0／IELTS 6.5）" },
+        { "label": "印尼雙聯", "value": "Soegijapranata 與 Atma Jaya 天主教大學" },
+        { "label": "實務特色", "value": "業界高階主管授課、商業倫理海報展與產學實習" }
       ],
       "tracks": [
-        "GMBA 雙聯合作領域：Marketing & Digital Business、Digital Law & Management、International Business Administration、International Supply Chain Management",
-        "GMET 研究主軸：教育科技、AI 輔助學習、數位教材設計與語言科技"
+        "ESDES 合作方向：Marketing & Digital Business、Digital Law & Management、International Business Administration、International Supply Chain Management",
+        "Essex 合作學位：MSc Global Project Management"
       ],
       "partners": [
         "法國：ESDES Business School in UCLy（里昂天主教大學）",
         "英國：University of Essex",
         "印尼：Soegijapranata Catholic University、Atma Jaya Catholic University of Indonesia"
       ],
-      "graduation": "依各碩士學程規定修畢全英語專業學分並完成論文或實務專題；申請法國 ESDES 雙聯須達 GPA 3.0 及 IELTS 6.0／TOEFL 550，英國 Essex 雙聯須達 GPA 3.0 及 IELTS 6.5（單科不低於 5.5）。",
-      "careers": "跨國企業高階幕僚、全球供應鏈與數位商務管理、教育科技研發主管、國際學校與數位學習顧問。",
-      "landmark": "研究生拱門書院＋地球儀雕塑（示意）",
+      "graduation": "修畢全英語碩士學分並完成論文或實務專題；申請法國 ESDES 雙聯須達 GPA 3.0 及 IELTS 6.0／TOEFL 550，英國 Essex 雙聯須達 GPA 3.0 及 IELTS 6.5（單科不低於 5.5）。",
+      "careers": "跨國企業高階幕僚、全球供應鏈與專案管理、國際數位商務與品牌策略主管。",
+      "landmark": "紅磚拱門商管院＋旋轉地球儀＋GMBA 院徽",
       "extra": "方濟樓 108 室",
       "link": "https://gmba.pu.edu.tw/",
       "collegeLink": "https://b011.pu.edu.tw/app/index.php",
       "sourceUrl": "https://gmba.pu.edu.tw/p/404-1031-16655.php?Lang=zh-tw",
       "sourceDate": "2026-12-23",
-      "related": ["island-01", "island-05", "island-08"],
+      "related": ["island-01", "island-05", "island-06"],
       "npc": {
         "id": "claire",
         "name": "Claire",
         "role": "GMBA 研究生代表（示意）",
         "lines": [
-          "GMBA 班上有來自歐、美、亞超過 15 個國家的同學，教室就像小型聯合國！",
+          "GMBA 班上有來自超過 15 個國家的同學，教室就像小型聯合國！",
           "申請法國 ESDES 雙聯碩士只要付靜宜學費，還包含 6 個月跨國實習。",
-          "國際學院同時設有教育科技碩士（GMET），把 AI 與數位學習帶進課堂。"
+          "我們也舉辦過全英商業倫理海報展，和跨國同學激盪出許多商業觀點。"
         ],
         "trade": { "give": "🐚", "receive": "🎓", "hint": "用 1 個貝殼交換研究生徽章" }
       },
       "quiz": [
         {
           "id": "q04-1",
-          "q": "靜宜國際學院的 GMBA 碩士生申請哪一所法國學校的雙聯學制時，依官網公告僅需繳交靜宜學費？",
+          "q": "GMBA 碩士生申請哪一所法國學校雙聯學制時，依官網公告僅需繳交靜宜學費並含 6 個月實習？",
           "options": [
             { "id": "a", "text": "法國里昂天主教大學 ESDES Business School" },
             { "id": "b", "text": "法國巴黎藍帶廚藝學院" },
@@ -502,14 +565,14 @@
         },
         {
           "id": "q04-2",
-          "q": "除了 GMBA 之外，國際學院另一代表性的碩士學位學程聚焦於哪個領域？",
+          "q": "GMBA 創立於哪一學年度，並採全英語授課與業界高階主管進班教學？",
           "options": [
-            { "id": "a", "text": "教育科技碩士學位學程（GMET：AI、數位學習與語言科技）" },
-            { "id": "b", "text": "航空發動機製造碩士" },
-            { "id": "c", "text": "深海石油探勘碩士" }
+            { "id": "a", "text": "100 學年度" },
+            { "id": "b", "text": "50 學年度" },
+            { "id": "c", "text": "120 學年度" }
           ],
           "answer": "a",
-          "explanation": "教育科技碩士學位學程（GMET）結合教育理念、人工智慧、數位學習與語言科技。"
+          "explanation": "依 GMBA 官網簡介，本學程設立於 100 學年度，為全英語授課商管碩士學程。"
         },
         {
           "id": "q04-3",
@@ -524,17 +587,109 @@
         }
       ],
       "residents": [
-        {
-          "id": "r04-1",
-          "name": "Claire",
-          "role": "GMBA 學生（示意）",
-          "lines": ["我們舉辦過商業倫理海報展，和不同國籍同學激盪出許多觀點！", "想申請英國 Essex 雙聯需要 GPA 3.0 與 IELTS 6.5。"]
-        }
+        { "id": "r04-1", "name": "Claire", "role": "GMBA 學生（示意）", "lines": ["GMBA 團隊曾六組全數挺進決賽，奪得雙料第二名及四組佳作！", "申請英國 Essex 雙聯需要 GPA 3.0 與 IELTS 6.5。"] }
       ]
     },
     {
       "id": "island-05",
       "order": 5,
+      "code": "GMET",
+      "color": "#3d5e7a",
+      "name": "教育科技碩士學位學程島（GMET）",
+      "officialName": "教育科技碩士學位學程",
+      "nameEn": "Global Master of Educational Technology (GMET)",
+      "group": "碩士學程",
+      "intro": "聚焦人工智慧、數位學習、學習科學與語言科技，培育新世代國際化教育科技研發人才。",
+      "introEn": "Advancing AI learning environments, digital pedagogy, learning sciences & language tech.",
+      "desc": "隸屬國際學院並與寰外學程同設於方濟樓 210 室（官網：gmet.pu.edu.tw）。GMET 打破傳統教育與資訊科系藩籬，結合人工智慧學習環境、電腦輔助教學、數位學習設計、學習科學與語言科技，同時招收本地生與外籍生共學。",
+      "points": [
+        "人工智慧（AI）學習環境與數位學習設計",
+        "電腦輔助語言教學（CALL）與語言科技研究",
+        "學習科學、教育科技理論與實務專題",
+        "跨文化全英語／雙語研究環境，與國際研究生共學",
+        "銜接「寰宇外語教育／教育科技與語言應用」學士班一貫深造"
+      ],
+      "facts": [
+        { "label": "辦公室", "value": "方濟樓 210 室" },
+        { "label": "聯絡電話", "value": "04-2632-8001 分機 19251–19252" },
+        { "label": "官方網站", "value": "gmet.pu.edu.tw" },
+        { "label": "研究核心", "value": "教育科技、AI 學習環境、數位學習、學習科學、語言科技" },
+        { "label": "招生管道", "value": "一般生甄試／考試入學與外籍生招生（依最新簡章）" },
+        { "label": "審查重點", "value": "歷年成績、自傳、研究／進修計畫、專業表現與面試" }
+      ],
+      "tracks": [
+        "人工智慧學習環境與數位學習設計",
+        "電腦輔助教學與教育科技實務",
+        "語言科技、華語及專業英文數位教學應用"
+      ],
+      "partners": [
+        "與校內教育科技、AI 與外語師資跨領域共同指導",
+        "結合國際教育中心與海外學術研討會發表交流"
+      ],
+      "graduation": "依當學年度修業規定完成教育科技核心與選修學分，並通過碩士學位論文或實務專題口試。",
+      "careers": "教育科技（EdTech）產品與課程設計師、AI 數位學習研發工程師／顧問、大學與中小學數位教學推手、跨國文教機構研發主管。",
+      "landmark": "AI 數位教育館＋旋轉光學稜鏡＋GMET 院徽",
+      "extra": "方濟樓 210 室",
+      "link": "https://gmet.pu.edu.tw/",
+      "collegeLink": "https://gflep.pu.edu.tw/",
+      "sourceUrl": "https://gmet.pu.edu.tw/",
+      "sourceDate": "2026-12-23",
+      "related": ["island-02", "island-09", "island-04"],
+      "npc": {
+        "id": "iris",
+        "name": "Iris",
+        "role": "GMET 教育科技研究生（示意）",
+        "lines": [
+          "歡迎來到獨立的 GMET 教育科技碩士島！我們的辦公室就在方濟樓 210 室。",
+          "這裡把 AI 學習環境、學習科學與語言科技結合起來，打造下一個世代的智慧教育。",
+          "無論你是教育、外語或資訊背景，都能在 GMET 找到跨領域研究舞台！"
+        ],
+        "trade": { "give": "🐚", "receive": "💡", "hint": "用 1 個貝殼交換教育科技靈感燈" }
+      },
+      "quiz": [
+        {
+          "id": "q05-g1",
+          "q": "教育科技碩士學位學程（GMET）的辦公室位於方濟樓哪一室？",
+          "options": [
+            { "id": "a", "text": "方濟樓 210 室（分機 19251–19252）" },
+            { "id": "b", "text": "體育館地下室" },
+            { "id": "c", "text": "校外台北辦公室" }
+          ],
+          "answer": "a",
+          "explanation": "GMET 辦公室設於方濟樓 210 室，與寰外學程緊密串聯教育科技研究資源。"
+        },
+        {
+          "id": "q05-g2",
+          "q": "下列哪一組最貼近 GMET 教育科技碩士學程的核心研究領域？",
+          "options": [
+            { "id": "a", "text": "AI 學習環境、數位學習設計、學習科學與語言科技" },
+            { "id": "b", "text": "重工業煉鋼與礦業開採" },
+            { "id": "c", "text": "傳統農作育種" }
+          ],
+          "answer": "a",
+          "explanation": "GMET 聚焦於教育科技、人工智慧、數位學習、學習科學與語言科技之跨域應用。"
+        },
+        {
+          "id": "q05-g3",
+          "q": "GMET 碩士班招生對象與學習環境的特色為何？",
+          "options": [
+            { "id": "a", "text": "同時招收本地生與外籍生，營造跨文化數位學習研究環境" },
+            { "id": "b", "text": "僅限校內大一新生旁聽" },
+            { "id": "c", "text": "完全不開放審查與面試" }
+          ],
+          "answer": "a",
+          "explanation": "GMET 同時招收本地生與國際學生，強調跨領域與國際化教育科技研究。"
+        }
+      ],
+      "residents": [
+        { "id": "r05-g1", "name": "Iris", "role": "GMET 研究生（示意）", "lines": ["我正在研究用生成式 AI 與 VR 輔助雙語學習動機！", "官網在 gmet.pu.edu.tw，可以查看最新招生與課程規劃。"] }
+      ]
+    },
+    {
+      "id": "island-06",
+      "order": 6,
+      "code": "411",
+      "color": "#b55d2b",
       "name": "國際交流島",
       "officialName": "雙聯・交換・海外實習與見習",
       "nameEn": "Global Mobility & Exchanges",
@@ -546,7 +701,7 @@
         "雙聯學制：學士 2+2／3+1／3+1+1（美、德、英），碩士雙／三聯（法、英、印尼）",
         "交換學生：透過姊妹校、ISEP 國際交換網（付母校費用換海外食宿學費）與 ACUCA SMS 亞洲交換",
         "海外實習：結合教育部「學海築夢／新南向學海築夢」與國際文教／企業實習",
-        "海外見習與遊學：2025 泰國曼谷及清邁兩週產業暨社區見習、清邁 Regina Coeli College 交流、寒暑假遊學團"
+        "海外見習與遊學：2025 泰國曼谷及清邁兩週產業暨社區見習、清邁 Regina Coeli College 交流"
       ],
       "facts": [
         { "label": "411 制度", "value": "大學 4 年內：寒暑假遊學 1 次＋出國留學／交換 1 次" },
@@ -564,15 +719,15 @@
         "歐美：美國、英國、德國、法國、瑞士等姊妹校交換與雙聯",
         "亞太與新南向：泰國、日本、菲律賓、印尼、馬來西亞等實習與見習據點"
       ],
-      "graduation": "國際學院三大皆將海外研修、雙聯或專業實習納入核心養成，並可同步透過 411 遊留學中心與國際處申請各類獎助學金。",
+      "graduation": "國際學院各學士學程皆將海外研修、雙聯或專業實習納入核心養成，並可透過 411 遊留學中心與國際處申請獎助學金。",
       "careers": "具備跨國溝通、獨立生活與多元文化協作經驗，大幅提升外商與跨國職場錄取率。",
-      "landmark": "跨海燈塔＋國際航道碼頭（示意）",
+      "landmark": "紅白極地燈塔＋國際航道碼頭＋411 徽章",
       "extra": "411 遊留學中心",
       "link": "https://411.pu.edu.tw/",
       "collegeLink": "https://b011.pu.edu.tw/app/index.php",
       "sourceUrl": "https://411.pu.edu.tw/p/426-1073-5.php?Lang=zh-tw",
       "sourceDate": "2026-12-23",
-      "related": ["island-01", "island-04", "island-07"],
+      "related": ["island-01", "island-04", "island-10"],
       "npc": {
         "id": "leo",
         "name": "Leo",
@@ -586,7 +741,7 @@
       },
       "quiz": [
         {
-          "id": "q05-1",
+          "id": "q06-ex1",
           "q": "靜宜大學首創的「411 遊留學」制度代表什麼目標？",
           "options": [
             { "id": "a", "text": "大學 4 年內寒暑假出國遊學 1 次、長期留學或交換 1 次" },
@@ -597,7 +752,7 @@
           "explanation": "411 制度鼓勵學生在大學 4 年內至少完成 1 次寒暑假遊學與 1 次出國留學／交換。"
         },
         {
-          "id": "q05-2",
+          "id": "q06-ex2",
           "q": "靜宜大學為哪一個國際交換學生組織在臺灣的重要會員校？",
           "options": [
             { "id": "a", "text": "ISEP（International Student Exchange Programs）" },
@@ -608,7 +763,7 @@
           "explanation": "靜宜是 ISEP 在臺創始及重要會員校，學生可申請 ISEP-Exchange 赴海外會員大學交換。"
         },
         {
-          "id": "q05-3",
+          "id": "q06-ex3",
           "q": "2025 年靜宜國際學院相關學程曾辦理哪一項東南亞見習團活動？",
           "options": [
             { "id": "a", "text": "泰國曼谷及清邁兩週產業暨社區見習團" },
@@ -620,17 +775,14 @@
         }
       ],
       "residents": [
-        {
-          "id": "r05-1",
-          "name": "Leo",
-          "role": "交換返國生（示意）",
-          "lines": ["學長姐曾透過交換前往瑞士，回來後英文和視野完全不一樣！", "記得去 411 遊留學中心和 I-Corner 國際角看獎學金資訊。"]
-        }
+        { "id": "r06-ex1", "name": "Leo", "role": "交換返國生（示意）", "lines": ["學長姐曾透過交換前往瑞士，回來後英文和視野完全不一樣！", "記得去 411 遊留學中心和 I-Corner 國際角看獎學金資訊。"] }
       ]
     },
     {
-      "id": "island-06",
-      "order": 6,
+      "id": "island-07",
+      "order": 7,
+      "code": "USL",
+      "color": "#8f4639",
       "name": "社會服務島",
       "officialName": "社區深耕與海外國際志工",
       "nameEn": "Service Learning & Global Volunteering",
@@ -661,13 +813,13 @@
       ],
       "graduation": "透過服務學習課程、SDGs 專題與國內外志工實踐，培養世界公民素養與同理心。",
       "careers": "非營利組織（NPO／NGO）專案管理、企業永續發展（ESG）、跨文化教育與社區營造。",
-      "landmark": "暖木社區交流館＋星光營火廣場（示意）",
+      "landmark": "暖木社區交流館＋星光營火廣場＋USL 徽章",
       "extra": "服務學習據點",
       "link": "https://gflep.pu.edu.tw/p/406-1096-70531,r469.php",
       "collegeLink": "https://b011.pu.edu.tw/app/index.php",
       "sourceUrl": "https://gflep.pu.edu.tw/p/412-1096-1357.php?Lang=zh-tw",
       "sourceDate": "2026-12-23",
-      "related": ["island-02", "island-05", "center"],
+      "related": ["island-02", "island-06", "center"],
       "npc": {
         "id": "mia",
         "name": "Mia",
@@ -681,7 +833,7 @@
       },
       "quiz": [
         {
-          "id": "q06-1",
+          "id": "q07-s1",
           "q": "靜宜大學國際學院學生曾赴下列哪些地區進行海外志工服務學習？",
           "options": [
             { "id": "a", "text": "泰國北部與菲律賓（如巴科羅社區與教育機構）" },
@@ -692,7 +844,7 @@
           "explanation": "依官網紀錄，學程學生常利用暑假前往泰國北部、菲律賓等地進行海外志工與服務學習。"
         },
         {
-          "id": "q06-2",
+          "id": "q07-s2",
           "q": "靜宜大學在服務學習課程中近年導入哪一種方法，引導學生同理並解決社區問題？",
           "options": [
             { "id": "a", "text": "設計思考（Design Thinking）" },
@@ -703,7 +855,7 @@
           "explanation": "學校將設計思考融入服務學習與反思教育，引導學生從同理心出發提出行動方案。"
         },
         {
-          "id": "q06-3",
+          "id": "q07-s3",
           "q": "靜宜大學自哪一學年度起即率先將「服務學習」列為大一共同必修？",
           "options": [
             { "id": "a", "text": "93 學年度" },
@@ -715,17 +867,14 @@
         }
       ],
       "residents": [
-        {
-          "id": "r06-1",
-          "name": "Mia",
-          "role": "志工團成員（示意）",
-          "lines": ["暑假去泰北和菲律賓服務學習，是大學四年最難忘的回憶！", "歡迎新生加入大手牽小手和國際志工行列。"]
-        }
+        { "id": "r07-s1", "name": "Mia", "role": "志工團成員（示意）", "lines": ["暑假去泰北和菲律賓服務學習，是大學四年最難忘的回憶！", "歡迎新生加入大手牽小手和國際志工行列。"] }
       ]
     },
     {
-      "id": "island-07",
-      "order": 7,
+      "id": "island-08",
+      "order": 8,
+      "code": "FLC",
+      "color": "#265c44",
       "name": "專業訓練島",
       "officialName": "英檢加強・研習與國際證照",
       "nameEn": "Language Training & Certifications",
@@ -735,9 +884,9 @@
       "desc": "從大一入學分級測驗到畢業前國際證照，國際學院整合外語教學中心（FLC）與國際教育中心（IEC），建立單一窗口外語檢定與培訓體系：包含英檢加強班與獎勵金、每週英語角口說、國際文化村、EMI 寫作中心及 A 級專業證照輔導。",
       "points": [
         "英檢加強班與獎勵金：學期英檢班、暑期雅思衝刺班、大一英檢自學獎勵與外語檢定通過獎勵金",
-        "口說與跨文化場域：英語角（7 位中外籍老師每週 50 分鐘口說互動）、國際文化村、全英互動文化講座（芬蘭、奈及利亞、菲律賓等）",
+        "口說與跨文化場域：英語角（7 位中外籍老師每週 50 分鐘口說互動）、國際文化村、全英互動文化講座",
         "多元校園檢定考場：定期舉辦 TOEIC、GEPT、IELTS、Aptis 普思、劍橋領思、FLPT 西文檢定",
-        "專業證照與 EMI 研習：輔導考取英國 City & Guilds 行銷管理師等國際學院認列 A 級證照；辦理英文寫作策略與 EMI 課程設計工作坊"
+        "專業證照與 EMI 研習：輔導考取英國 City & Guilds 行銷管理師等 A 級證照；辦理英文寫作策略與 EMI 工作坊"
       ],
       "facts": [
         { "label": "支援中心", "value": "外語教學中心 (FLC) ／ 國際教育中心 (IEC)" },
@@ -758,13 +907,14 @@
       ],
       "graduation": "透過課外英語角、TA 課輔、免費／獎勵式英檢衝刺班與線上題庫，協助新生循序達成各學程英檢畢業門檻。",
       "careers": "國際外語檢定證書、英國 City & Guilds 專業證照與全英簡報寫作力，全面強化求職與升學履歷。",
-      "landmark": "檢定培訓講堂＋英語角咖啡亭（示意）",
+      "landmark": "檢定培訓講堂＋英語角涼亭＋FLC 徽章",
       "extra": "外語教學中心・國際教育中心",
       "link": "https://flc.pu.edu.tw/",
       "collegeLink": "https://iec.pu.edu.tw/",
+      "videoId": "u4YQCgcPGYI",
       "sourceUrl": "https://flc.pu.edu.tw/p/412-1032-143.php?Lang=zh-tw",
       "sourceDate": "2026-12-23",
-      "related": ["island-01", "island-02", "island-03"],
+      "related": ["island-01", "island-02", "island-10"],
       "npc": {
         "id": "ethan",
         "name": "Ethan",
@@ -778,7 +928,7 @@
       },
       "quiz": [
         {
-          "id": "q07-1",
+          "id": "q08-t1",
           "q": "外語教學中心「英語角（English Corner）」每場次約多長，並由多少位中外籍老師帶領？",
           "options": [
             { "id": "a", "text": "約 50 分鐘，由 7 位中外籍老師帶領練習口說" },
@@ -789,7 +939,7 @@
           "explanation": "依外語教學中心公告，英語角每場約 50 分鐘，由 7 位中外籍老師帶領同學練習口說。"
         },
         {
-          "id": "q07-2",
+          "id": "q08-t2",
           "q": "下列哪一組皆屬於外語教學中心定期於校內辦理或輔導的語言檢定？",
           "options": [
             { "id": "a", "text": "TOEIC、GEPT、IELTS、Aptis 普思、劍橋領思、FLPT" },
@@ -800,7 +950,7 @@
           "explanation": "中心提供 TOEIC、GEPT、IELTS、Aptis、劍橋領思及 FLPT 等多元檢定資訊與校園考服務。"
         },
         {
-          "id": "q07-3",
+          "id": "q08-t3",
           "q": "依寰外學程榮譽榜紀錄，曾有 10 位同學通過哪一項國際學院認列的 A 級專業證照？",
           "options": [
             { "id": "a", "text": "英國 City & Guilds 行銷管理師證照" },
@@ -812,17 +962,14 @@
         }
       ],
       "residents": [
-        {
-          "id": "r07-1",
-          "name": "Ethan",
-          "role": "英語角 TA（示意）",
-          "lines": ["記得在英語角結束前填寫現場問卷並簽到，大一英文還能加分！", "EMI 寫作中心也提供英文寫作策略工作坊。"]
-        }
+        { "id": "r08-t1", "name": "Ethan", "role": "英語角 TA（示意）", "lines": ["記得在英語角結束前填寫現場問卷並簽到，大一英文還能加分！", "EMI 寫作中心也提供英文寫作策略工作坊。"] }
       ]
     },
     {
-      "id": "island-08",
-      "order": 8,
+      "id": "island-09",
+      "order": 9,
+      "code": "TECH",
+      "color": "#345978",
       "name": "科技支持島",
       "officialName": "VR／AR・平板・AI 與智慧教學設備",
       "nameEn": "EdTech, VR/AR, AI & Robotics",
@@ -854,13 +1001,13 @@
       ],
       "graduation": "學生於在學期間即可累積 VR／AI 教學演示、數位影音與跨媒體實作作品集，直接對應新世代數位教育與科技職場。",
       "careers": "數位學習設計師、AI 教育科技應用專家、互動媒體與 XR 內容企劃、智慧校園專案人員。",
-      "landmark": "穹頂科技實驗館＋教育小機器人地標（示意）",
+      "landmark": "穹頂科技實驗館＋互動小機器人＋TECH 徽章",
       "extra": "VR／平板／機器人智慧教室",
       "link": "https://iec.pu.edu.tw/",
       "collegeLink": "https://gflep.pu.edu.tw/p/412-1096-3717.php?Lang=zh-tw",
       "sourceUrl": "https://gflep.pu.edu.tw/p/412-1096-3717.php?Lang=zh-tw",
       "sourceDate": "2026-12-23",
-      "related": ["island-02", "island-03", "island-04"],
+      "related": ["island-02", "island-03", "island-05"],
       "npc": {
         "id": "robo",
         "name": "Nova-Bot",
@@ -874,7 +1021,7 @@
       },
       "quiz": [
         {
-          "id": "q08-1",
+          "id": "q09-1",
           "q": "依官網高中參訪與課程活動紀錄，靜宜國際學院曾讓高中生與大學生體驗哪一項沉浸式科技？",
           "options": [
             { "id": "a", "text": "VR 虛擬實境體驗課程與 AR 眼鏡雙語教育應用" },
@@ -885,7 +1032,7 @@
           "explanation": "官網紀錄包含麥寮高中 VR 體驗課程、數位學習 VR 教學演示以及 AR 眼鏡雙語教育應用。"
         },
         {
-          "id": "q08-2",
+          "id": "q09-2",
           "q": "靜宜國際學院舉辦的「全球數位趨勢論壇」邀請各國專家分享哪個核心主題？",
           "options": [
             { "id": "a", "text": "AI 在教育與行銷的應用" },
@@ -896,7 +1043,7 @@
           "explanation": "國際學院官網影音專區記載「全球數位趨勢論壇」邀請各國專家分享 AI 在教育與行銷的應用。"
         },
         {
-          "id": "q08-3",
+          "id": "q09-3",
           "q": "下列何者屬於科技支持島所整合的智慧教學支援資源？",
           "options": [
             { "id": "a", "text": "互動平板、VR／AR、AI 素養工作坊、物聯網與互動機器人" },
@@ -908,12 +1055,101 @@
         }
       ],
       "residents": [
+        { "id": "r09-1", "name": "Nova-Bot", "role": "智慧教室助理（示意）", "lines": ["AI × EMI 工作坊幫助師生用科技讓全英語課堂更生動！", "點我旁邊的小機器人地標也能一起拍照留念。"] }
+      ]
+    },
+    {
+      "id": "island-10",
+      "order": 10,
+      "code": "FAQ",
+      "color": "#6b476b",
+      "name": "高中生解惑島",
+      "officialName": "ColleGo! 選才指引・學習歷程與常見問答",
+      "nameEn": "High School Admissions & FAQ Hub",
+      "group": "高中專區",
+      "intro": "專為高中生與家長打造：從學習歷程準備、英語銜接到選系比較，一次解答所有疑問。",
+      "introEn": "Learning portfolio tips, English support, study-abroad costs & program comparisons.",
+      "desc": "參考大學選才與高中育才輔助系統（ColleGo!，如代碼 018073 教育科技與語言應用／原寰宇外語教育等公開資訊），整理高中生申請靜宜國際學院前最關心的問題：核心素養對應、學習歷程檔案怎麼寫、三個學士學程怎麼選、英文門檻與出國補助。",
+      "points": [
+        "科技資訊與媒體素養：展現簡報視覺化、短片剪輯、網頁、AI 或 VR 探索的實作紀錄",
+        "溝通表達與多元文化：呈現英語朗讀／演講、國際交流、志工服務與團隊合作經驗",
+        "系統思考與問題解決：在學習反思中具體寫出「怎麼自學新工具、解決專題困難與連結 SDGs」",
+        "英文銜接免擔心：入學後有大一英檢加強班、英語角 7 位中外師與 TA 課輔全力支援"
+      ],
+      "facts": [
+        { "label": "參考平台", "value": "ColleGo! 大學選才與高中育才輔助系統（如 018073）" },
+        { "label": "書審關鍵", "value": "切忌只寫「喜歡英文」，應展現「外語 × 科技／商管／媒體」實作潛力" },
+        { "label": "選系對照", "value": "商管雙聯→01 寰宇管理｜教育科技→02 寰外｜AI 媒體→03 智慧媒體" },
+        { "label": "入學參訪", "value": "歡迎高中預約團體參訪、VR 體驗課程與大學 Open Day 影音" }
+      ],
+      "tracks": [
+        "Q1 英文還不夠好可以念嗎？→ 可透過大一英檢加強班、英語角與 TA 課輔循序銜接",
+        "Q2 出國交換會很貴嗎？→ 411 制度＋ISEP 繳母校費用＋教育部學海獎學金大幅減輕負擔",
+        "Q3 學習歷程放什麼最有亮點？→ 數位作品、英文表達、跨文化／志工經驗與具體反思",
+        "Q4 畢業能讀碩士嗎？→ 院內直接銜接 04 GMBA 與 05 GMET，並支援 3+1+1 學碩一貫"
+      ],
+      "partners": [
+        "ColleGo! 大學選才與高中育才輔助系統（dept_id=018073）",
+        "靜宜大學招生組與各學程高中生專區"
+      ],
+      "graduation": "高中端同學可先點選本島下方的「高中生常見問答」互動卡片，或透過集章活動快速逛完國際學院全部特色！",
+      "careers": "提前對齊個人興趣與大學四年學習藍圖，申請入學書審與面試更有說服力。",
+      "landmark": "解惑諮詢亭＋學習歷程路標＋FAQ 徽章",
+      "extra": "高中生選才解惑專區",
+      "link": "https://collego.edu.tw/Highschool/DepartmentIntro?dept_id=018073",
+      "collegeLink": "https://b011.pu.edu.tw/app/index.php",
+      "videoId": "kOsbPonqnx4",
+      "sourceUrl": "https://collego.edu.tw/Highschool/DepartmentIntro?dept_id=018073",
+      "sourceDate": "2026-12-23",
+      "related": ["island-01", "island-02", "island-03", "island-08"],
+      "npc": {
+        "id": "hana",
+        "name": "Hana",
+        "role": "高中生升學學姊（示意）",
+        "lines": [
+          "高中生看過來！準備學習歷程別只寫「喜歡英文」，記得放上你的簡報、剪輯、專題或志工反思。",
+          "很多人擔心全英語跟不上，但我們有英語角和大一英檢衝刺班，學長姐很多大一就過 B2！",
+          "想看三個學士學程怎麼選，點開我的島嶼檔案還有 ColleGo! 參考連結喔！"
+        ],
+        "trade": { "give": "🐚", "receive": "📝", "hint": "用 1 個貝殼交換學習歷程秘笈" }
+      },
+      "quiz": [
         {
-          "id": "r08-1",
-          "name": "Nova-Bot",
-          "role": "智慧教室助理（示意）",
-          "lines": ["AI × EMI 工作坊幫助師生用科技讓全英語課堂更生動！", "點我旁邊的小機器人地標也能一起拍照留念。"]
+          "id": "q10-1",
+          "q": "參考 ColleGo!（018073）選才建議，申請國際學院學習歷程檔案時「最不建議」只呈現哪一種內容？",
+          "options": [
+            { "id": "a", "text": "只寫「單純喜歡外語」，卻未展現結合科技、媒體或跨域實作的潛力" },
+            { "id": "b", "text": "呈現短片剪輯、簡報視覺化或專題合作反思" },
+            { "id": "c", "text": "分享英語演講、國際交流或志工服務收穫" }
+          ],
+          "answer": "a",
+          "explanation": "ColleGo! 建議除了外語熱忱，更要展現結合數位科技、智慧媒體或跨域探索的企圖心與實作反思。"
+        },
+        {
+          "id": "q10-2",
+          "q": "高中生如果擔心剛入學英語口說不夠流利，靜宜國際學院提供哪些免費或配套支援？",
+          "options": [
+            { "id": "a", "text": "大一英檢加強班、英語角 7 位中外師口說練習與 TA 課輔" },
+            { "id": "b", "text": "沒有任何輔導資源，全靠自生自滅" },
+            { "id": "c", "text": "規定大一不能開口說英文" }
+          ],
+          "answer": "a",
+          "explanation": "外語教學中心與各學程提供英檢加強班、英語角、TA 課輔與自學平台全力銜接。"
+        },
+        {
+          "id": "q10-3",
+          "q": "想結合「全英語＋影音敘事＋AI 大數據＋物聯網」的高中生，最適合優先了解哪一座學程島？",
+          "options": [
+            { "id": "a", "text": "03 智慧媒體與創新科技應用學士學位學程島（IMITA）" },
+            { "id": "b", "text": "06 國際交流島（非學位學程）" },
+            { "id": "c", "text": "氣象看板小島" }
+          ],
+          "answer": "a",
+          "explanation": "智慧媒體與創新科技應用學士學位學程（IMITA）結合新媒體創作、AI 大數據與物聯網。"
         }
+      ],
+      "residents": [
+        { "id": "r10-1", "name": "Hana", "role": "高中生學姊（示意）", "lines": ["ColleGo! 上有詳盡的核心素養指標，對準備申請入學超有幫助！", "歡迎把這裡的 10 個島逛完，面試時對學院特色一定如數家珍。"] }
       ]
     }
   ],
@@ -932,43 +1168,43 @@
       "id": "card-mobility",
       "title": "國際移動力・跨文化紀念卡",
       "titleEn": "Global Mobility Collector Card",
-      "needIslands": 4,
+      "needIslands": 5,
       "needAnimals": 5,
       "themeColor": "#274c77",
       "accentColor": "#c96d3b",
-      "desc": "收集 4 枚島章並遇見 5 種極地動物即可解鎖下載。"
+      "desc": "收集 5 枚島章並遇見 5 種極地動物即可解鎖下載。"
     },
     {
       "id": "card-master",
       "title": "國際學院全覽・實體活動換獎憑證",
       "titleEn": "International College Master Pass",
-      "needIslands": 8,
+      "needIslands": 10,
       "needAnimals": 6,
       "themeColor": "#5c334a",
       "accentColor": "#e0a94f",
-      "desc": "集滿全部 8 座主題島章＋6 種動物，產出專屬活動兌換序號（可供新生／高中生參訪現場換獎）。"
+      "desc": "集滿全部 10 座主題島章＋6 種動物，產出專屬活動兌換序號（可供新生／高中生參訪現場換獎）。"
     }
   ],
   "trades": [
     { "from": "🐚", "to": "💼", "npc": "marco", "islandId": "island-01", "hint": "前往 01 寰宇管理學島找 Marco" },
     { "from": "💼", "to": "📖", "npc": "lyra", "islandId": "island-02", "hint": "前往 02 寰宇外語教育島找 Lyra" },
     { "from": "📖", "to": "🎬", "npc": "pixel", "islandId": "island-03", "hint": "前往 03 智慧媒體科技島找 Pixel" },
-    { "from": "🐚", "to": "🧭", "npc": "leo", "islandId": "island-05", "hint": "前往 05 國際交流島找 Leo" },
-    { "from": "🧭", "to": "🌿", "npc": "mia", "islandId": "island-06", "hint": "前往 06 社會服務島找 Mia" },
-    { "from": "🌿", "to": "🏅", "npc": "ethan", "islandId": "island-07", "hint": "前往 07 專業訓練島找 Ethan" },
-    { "from": "🏅", "to": "🤖", "npc": "robo", "islandId": "island-08", "hint": "前往 08 科技支持島找 Nova-Bot" },
+    { "from": "🐚", "to": "🧭", "npc": "leo", "islandId": "island-06", "hint": "前往 06 國際交流島找 Leo" },
+    { "from": "🧭", "to": "🌿", "npc": "mia", "islandId": "island-07", "hint": "前往 07 社會服務島找 Mia" },
+    { "from": "🌿", "to": "🏅", "npc": "ethan", "islandId": "island-08", "hint": "前往 08 專業訓練島找 Ethan" },
+    { "from": "🏅", "to": "🤖", "npc": "robo", "islandId": "island-09", "hint": "前往 09 科技支持島找 Nova-Bot" },
     { "from": "🎬", "to": "💎", "npc": "nemo", "islandId": "center", "hint": "回中央島找尼莫兌換終極寶石" }
   ],
   "animals": [
     { "id": "squirrel", "name": "松鼠", "icon": "🐿️", "where": "land", "islandId": "island-01", "line": "吱吱！我在寰宇管理島的松樹下找橡實。" },
     { "id": "rabbit", "name": "兔子", "icon": "🐰", "where": "land", "islandId": "island-02", "line": "雪地裡跑跳要注意保暖，順便去看看彩虹瀑布吧。" },
-    { "id": "duck", "name": "鴨子", "icon": "🦆", "where": "shore", "islandId": "island-05", "line": "呱呱！我在國際交流島的冰岸旁邊看帆船出航。" },
+    { "id": "duck", "name": "鴨子", "icon": "🦆", "where": "shore", "islandId": "island-06", "line": "呱呱！我在國際交流島的冰岸旁邊看帆船出航。" },
     { "id": "butterfly", "name": "蝴蝶", "icon": "🦋", "where": "air", "islandId": "island-03", "line": "智慧媒體島花圃上方的風特別舒服。" },
-    { "id": "cat", "name": "貓咪", "icon": "🐱", "where": "land", "islandId": "center", "line": "喵～方濟樓廣場的陽光最適合打盹了。" },
-    { "id": "hedgehog", "name": "刺蝟", "icon": "🦔", "where": "land", "islandId": "island-06", "line": "別擔心，我在社會服務島的營火旁取暖呢。" },
-    { "id": "penguin", "name": "企鵝", "icon": "🐧", "where": "shore", "islandId": "island-04", "line": "啪嗒啪嗒，國際碩士島的氣溫剛剛好。" },
+    { "id": "cat", "name": "貓咪", "icon": "🐱", "where": "land", "islandId": "center", "line": "喵～方濟樓紅磚迴廊的陽光最適合打盹了。" },
+    { "id": "hedgehog", "name": "刺蝟", "icon": "🦔", "where": "land", "islandId": "island-07", "line": "別擔心，我在社會服務島的營火旁取暖呢。" },
+    { "id": "penguin", "name": "企鵝", "icon": "🐧", "where": "shore", "islandId": "island-04", "line": "啪嗒啪嗒，GMBA 碩士島的氣溫剛剛好。" },
     { "id": "whale", "name": "鯨魚", "icon": "🐋", "where": "sea", "islandId": "sea", "line": "噗——我繞著整個國際學院群島巡航喔。" },
-    { "id": "seal", "name": "海豹", "icon": "🦭", "where": "shore", "islandId": "island-07", "line": "曬完太陽再去專業訓練島旁下水，噗通！" }
+    { "id": "seal", "name": "海豹", "icon": "🦭", "where": "shore", "islandId": "island-10", "line": "曬完太陽再去高中生解惑島旁下水，噗通！" }
   ],
   "palette": [
     {"id":"dawn","name":"晨光","bg":"#f4efe6","sea":"#73b4c4","ui":"#1e5f53"},

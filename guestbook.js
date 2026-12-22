@@ -16,12 +16,19 @@
     });
   }
   async function load() {
+    if (!o.endpoint) {
+      panel.querySelector('.gb-count').textContent = '尚未連接 Google 試算表後端（免費永久保存）';
+      listBox.textContent = '';
+      listBox.append(el('p', 'gb-empty', '島主將專案中的 google-sheets-guestbook.gs 部署為 Google Apps Script 網址並貼入 content.json 後，大家的漂流信就會永久保存在試算表並浮現在海面上。'));
+      if (o.onEntries) o.onEntries([], 0);
+      return [];
+    }
     try {
       const r = await fetch(o.endpoint, { cache: 'no-store' }), j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.message || 'HTTP ' + r.status);
       entries = j.entries; total = j.total;
       form.elements.message.closest('label').hidden = j.askMessage === false;
-      panel.querySelector('.gb-count').textContent = `已有 ${total} 位訪客留名`;
+      panel.querySelector('.gb-count').textContent = `海面上共有 ${total} 封永久漂流信`;
       draw();
       if (o.onEntries) o.onEntries(entries, total);
     } catch (e) {
@@ -33,6 +40,10 @@
   }
   async function submit(ev) {
     ev.preventDefault();
+    if (!o.endpoint) {
+      say('尚未連接 Google 試算表網址，請先依 google-sheets-guestbook.gs 步驟完成免費部署。', true);
+      return;
+    }
     const btn = form.querySelector('button[type=submit]'), f = form.elements;
     btn.disabled = true; say('送出中…');
     try {
@@ -68,7 +79,7 @@
     panel.append(head, form, el('p', 'gb-count'), listBox);
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     document.body.append(panel);
-    if (o.button) { const b = el('button', 'gb-open', '✍️ 留名'); b.type = 'button'; b.addEventListener('click', open); document.body.append(b); }
+    if (o.button) { const b = el('button', 'gb-open', o.buttonLabel || '✍️ 留名'); b.type = 'button'; b.addEventListener('click', open); document.body.append(b); }
     return load();
   }
   window.IslandGuestbook = { mount, open, close, reload: () => load(), get entries() { return entries; } };

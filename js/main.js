@@ -90,6 +90,7 @@ async function bootstrap() {
 
   setupRaycaster();
   setupToolbarEvents();
+  setupVideoModal();
   setupRewardsModal();
   setupLangToggle();
   setupMoreMenu();
@@ -155,6 +156,15 @@ function setupRaycaster() {
     for (const hit of hits) {
       let obj = hit.object;
       while (obj) {
+        if (obj.userData?.isVideoBoard) { openVideoModal(); return; }
+        if (obj.userData?.isDriftBottle) {
+          if (obj.userData.bottleEntry) {
+            showDriftBottleBubble(obj.userData.bottleEntry);
+          } else if (window.IslandGuestbook) {
+            window.IslandGuestbook.open();
+          }
+          return;
+        }
         if (obj.userData?.isWeatherBoard) { openWeatherPanel(); return; }
         if (obj.userData?.isTurtle) { showTurtleBubble(); return; }
         obj = obj.parent;
@@ -241,6 +251,48 @@ export function openIslandPanel(islandId) {
     careerSec.hidden = true;
   }
 
+  // 高中生解惑互動 FAQ（僅於 island-10 顯示）
+  const hsFaqSec = document.getElementById('island-hs-faq-section');
+  const hsFaqList = document.getElementById('island-hs-faq-list');
+  if (hsFaqSec && hsFaqList) {
+    hsFaqList.textContent = '';
+    if (islandId === 'island-10' && Array.isArray(contentData.highSchoolFaq) && contentData.highSchoolFaq.length) {
+      contentData.highSchoolFaq.forEach((item, idx) => {
+        const det = document.createElement('details');
+        det.className = 'hs-faq-item';
+        if (idx === 0) det.open = true;
+        const sum = el('summary', null, item.q);
+        const body = el('div', 'hs-faq-body');
+        body.appendChild(el('p', null, item.a));
+        if (item.islandId && item.islandId !== 'island-10') {
+          const jBtn = el('button', 'hs-faq-jump', `前往了解：${getIslandName(item.islandId)}`);
+          jBtn.onclick = () => {
+            sceneMod.flyToIsland(item.islandId);
+            openIslandPanel(item.islandId);
+            rpgMod.movePlayerTo(item.islandId);
+          };
+          body.appendChild(jBtn);
+        }
+        det.append(sum, body);
+        hsFaqList.appendChild(det);
+      });
+      hsFaqSec.hidden = false;
+    } else {
+      hsFaqSec.hidden = true;
+    }
+  }
+
+  // 學程專屬宣傳影片按鈕
+  const vidBtn = document.getElementById('btn-island-video');
+  if (vidBtn) {
+    if (data.videoId) {
+      vidBtn.hidden = false;
+      vidBtn.onclick = () => openVideoModal(data.videoId);
+    } else {
+      vidBtn.hidden = true;
+    }
+  }
+
   // 相關主題子島快速串聯
   const relSec = document.getElementById('island-related-section');
   const relWrap = document.getElementById('island-related-chips');
@@ -297,7 +349,7 @@ export function openIslandPanel(islandId) {
 
   const challengeBtn = panel.querySelector('.btn-island-challenge');
   if (challengeBtn) {
-    const need = contentData?.rpgRules?.centerUnlockStamps || 4;
+    const need = contentData?.rpgRules?.centerUnlockStamps || 5;
     challengeBtn.textContent = islandId === 'center' ? `綜合測驗（需 ${need} 枚島章）` : '接受主題小測驗';
     challengeBtn.onclick = () => {
       panel.hidden = true;
@@ -329,10 +381,12 @@ function setupIslandPanel() {
     if (styleM && !styleM.hidden) { styleM.hidden = true; return; }
     if (!panel.hidden) { panel.hidden = true; sceneMod.returnToOverview(); }
     closeBubbles();
-    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
+    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
       const m = document.getElementById(id);
       if (m) m.hidden = true;
     });
+    const vf = document.getElementById('video-player-iframe');
+    if (vf) vf.src = 'about:blank';
   });
 }
 
@@ -419,6 +473,25 @@ function showTurtleBubble() {
   bubble.hidden = false;
 }
 
+function showDriftBottleBubble(entry) {
+  const bubble = document.getElementById('dialog-bubble');
+  if (!bubble) return;
+  const dateStr = entry.at ? new Date(entry.at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) : '';
+  bubble.querySelector('.bubble-name').textContent = `海面漂流信・${entry.name}`;
+  bubble.querySelector('.bubble-text').textContent = `${entry.message || '到此一遊，在靜宜國際學院島留下足跡！'}${entry.island ? `（${entry.island}${dateStr ? '・' + dateStr : ''}）` : ''}`;
+  const chatBtn = document.getElementById('bubble-chat-btn');
+  chatBtn.hidden = false;
+  chatBtn.textContent = '我也投一封漂流信';
+  chatBtn.onclick = () => {
+    bubble.hidden = true;
+    chatBtn.textContent = '再聊聊';
+    if (window.IslandGuestbook) window.IslandGuestbook.open();
+  };
+  bubble.querySelector('.bubble-trade-btn').hidden = true;
+  bubble.querySelector('.bubble-challenge-btn').hidden = true;
+  bubble.hidden = false;
+}
+
 function closeBubbles() {
   const b = document.getElementById('dialog-bubble');
   if (b) b.hidden = true;
@@ -465,6 +538,75 @@ function setupToolbarEvents() {
   document.getElementById('btn-close-cert')?.addEventListener('click', () => { document.getElementById('rpg-cert-modal').hidden = true; });
 }
 
+function setupVideoModal() {
+  const modal = document.getElementById('video-modal');
+  const closeBtn = document.getElementById('btn-close-videos');
+  const iframe = document.getElementById('video-player-iframe');
+  if (!modal) return;
+
+  document.getElementById('btn-open-videos')?.addEventListener('click', () => openVideoModal());
+  closeBtn?.addEventListener('click', () => {
+    modal.hidden = true;
+    if (iframe) iframe.src = 'about:blank';
+  });
+}
+
+function openVideoModal(targetVideoId) {
+  const modal = document.getElementById('video-modal');
+  const tabsWrap = document.getElementById('video-filter-tabs');
+  const listWrap = document.getElementById('video-list');
+  const iframe = document.getElementById('video-player-iframe');
+  const nowTitle = document.getElementById('video-now-title');
+  const nowSource = document.getElementById('video-now-source');
+  const openYt = document.getElementById('video-open-yt');
+  const videos = contentData?.videos || [];
+  if (!modal || !videos.length) return;
+
+  let activeCat = '全部';
+  let currentVid = videos.find(v => v.id === targetVideoId) || videos[0];
+
+  const selectVideo = (v) => {
+    currentVid = v;
+    if (iframe) iframe.src = `https://www.youtube-nocookie.com/embed/${v.ytId}?rel=0`;
+    if (nowTitle) nowTitle.textContent = v.title;
+    if (nowSource) nowSource.textContent = `分類：${v.category}｜資料來源：${v.source}`;
+    if (openYt) openYt.href = v.url;
+    listWrap.querySelectorAll('.video-item-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-vid') === v.id);
+    });
+  };
+
+  const renderList = () => {
+    listWrap.textContent = '';
+    videos
+      .filter(v => activeCat === '全部' || v.category === activeCat)
+      .forEach(v => {
+        const btn = el('button', `video-item-btn${v.id === currentVid.id ? ' active' : ''}`);
+        btn.setAttribute('data-vid', v.id);
+        btn.append(el('span', 'video-item-cat', v.category), el('span', 'video-item-title', v.title));
+        btn.onclick = () => selectVideo(v);
+        listWrap.appendChild(btn);
+      });
+  };
+
+  const cats = ['全部', ...new Set(videos.map(v => v.category))];
+  tabsWrap.textContent = '';
+  cats.forEach(c => {
+    const tab = el('button', `filter-tab${c === activeCat ? ' active' : ''}`, c);
+    tab.setAttribute('role', 'tab');
+    tab.onclick = () => {
+      activeCat = c;
+      tabsWrap.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b === tab));
+      renderList();
+    };
+    tabsWrap.appendChild(tab);
+  });
+
+  renderList();
+  selectVideo(currentVid);
+  modal.hidden = false;
+}
+
 function setupRewardsModal() {
   const modal = document.getElementById('rewards-modal');
   if (!modal) return;
@@ -486,15 +628,17 @@ function setupLangToggle() {
   const dict = {
     zh: {
       siteTitle: '靜宜國際學院島',
-      siteTagline: '方濟樓・三學士二碩士與五大特色導覽',
+      siteTagline: '方濟樓・三學士二碩士、高中解惑與五大特色',
       qaBtn: '導覽問答',
+      videosBtn: '影音',
       passportBtn: '護照',
       rewardsBtn: '獎勵'
     },
     en: {
       siteTitle: 'PU International College Isle',
-      siteTagline: "Francis Hall · 3 Bachelor's, 2 Master's & Global Hubs",
+      siteTagline: "Francis Hall · 3 BA, 2 MA, High School FAQ & Global Hubs",
       qaBtn: 'Guide QA',
+      videosBtn: 'Videos',
       passportBtn: 'Passport',
       rewardsBtn: 'Rewards'
     }
@@ -772,21 +916,27 @@ function setupMascotGuide() {
     let ans = '靜宜國際學院位於方濟樓，包含寰宇管理、寰宇外語教育與智慧媒體與創新科技應用三個學士學程，歡迎點選各島查閱詳細資料。';
     let targetId = 'center';
 
-    if (q.includes('碩士') || q.includes('gmba') || q.includes('gmet') || q.includes('三聯') || q.includes('esdes') || q.includes('essex')) {
-      ans = '國際學院設有兩大碩士學程：寰宇管理碩士（GMBA，多國籍學生，可申請法國 ESDES 付靜宜學費雙聯或英國 Essex 雙聯／三聯）與教育科技碩士（GMET，聚焦 AI 與數位學習）。';
+    if (q.includes('gmet') || q.includes('教育科技碩士') || q.includes('數位學習')) {
+      ans = '教育科技碩士學位學程（GMET）位於方濟樓 210 室（分機 19251–19252），聚焦 AI 學習環境、數位學習設計、電腦輔助語言學習（CALL）與學習科學，招收本國與國際生。';
+      targetId = 'island-05';
+    } else if (q.includes('高中') || q.includes('學習歷程') || q.includes('collego') || q.includes('選系') || q.includes('面試') || q.includes('備審')) {
+      ans = '高中生解惑島整理自 ColleGo!（018073）與官方新生問答：申請學習歷程切忌只寫「喜歡英文」，應展現科技媒體作品、跨文化溝通與系統思考，並可透過 411 制度控制出國花費。';
+      targetId = 'island-10';
+    } else if (q.includes('碩士') || q.includes('gmba') || q.includes('三聯') || q.includes('esdes') || q.includes('essex')) {
+      ans = '寰宇管理碩士（GMBA）匯聚逾 15 國籍研究生，全英語授課，可申請法國 ESDES 僅繳靜宜學費雙聯碩士（含 6 個月跨國實習）或英國 Essex 雙聯／三聯碩士。';
       targetId = 'island-04';
     } else if (q.includes('411') || q.includes('isep') || q.includes('acuca') || q.includes('見習') || q.includes('泰國') || q.includes('交換') || q.includes('交流')) {
       ans = '靜宜推動「411 遊留學」制度，並為 ISEP 會員校，提供雙聯學制、姊妹校交換、學海築夢海外實習與 2025 泰國曼谷及清邁兩週產業暨社區見習團。';
-      targetId = 'island-05';
+      targetId = 'island-06';
     } else if (q.includes('志工') || q.includes('服務') || q.includes('社區') || q.includes('菲律賓') || q.includes('泰北')) {
       ans = '靜宜自 93 學年度列「服務學習」為共同必修並導入設計思考，國際學院學生深入在地社區「大手牽小手」，並組隊赴泰國北部與菲律賓巴科羅等地擔任海外志工。';
-      targetId = 'island-06';
+      targetId = 'island-07';
     } else if (q.includes('英語角') || q.includes('英檢') || q.includes('證照') || q.includes('研習') || q.includes('flc') || q.includes('city')) {
       ans = '外語教學中心（FLC）與國際教育中心（IEC）提供英檢加強班與獎勵金、每週 7 位中外師帶領的英語角、TOEIC／IELTS／Aptis／劍橋領思校園考，並輔導英國 City & Guilds A 級證照。';
-      targetId = 'island-07';
+      targetId = 'island-08';
     } else if (q.includes('vr') || q.includes('ar') || q.includes('平板') || q.includes('機器人') || q.includes('科技') || q.includes('智慧教室')) {
       ans = '科技支持島整合 VR 教學演示、高中參訪 VR 體驗、AR 眼鏡雙語教學、互動平板智慧教室、全球數位趨勢論壇（AI 應用）與物聯網／教育機器人探索。';
-      targetId = 'island-08';
+      targetId = 'island-09';
     } else if (q.includes('管理') || q.includes('雙聯') || q.includes('2+2') || q.includes('3+1') || q.includes('ibap') || q.includes('108')) {
       ans = '寰宇管理學士學位學程位於方濟樓 108 室（分機 19221），採全英語專業授課，畢業前須赴非華語大學研修一學年，並提供美、德、英 2+2／3+1 雙聯學制。';
       targetId = 'island-01';
@@ -966,10 +1116,18 @@ function setupVisitCounterAndGuestbook() {
     window.IslandVisits.mount({ endpoint: '/api/visits' });
   }
   if (window.IslandGuestbook && typeof window.IslandGuestbook.mount === 'function') {
+    const gasUrl = (contentData?.site?.guestbook?.gasUrl || '').trim();
     window.IslandGuestbook.mount({
-      title: '到此一遊',
+      endpoint: gasUrl,
+      title: '海面漂流信（永久留名）',
+      buttonLabel: '漂流信',
       islands: ['靜宜國際學院島', ...(contentData.islands || []).map(i => i.name)],
-      button: true
+      button: true,
+      onEntries: (entries) => {
+        if (typeof sceneMod.updateDriftBottles === 'function') {
+          sceneMod.updateDriftBottles(entries);
+        }
+      }
     });
   }
 }

@@ -43,7 +43,7 @@
           <span data-i18n="siteTitle">靜宜國際學院島</span>
           <span class="site-title-en">PU International College</span>
         </h1>
-        <p class="site-tagline"><span data-i18n="siteTagline">方濟樓・三學士二碩士與五大特色導覽</span><span class="tagline-sep">｜</span><span id="live-clock" aria-live="polite">白天 12:00</span></p>
+        <p class="site-tagline"><span data-i18n="siteTagline">方濟樓・三學士二碩士、高中解惑與五大特色</span><span class="tagline-sep">｜</span><span id="live-clock" aria-live="polite">白天 12:00</span></p>
       </div>
     </div>
 
@@ -89,6 +89,10 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 21l2-6 2 6M8 12l4-2 4 2M12 10v5"/></svg>
       <span>漫遊</span>
     </button>
+    <button class="tool-btn" id="btn-open-videos" aria-label="開啟系所官方宣傳影片看板">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"/></svg>
+      <span data-i18n="videosBtn">影音</span>
+    </button>
     <button class="tool-btn" id="btn-open-list" aria-label="開啟地點清單">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       <span>清單</span>
@@ -100,7 +104,7 @@
     <button class="tool-btn" id="btn-open-passport" aria-label="開啟探索集章護照">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>
       <span data-i18n="passportBtn">護照</span>
-      <em class="stamp-mini-badge" id="stamp-count-badge">0/8</em>
+      <em class="stamp-mini-badge" id="stamp-count-badge">0/10</em>
     </button>
     <button class="tool-btn" id="btn-open-rewards" aria-label="開啟集章獎勵兌換室">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7"/><path d="M12 7c0-2.2-1.8-3.5-3.2-3.5S6.5 4.7 6.5 6s1.2 1 5.5 1zM12 7c0-2.2 1.8-3.5 3.2-3.5S17.5 4.7 17.5 6s-1.2 1-5.5 1z"/></svg>
@@ -197,6 +201,12 @@
       <p class="section-prose" id="island-careers"></p>
     </section>
 
+    <!-- 高中生解惑互動 FAQ（僅於高中生解惑島顯示） -->
+    <section class="panel-section" id="island-hs-faq-section" hidden>
+      <h3 class="section-heading">高中生最常問（ColleGo! 018073 參考）</h3>
+      <div class="hs-faq-list" id="island-hs-faq-list"></div>
+    </section>
+
     <div class="island-extra" id="island-extra">代表建築：方濟樓</div>
 
     <!-- 相關特色子島串聯（借鏡故事連線，不擋畫面） -->
@@ -208,6 +218,7 @@
     <div class="panel-source-note" id="island-source-note"></div>
 
     <div class="panel-actions">
+      <button class="tool-btn ghost" id="btn-island-video" hidden>觀看學程官方宣傳影片</button>
       <button class="btn-island-challenge">接受學程小測驗</button>
       <a class="island-link-btn" href="#" target="_blank" rel="noopener noreferrer">前往官方網站</a>
       <a class="island-sublink-btn" id="island-college-link" href="https://b011.pu.edu.tw/app/index.php" target="_blank" rel="noopener noreferrer" hidden>靜宜國際學院總覽</a>
@@ -354,8 +365,8 @@
         </div>
       </div>
       <div class="exp-bar-wrap" aria-hidden="true"><div class="exp-bar-fill" id="exp-bar-fill"></div></div>
-      <h3 class="section-heading">八大主題島章（集滿 4 枚解鎖中央島綜合測驗）</h3>
-      <div class="passport-stamps-grid passport-stamps-8" id="passport-stamps-grid"></div>
+      <h3 class="section-heading">十大主題島章（集滿 5 枚解鎖中央島綜合測驗）</h3>
+      <div class="passport-stamps-grid passport-stamps-10" id="passport-stamps-grid"></div>
       <h3 class="section-heading">極地動物尋寶圖鑑（點擊島上或海面小動物收集）</h3>
       <div class="animal-stamps-grid" id="passport-animals-grid"></div>
       <div style="margin: 14px 0;">
@@ -444,7 +455,7 @@
         <h2 class="modal-title">集章獎勵兌換室</h2>
         <button class="btn-close-modal" id="btn-close-rewards" aria-label="關閉">×</button>
       </div>
-      <p class="modal-desc">探索 8 座主題島嶼並尋找島上 9 種極地動物，達成門檻即可下載原創紀念圖卡；集滿全島可產出活動現場核對序號，方便新生與高中參訪兌換小禮物。</p>
+      <p class="modal-desc">探索 10 座主題島嶼並尋找島上 9 種極地動物，達成門檻即可下載原創紀念圖卡；集滿全島可產出活動現場核對序號，方便新生與高中參訪兌換小禮物。</p>
       <div class="rewards-summary" id="rewards-progress-summary"></div>
       <div class="rewards-list" id="rewards-list"></div>
       <p class="source-footnote">所有圖卡皆於瀏覽器即時產生 PNG，免帳號、不蒐集個資；序號僅作活動趣味集章紀念。</p>
@@ -460,8 +471,9 @@
       </div>
       <p class="modal-desc">輸入關鍵字，從站內公開整理資料中尋找答案與出處（不需 API 金鑰）：</p>
       <div class="qa-chips">
+        <button class="qa-chip" data-q="GMET">GMET 教育科技碩士</button>
+        <button class="qa-chip" data-q="學習歷程">高中學習歷程</button>
         <button class="qa-chip" data-q="雙聯學制">雙聯學制</button>
-        <button class="qa-chip" data-q="碩士學程">碩士 GMBA/GMET</button>
         <button class="qa-chip" data-q="海外志工">海外志工</button>
         <button class="qa-chip" data-q="英語角">英語角與證照</button>
         <button class="qa-chip" data-q="VR">VR 與科技設備</button>
@@ -498,6 +510,33 @@
     </div>
   </div>
 
+  <!-- 系所官方宣傳影片看板 Modal（YouTube 嵌入＋直連） -->
+  <div class="modal-overlay" id="video-modal" hidden role="dialog" aria-label="系所官方宣傳影片看板">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">系所官方宣傳影片看板</h2>
+          <p class="modal-desc" style="margin:4px 0 0;">收錄靜宜國際學院、寰宇管理、寰宇外語教育與 ColleGo! 官方公開 YouTube 影片。</p>
+        </div>
+        <button class="btn-close-modal" id="btn-close-videos" aria-label="關閉">×</button>
+      </div>
+      <div class="filter-tabs" id="video-filter-tabs" role="tablist" aria-label="影片分類"></div>
+      <div class="video-stage">
+        <div class="video-frame-wrap">
+          <iframe id="video-player-iframe" title="靜宜國際學院官方宣傳影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div class="video-now-bar">
+          <div>
+            <strong id="video-now-title">請點選下方影片播放</strong>
+            <small id="video-now-source"></small>
+          </div>
+          <a class="tool-btn primary" id="video-open-yt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">在 YouTube 開啟</a>
+        </div>
+      </div>
+      <div class="video-list" id="video-list"></div>
+    </div>
+  </div>
+
   <!-- 資料來源與非官方聲明 Modal -->
   <div class="modal-overlay" id="sources-modal" hidden role="dialog" aria-label="資料來源與聲明">
     <div class="modal-card">
@@ -507,7 +546,7 @@
       </div>
       <p class="modal-desc">本站為非官方整理之 3D 互動導覽網站，所有學程資訊、辦公室室號與聯絡方式均整理自靜宜大學以下公開官方網站，正確與最新規定請以原網站為準。</p>
       <ul class="sources-list" id="sources-list"></ul>
-      <p class="source-footnote">查詢日期：2026-12-20｜RPG 角色、對話、交換小物、背景音樂與測驗題為自編示意內容。氣象資料來源：Open-Meteo（CC BY 4.0）。</p>
+      <p class="source-footnote">查詢日期：2026-12-23｜RPG 角色、對話、交換小物、背景音樂與測驗題為自編示意內容。氣象資料來源：Open-Meteo（CC BY 4.0）。</p>
     </div>
   </div>
 

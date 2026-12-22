@@ -283,18 +283,20 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
   loadBackpack();
 
   const islands = [
-    { id: 'center',    x: 0,     z: 0,     r: 5.0 },
-    { id: 'island-01', x: 16.5,  z: -13.5, r: 3.6 },
-    { id: 'island-02', x: -16.5, z: -13.5, r: 3.6 },
-    { id: 'island-03', x: 22.5,  z: 0.5,   r: 3.6 },
-    { id: 'island-04', x: 0,     z: -18.5, r: 3.5 },
-    { id: 'island-05', x: -22.5, z: 0.5,   r: 3.6 },
-    { id: 'island-06', x: -14.5, z: 14.5,  r: 3.5 },
-    { id: 'island-07', x: 0,     z: 17.5,  r: 3.5 },
-    { id: 'island-08', x: 14.5,  z: 14.5,  r: 3.6 }
+    { id: 'center',    x: 0,     z: 0,     r: 5.2 },
+    { id: 'island-01', x: 21.5,  z: -12.5, r: 3.5 },
+    { id: 'island-02', x: -21.5, z: -12.5, r: 3.5 },
+    { id: 'island-03', x: 25.5,  z: 1.5,   r: 3.5 },
+    { id: 'island-04', x: -8.0,  z: -19.5, r: 3.4 },
+    { id: 'island-05', x: 8.0,   z: -19.5, r: 3.4 },
+    { id: 'island-06', x: -25.5, z: 1.5,   r: 3.5 },
+    { id: 'island-07', x: -18.5, z: 15.5,  r: 3.4 },
+    { id: 'island-08', x: -6.2,  z: 19.5,  r: 3.4 },
+    { id: 'island-09', x: 6.2,   z: 19.5,  r: 3.4 },
+    { id: 'island-10', x: 18.5,  z: 15.5,  r: 3.5 }
   ];
 
-  // 1. 生成各島居民（涵蓋全部 8 座主題島與中央島）
+  // 1. 生成各島居民（涵蓋全部 10 座主題島與中央島）
   const residentConfigs = [
     { id: 'r01-1', island: 'island-01', name: 'Marco', role: '管理學程學生', cloth: 0x1e5f53 },
     { id: 'r01-2', island: 'island-01', name: 'Bella', role: '行銷模組學生', cloth: 0xb55d2b },
@@ -302,11 +304,13 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     { id: 'r02-2', island: 'island-02', name: 'Kai', role: '雙語教學助教', cloth: 0x6d5687 },
     { id: 'r03-1', island: 'island-03', name: 'Pixel', role: '新媒體學生', cloth: 0x9c453c },
     { id: 'r03-2', island: 'island-03', name: 'Nova', role: '數據視覺化學生', cloth: 0x32755b },
-    { id: 'r04-1', island: 'island-04', name: 'Claire', role: 'GMBA 研究生', cloth: 0x2c4a6b },
-    { id: 'r05-1', island: 'island-05', name: 'Leo', role: '411 交換大使', cloth: 0xb55d2b },
-    { id: 'r06-1', island: 'island-06', name: 'Mia', role: '國際志工隊長', cloth: 0x7c5a3c },
-    { id: 'r07-1', island: 'island-07', name: 'Ethan', role: '英語角助教', cloth: 0x1e5f53 },
-    { id: 'r08-1', island: 'island-08', name: 'Nova-Bot', role: '智慧教室助理', cloth: 0x3d7b8c },
+    { id: 'r04-1', island: 'island-04', name: 'Claire', role: 'GMBA 研究生', cloth: 0x274363 },
+    { id: 'r05-1', island: 'island-05', name: 'Iris', role: 'GMET 研究生', cloth: 0x3b5d85 },
+    { id: 'r06-1', island: 'island-06', name: 'Leo', role: '411 交換大使', cloth: 0xb55d2b },
+    { id: 'r07-1', island: 'island-07', name: 'Mia', role: '國際志工隊長', cloth: 0x7c5a3c },
+    { id: 'r08-1', island: 'island-08', name: 'Ethan', role: '英語角助教', cloth: 0x1e5f53 },
+    { id: 'r09-1', island: 'island-09', name: 'Nova-Bot', role: '智慧教室助理', cloth: 0x3d7b8c },
+    { id: 'r10-1', island: 'island-10', name: 'Hana', role: '高中生學姊解惑員', cloth: 0x8f4b3a },
     { id: 'r-center-1', island: 'center', name: 'Ray', role: '校園導覽員', cloth: 0x2b6285 },
     { id: 'r-center-2', island: 'center', name: 'Tom', role: '廣場市集管理', cloth: 0xb57a2f }
   ];
@@ -349,13 +353,13 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
   const animalList = [
     { type: 'squirrel', islandId: 'island-01' },
     { type: 'rabbit', islandId: 'island-02' },
-    { type: 'duck', islandId: 'island-05' },
+    { type: 'duck', islandId: 'island-06' },
     { type: 'butterfly', islandId: 'island-03' },
     { type: 'cat', islandId: 'center' },
-    { type: 'hedgehog', islandId: 'island-06' },
+    { type: 'hedgehog', islandId: 'island-07' },
     { type: 'penguin', islandId: 'island-04' },
     { type: 'whale', isSea: true },
-    { type: 'seal', islandId: 'island-07' }
+    { type: 'seal', islandId: 'island-10' }
   ];
 
   animalList.forEach(a => {
@@ -517,8 +521,8 @@ export function tick(dt, timeMode, hour) {
   deliveryPeople.forEach(dp => {
     const ud = dp.userData;
     const islTargets = {
-      'island-01': new THREE.Vector3(16.5, 0.52, -13.5),
-      'island-02': new THREE.Vector3(-16.5, 0.52, -13.5)
+      'island-01': new THREE.Vector3(21.5, 0.52, -12.5),
+      'island-02': new THREE.Vector3(-21.5, 0.52, -12.5)
     };
     const target = islTargets[ud.targetIslandId] || new THREE.Vector3(0, 0.52, 0);
     const center = new THREE.Vector3(0, 0.52, 0);
@@ -554,7 +558,7 @@ export function tick(dt, timeMode, hour) {
       a.rotation.y += 0.02;
     } else if (t === 'whale') {
       a.userData.angle = (a.userData.angle || 0) + dt * 0.12;
-      const rad = 32;
+      const rad = 37;
       a.position.x = Math.cos(a.userData.angle) * rad;
       a.position.z = Math.sin(a.userData.angle) * rad;
       a.position.y = Math.sin(a.userData.angle * 3) * 0.42 - 0.12;

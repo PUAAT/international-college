@@ -170,15 +170,17 @@ export function movePlayerTo(islandId) {
 
   const islandCoords = {
     'center':    new THREE.Vector3(0, 1.88, 2.2),
-    'island-01': new THREE.Vector3(16.5, 1.88, -13.5),
-    'island-02': new THREE.Vector3(-16.5, 1.88, -13.5),
-    'island-03': new THREE.Vector3(22.5, 1.88, 0.5),
-    'island-04': new THREE.Vector3(0, 1.88, -18.5),
-    'island-05': new THREE.Vector3(-22.5, 1.88, 0.5),
-    'island-06': new THREE.Vector3(-14.5, 1.88, 14.5),
-    'island-07': new THREE.Vector3(0, 1.88, 17.5),
-    'island-08': new THREE.Vector3(14.5, 1.88, 14.5),
-    'weather':   new THREE.Vector3(-26.5, 1.88, 14.5)
+    'island-01': new THREE.Vector3(21.5, 1.88, -12.5),
+    'island-02': new THREE.Vector3(-21.5, 1.88, -12.5),
+    'island-03': new THREE.Vector3(25.5, 1.88, 1.5),
+    'island-04': new THREE.Vector3(-8.0, 1.88, -19.5),
+    'island-05': new THREE.Vector3(8.0, 1.88, -19.5),
+    'island-06': new THREE.Vector3(-25.5, 1.88, 1.5),
+    'island-07': new THREE.Vector3(-18.5, 1.88, 15.5),
+    'island-08': new THREE.Vector3(-6.2, 1.88, 19.5),
+    'island-09': new THREE.Vector3(6.2, 1.88, 19.5),
+    'island-10': new THREE.Vector3(18.5, 1.88, 15.5),
+    'weather':   new THREE.Vector3(-30.0, 1.88, 15.5)
   };
 
   const target = islandCoords[islandId] || islandCoords['center'];
@@ -240,7 +242,7 @@ export function getStampStats() {
   const mergedIslandStamps = Array.from(new Set([...visitedIds, ...clearedIds]));
   const animals = currentAdventurer?.foundAnimals || [];
   return {
-    totalIslands: islands.length || 8,
+    totalIslands: islands.length || 10,
     visitedCount: visitedIds.length,
     clearedCount: clearedIds.length,
     islandStampCount: mergedIslandStamps.length,
@@ -313,7 +315,7 @@ export function openChallenge(islandId) {
 
   if (islandId === 'center') {
     isCenterFinal = true;
-    const unlockNeed = contentData?.rpgRules?.centerUnlockStamps || 4;
+    const unlockNeed = contentData?.rpgRules?.centerUnlockStamps || 5;
     const stats = getStampStats();
     if (stats.islandStampCount < unlockNeed) {
       alert(`中央島綜合挑戰需先收集至少 ${unlockNeed} 枚主題島章（目前 ${stats.islandStampCount}/${stats.totalIslands} 枚）！請先探索外圈各主題島。`);
@@ -637,7 +639,7 @@ export function updatePassportUI() {
       circ.className = 'stamp-circle';
       circ.textContent = cleared ? '★' : String(idx + 1).padStart(2, '0');
       const lbl = document.createElement('span');
-      lbl.textContent = (isl.name || '').replace(/學士學位學程島|學士學位學島|（GMBA & GMET）/g, '').slice(0, 7);
+      lbl.textContent = (isl.name || '').replace(/學士學位學程島|學士學位學島|學位學程島|（GMBA）|（GMET）/g, '').slice(0, 7);
       const sub = document.createElement('small');
       sub.textContent = cleared ? '測驗通過' : visited ? '已登島' : '未探索';
       card.append(circ, lbl, sub);
