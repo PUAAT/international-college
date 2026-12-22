@@ -82,6 +82,59 @@ function saveBackpack() {
 }
 
 // 建立圓潤 2.5 頭身微縮公仔角色（平滑曲面著色，無像素方塊感，依三視圖配備專屬造型）
+// 手繪 256×256 五官貼圖（對應三視圖：亮眼高光、彎眉、柔和腮紅與微笑弧線）
+let _cachedFaceTex = null;
+function makeVinylFaceTexture() {
+  if (_cachedFaceTex) return _cachedFaceTex;
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  // 柔和蜜桃腮紅
+  const drawBlush = (cx, cy) => {
+    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28);
+    g.addColorStop(0, 'rgba(235, 132, 114, 0.55)');
+    g.addColorStop(1, 'rgba(235, 132, 114, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
+  };
+  drawBlush(68, 154);
+  drawBlush(188, 154);
+
+  // 彎彎自然眉毛
+  ctx.strokeStyle = '#3d2a20';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(92, 108, 22, Math.PI * 1.2, Math.PI * 1.75); ctx.stroke();
+  ctx.beginPath(); ctx.arc(164, 108, 22, Math.PI * 1.25, Math.PI * 1.8); ctx.stroke();
+
+  // 深棕亮眼＋白色光點
+  const drawEye = (cx, cy) => {
+    ctx.fillStyle = '#2d1e17';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 15, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx - 5, cy - 6, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 4, cy + 5, 2.6, 0, Math.PI * 2); ctx.fill();
+  };
+  drawEye(92, 128);
+  drawEye(164, 128);
+
+  // 小巧鼻頭微紅點
+  ctx.fillStyle = 'rgba(218, 130, 108, 0.55)';
+  ctx.beginPath(); ctx.ellipse(128, 148, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 親切微笑弧線
+  ctx.strokeStyle = '#5c392b';
+  ctx.lineWidth = 5.5;
+  ctx.beginPath(); ctx.arc(128, 156, 20, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _cachedFaceTex = tex;
+  return tex;
+}
+
 function makeBotVisorTexture() {
   const cv = document.createElement('canvas');
   cv.width = 128; cv.height = 64;
@@ -195,17 +248,27 @@ function createCharacterMesh(cfg = {}) {
   skull.castShadow = true;
   head.add(skull);
 
-  // 圓亮眼睛＋柔和腮紅＋小耳
-  const eyeGeo = new THREE.SphereGeometry(0.028, 10, 10);
-  for (const sx of [-0.078, 0.078]) {
-    const eye = new THREE.Mesh(eyeGeo, darkMat);
-    eye.position.set(sx, 0.01, 0.218);
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.032, 10), blushMat);
-    blush.position.set(sx * 1.35, -0.042, 0.215);
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), skinMat);
-    ear.position.set(sx > 0 ? 0.235 : -0.235, -0.01, 0);
-    head.add(eye, blush, ear);
+  // 貼合臉部的手繪五官曲面（亮眼高光＋彎眉＋腮紅＋微笑）＋小耳
+  const facePatch = new THREE.Mesh(
+    new THREE.SphereGeometry(0.244, 18, 14, -Math.PI * 0.28, Math.PI * 0.56, Math.PI * 0.26, Math.PI * 0.48),
+    new THREE.MeshBasicMaterial({ map: makeVinylFaceTexture(), transparent: true, depthWrite: false })
+  );
+  facePatch.rotation.y = Math.PI / 2;
+  head.add(facePatch);
+
+  for (const sx of [-0.235, 0.235]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), skinMat);
+    ear.position.set(sx, -0.01, 0);
+    head.add(ear);
   }
+
+  // 立體分層瀏海（貼合額頭，貼近三視圖髮流）
+  [-0.09, 0.0, 0.09].forEach((bx, bi) => {
+    const bang = new THREE.Mesh(new THREE.SphereGeometry(0.085 - Math.abs(bi - 1) * 0.01, 12, 10), hairMat);
+    bang.scale.set(1.1, 0.65, 0.55);
+    bang.position.set(bx, 0.145, 0.195);
+    head.add(bang);
+  });
 
   // 髮型與頭飾（依角色區分：鮑伯頭、低馬尾、毛帽、清爽短髮）
   const hairCap = new THREE.Mesh(
@@ -565,6 +628,7 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 2.0 + Math.random() * (island.r - 2.3);
     const mesh = createCharacterMesh(cfg);
+    mesh.scale.setScalar(1.32);
     mesh.position.set(island.x + Math.cos(angle) * dist, island.y || 1.88, island.z + Math.sin(angle) * dist);
     const slug = (cfg.archetype || cfg.name || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
     tryAttachUnityGLB(mesh, slug, 1.22);

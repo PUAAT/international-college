@@ -586,11 +586,34 @@ function showResidentBubble(info) {
   const lines = resObj.lines || ['歡迎來到靜宜國際學院島！'];
   currentResidentChat = { info, lines, idx: 0, voiceKey };
 
-  // 角色頭像徽章與情境副標
+  // 角色高清三視圖頭像（若該角色有專屬設定圖頭像直接顯示，否則以圓點徽章備援）
+  const portraitMap = {
+    'Hana': 'assets/portraits/hana.jpg',
+    'Marco': 'assets/portraits/marco.jpg',
+    'Pixel': 'assets/portraits/pixel.jpg',
+    'Iris': 'assets/portraits/iris.jpg',
+    'Leo': 'assets/portraits/leo.jpg',
+    'Nova-Bot': 'assets/portraits/novabot.jpg',
+    'Lyra': 'assets/portraits/lyra.jpg',
+    'Claire': 'assets/portraits/claire.jpg',
+    'Mia': 'assets/portraits/mia.jpg',
+    'Ethan': 'assets/portraits/ethan.jpg',
+  };
+  const portraitEl = document.getElementById('bubble-portrait');
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) {
-    dot.textContent = info.name.slice(0, 1).toUpperCase();
-    dot.style.background = scenario?.color || '#1e5f53';
+  const pSrc = portraitMap[info.name];
+  if (portraitEl && pSrc) {
+    portraitEl.src = pSrc;
+    portraitEl.alt = `${info.name} 角色頭像`;
+    portraitEl.hidden = false;
+    if (dot) dot.hidden = true;
+  } else {
+    if (portraitEl) portraitEl.hidden = true;
+    if (dot) {
+      dot.hidden = false;
+      dot.textContent = info.name.slice(0, 1).toUpperCase();
+      dot.style.background = scenario?.color || '#1e5f53';
+    }
   }
   const tagEl = document.getElementById('bubble-scenario-tag');
   if (tagEl) tagEl.textContent = scenario?.tag || `${info.role}・實境互動`;
@@ -667,8 +690,10 @@ function showAnimalBubble(type) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
   const a = contentData.animals.find(an => an.id === type) || { name: '小動物', line: '你好！' };
+  const portraitEl = document.getElementById('bubble-portrait');
+  if (portraitEl) portraitEl.hidden = true;
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) { dot.textContent = a.name.slice(0, 1); dot.style.background = '#3d7b8c'; }
+  if (dot) { dot.hidden = false; dot.textContent = a.name.slice(0, 1); dot.style.background = '#3d7b8c'; }
   const tagEl = document.getElementById('bubble-scenario-tag');
   if (tagEl) tagEl.textContent = '極地島嶼夥伴';
   const choicesWrap = document.getElementById('bubble-choices');
@@ -684,8 +709,10 @@ function showAnimalBubble(type) {
 function showTurtleBubble() {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  const portraitEl = document.getElementById('bubble-portrait');
+  if (portraitEl) portraitEl.hidden = true;
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) { dot.textContent = '龜'; dot.style.background = '#2e6b38'; }
+  if (dot) { dot.hidden = false; dot.textContent = '龜'; dot.style.background = '#2e6b38'; }
   const tagEl = document.getElementById('bubble-scenario-tag');
   if (tagEl) tagEl.textContent = '群島外海接駁';
   const choicesWrap = document.getElementById('bubble-choices');
@@ -701,8 +728,10 @@ function showTurtleBubble() {
 function showDriftBottleBubble(entry) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  const portraitEl = document.getElementById('bubble-portrait');
+  if (portraitEl) portraitEl.hidden = true;
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) { dot.textContent = '信'; dot.style.background = '#1e5f53'; }
+  if (dot) { dot.hidden = false; dot.textContent = '信'; dot.style.background = '#1e5f53'; }
   const tagEl = document.getElementById('bubble-scenario-tag');
   if (tagEl) tagEl.textContent = '永久海面漂流信';
   const choicesWrap = document.getElementById('bubble-choices');

@@ -95,6 +95,7 @@ function createPlayerMesh() {
   ring.position.y = 0.05;
   group.add(ring);
 
+  group.scale.setScalar(1.32);
   group.position.set(-2.0, 2.33, 3.6);
   group.visible = !!currentAdventurer;
 

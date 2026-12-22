@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -262,6 +262,7 @@
   <div class="dialog-bubble" id="dialog-bubble" hidden role="dialog" aria-label="NPC 情境互動對話">
     <div class="bubble-header">
       <div class="bubble-identity">
+        <img class="bubble-portrait" id="bubble-portrait" alt="" hidden>
         <span class="bubble-avatar-dot" id="bubble-avatar-dot" aria-hidden="true"></span>
         <div>
           <span class="bubble-name">名字</span>
@@ -421,17 +422,17 @@
     <div class="avatar-picker" role="radiogroup" aria-label="選擇角色造型">
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="explorer" checked>
-        <span class="avatar-swatch explorer"></span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/explorer.jpg" alt="探險家主角">
         <span>探險家</span>
       </label>
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="scholar">
-        <span class="avatar-swatch scholar"></span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/scholar.jpg" alt="學者主角">
         <span>學者</span>
       </label>
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="creator">
-        <span class="avatar-swatch creator"></span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/creator.jpg" alt="創作者主角">
         <span>創作者</span>
       </label>
     </div>
@@ -593,6 +594,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=9"></script>
+  <script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>
