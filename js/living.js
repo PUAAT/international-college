@@ -100,7 +100,7 @@ function tryAttachAnimalGLB(wrapperGroup, animalType) {
     cat: 0.72, hedgehog: 0.48, penguin: 0.88, whale: 1.45, seal: 0.64
   };
   const targetHeight = heightMap[animalType] || 0.65;
-  const url = `./assets/models/animal-${animalType}.glb?v=15`;
+  const url = `./assets/models/animal-${animalType}.glb?v=16`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);
@@ -512,107 +512,10 @@ function createCharacterMesh(cfg = {}) {
   return group;
 }
 
-// 建立低多邊形動物
+// 動物容器（由 tryAttachAnimalGLB 載入精雕圓潤 .glb 模型，不再生成舊版 6 邊形像素方塊動物）
 function createAnimalMesh(type) {
   const group = new THREE.Group();
-  
-  if (type === 'squirrel') { // 松鼠
-    const mat = new THREE.MeshLambertMaterial({ color: 0xb5651d });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), mat);
-    body.scale.set(0.8, 1.2, 1);
-    body.position.y = 0.16;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), mat);
-    head.position.set(0, 0.3, 0.08);
-    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.28, 5), mat);
-    tail.rotation.x = -0.8;
-    tail.position.set(0, 0.22, -0.14);
-    group.add(body, head, tail);
-  } else if (type === 'rabbit') { // 兔子
-    const mat = new THREE.MeshLambertMaterial({ color: 0xf5f5f5 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 6, 6), mat);
-    body.position.y = 0.15;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), mat);
-    head.position.set(0, 0.28, 0.08);
-    const earGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.18, 4);
-    const ear1 = new THREE.Mesh(earGeo, mat);
-    ear1.position.set(-0.04, 0.44, 0.06);
-    const ear2 = new THREE.Mesh(earGeo, mat);
-    ear2.position.set(0.04, 0.44, 0.06);
-    group.add(body, head, ear1, ear2);
-  } else if (type === 'duck') { // 鴨子
-    const yellowMat = new THREE.MeshLambertMaterial({ color: 0xffd700 });
-    const orangeMat = new THREE.MeshLambertMaterial({ color: 0xff8c00 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 6, 6), yellowMat);
-    body.scale.set(1, 0.8, 1.3);
-    body.position.y = 0.15;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), yellowMat);
-    head.position.set(0, 0.28, 0.12);
-    const beak = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 0.08), orangeMat);
-    beak.position.set(0, 0.28, 0.2);
-    group.add(body, head, beak);
-  } else if (type === 'butterfly') { // 蝴蝶
-    const mat = new THREE.MeshLambertMaterial({ color: 0xff69b4, side: THREE.DoubleSide });
-    const wingGeo = new THREE.PlaneGeometry(0.18, 0.14);
-    const leftWing = new THREE.Mesh(wingGeo, mat);
-    leftWing.position.set(-0.09, 0, 0);
-    const rightWing = new THREE.Mesh(wingGeo, mat);
-    rightWing.position.set(0.09, 0, 0);
-    group.add(leftWing, rightWing);
-    group.userData.leftWing = leftWing;
-    group.userData.rightWing = rightWing;
-  } else if (type === 'cat') { // 貓咪
-    const mat = new THREE.MeshLambertMaterial({ color: 0xe67e22 });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 6), mat);
-    body.rotation.x = Math.PI / 2;
-    body.position.y = 0.16;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), mat);
-    head.position.set(0, 0.25, 0.16);
-    const earGeo = new THREE.TetrahedronGeometry(0.05);
-    const ear1 = new THREE.Mesh(earGeo, mat);
-    ear1.position.set(-0.06, 0.35, 0.16);
-    const ear2 = new THREE.Mesh(earGeo, mat);
-    ear2.position.set(0.06, 0.35, 0.16);
-    group.add(body, head, ear1, ear2);
-  } else if (type === 'hedgehog') { // 刺蝟
-    const brownMat = new THREE.MeshLambertMaterial({ color: 0x5c4033 });
-    const skinMat = new THREE.MeshLambertMaterial({ color: 0xdeb887 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), brownMat);
-    body.scale.set(1, 0.8, 1.2);
-    body.position.y = 0.12;
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.1, 5), skinMat);
-    nose.rotation.x = Math.PI / 2;
-    nose.position.set(0, 0.1, 0.16);
-    group.add(body, nose);
-  } else if (type === 'penguin') { // 企鵝
-    const blackMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
-    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.35, 6), blackMat);
-    body.position.y = 0.2;
-    const belly = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.3, 6), whiteMat);
-    belly.position.set(0, 0.19, 0.05);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), blackMat);
-    head.position.set(0, 0.42, 0);
-    group.add(body, belly, head);
-  } else if (type === 'whale') { // 鯨魚
-    const blueMat = new THREE.MeshLambertMaterial({ color: 0x2c3e50 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), blueMat);
-    body.scale.set(0.9, 0.7, 2.0);
-    body.position.y = 0;
-    const tail = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), blueMat);
-    tail.rotation.x = Math.PI / 2;
-    tail.position.set(0, 0.1, -1.1);
-    group.add(body, tail);
-  } else if (type === 'seal') { // 海豹
-    const grayMat = new THREE.MeshLambertMaterial({ color: 0x8899aa });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 7, 6), grayMat);
-    body.scale.set(0.8, 0.7, 1.6);
-    body.position.y = 0.14;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), grayMat);
-    head.position.set(0, 0.22, 0.3);
-    group.add(body, head);
-  }
-
-  group.castShadow = true;
+  group.name = `animal-wrap-${type}`;
   return group;
 }
 

@@ -2445,3 +2445,98 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
     bottom: 74px !important;
   }
 }
+
+
+/* 師資資訊館・各系公告與行政服務（參考靜宜觀光島俐落深綠直達按鈕） */
+.hub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.hub-tab-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.hub-tab-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.hub-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.hub-units-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.hub-unit-card {
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.hub-unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hub-unit-title {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.hub-unit-room {
+  font-size: 0.74rem;
+  color: var(--primary);
+  background: rgba(31, 89, 70, 0.10);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hub-links-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hub-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #1f5f53;
+  color: #ffffff !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.hub-link-pill:hover {
+  background: #16483f;
+  transform: translateY(-1px);
+}

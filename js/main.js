@@ -3,12 +3,13 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js';
-import * as livingMod from './living.js';
-import * as rpgMod from './rpg.js';
-import * as featuresMod from './features.js';
-import { getLang, setLang, t, applyTranslations } from './i18n.js';
-import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js';
+import * as sceneMod from './scene.js?v=16';
+import * as livingMod from './living.js?v=16';
+import * as rpgMod from './rpg.js?v=16';
+import * as featuresMod from './features.js?v=16';
+import { getLang, setLang, t, applyTranslations } from './i18n.js?v=16';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=16';
+import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=16';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -266,6 +267,7 @@ async function bootstrap() {
   setupRaycaster();
   setupToolbarEvents();
   setupVideoModal();
+  setupCampusHubModal();
   setupRewardsModal();
   setupLangToggle();
   setupMoreMenu();
@@ -431,6 +433,30 @@ export function openIslandPanel(islandId) {
   const pointsList = panel.querySelector('.island-points');
   pointsList.textContent = '';
   (data.points || []).forEach(pt => pointsList.appendChild(el('li', null, pt)));
+
+  // 本島師資・公告・法規直達按鈕（參考靜宜觀光島設計，點擊直達該學程真實官網）
+  const hubSec = document.getElementById('island-hub-section');
+  const hubLinksEl = document.getElementById('island-hub-links');
+  const hubHeading = document.getElementById('island-hub-heading');
+  if (hubSec && hubLinksEl) {
+    const lang = getLang();
+    const hubUi = getHubUI(lang);
+    const qLinks = getIslandQuickLinks(islandId, lang);
+    hubLinksEl.textContent = '';
+    if (qLinks.length) {
+      if (hubHeading) hubHeading.textContent = hubUi.drawerHeading;
+      qLinks.forEach(item => {
+        const a = el('a', 'hub-link-pill', `${item.label} ↗`);
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        hubLinksEl.appendChild(a);
+      });
+      hubSec.hidden = false;
+    } else {
+      hubSec.hidden = true;
+    }
+  }
 
   // 模組 / 課程架構 / 旗下單位
   const tracksSec = document.getElementById('island-tracks-section');
@@ -634,7 +660,7 @@ function setupIslandPanel() {
     if (styleM && !styleM.hidden) { styleM.hidden = true; return; }
     if (!panel.hidden) { panel.hidden = true; sceneMod.returnToOverview(); }
     closeBubbles();
-    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
+    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'campus-hub-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
       const m = document.getElementById(id);
       if (m) m.hidden = true;
     });
@@ -1524,3 +1550,82 @@ function showWebGLError(msg) {
 }
 
 window.addEventListener('DOMContentLoaded', bootstrap);
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 師資資訊館・各系公告與行政服務整合中心（參考靜宜觀光島設計＋全 6 語系支援）
+// ─────────────────────────────────────────────────────────────────────────────
+let activeHubTab = 'faculty';
+
+function renderCampusHubModal() {
+  const lang = getLang();
+  const ui = getHubUI(lang);
+  const titleEl = document.getElementById('hub-modal-title');
+  const descEl = document.getElementById('hub-modal-desc');
+  if (titleEl) titleEl.textContent = ui.modalTitle;
+  if (descEl) descEl.textContent = ui.modalDesc;
+
+  const tFac = document.getElementById('hub-tab-faculty');
+  const tNews = document.getElementById('hub-tab-news');
+  const tSrv = document.getElementById('hub-tab-service');
+  if (tFac) tFac.textContent = ui.tabFaculty;
+  if (tNews) tNews.textContent = ui.tabNews;
+  if (tSrv) tSrv.textContent = ui.tabService;
+
+  const list = document.getElementById('hub-units-list');
+  if (!list) return;
+  list.textContent = '';
+
+  CAMPUS_UNITS.forEach(unit => {
+    const items = unit[activeHubTab] || [];
+    if (!items.length) return;
+    const card = el('div', 'hub-unit-card');
+    const head = el('div', 'hub-unit-head');
+    head.append(
+      el('strong', 'hub-unit-title', unit.unitName[lang] || unit.unitName.en || unit.unitName.zh),
+      el('span', 'hub-unit-room', unit.room)
+    );
+    const grid = el('div', 'hub-links-grid');
+    items.forEach(item => {
+      const a = el('a', 'hub-link-pill', `${item.label[lang] || item.label.en || item.label.zh} ↗`);
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      grid.appendChild(a);
+    });
+    card.append(head, grid);
+    list.appendChild(card);
+  });
+}
+
+function setupCampusHubModal() {
+  const modal = document.getElementById('campus-hub-modal');
+  const openBtn = document.getElementById('btn-open-hub');
+  const closeBtn = document.getElementById('btn-close-hub');
+  if (!modal) return;
+
+  const openModal = (tab = 'faculty') => {
+    activeHubTab = tab;
+    modal.querySelectorAll('.hub-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-hub-tab') === activeHubTab);
+    });
+    renderCampusHubModal();
+    modal.hidden = false;
+  };
+
+  if (openBtn) openBtn.onclick = () => openModal('faculty');
+  if (closeBtn) closeBtn.onclick = () => { modal.hidden = true; };
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+
+  modal.querySelectorAll('.hub-tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      activeHubTab = btn.getAttribute('data-hub-tab') || 'faculty';
+      modal.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderCampusHubModal();
+    };
+  });
+
+  window.addEventListener('lang-changed', () => {
+    if (!modal.hidden) renderCampusHubModal();
+  });
+}

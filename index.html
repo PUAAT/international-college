@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=16">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -151,6 +151,10 @@
       <span data-i18n="videosBtn">影音</span>
       <em class="stamp-mini-badge" id="video-count-badge">33</em>
     </button>
+    <button class="tool-btn" id="btn-open-hub" aria-label="開啟師資資訊與各系公告中心">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span data-i18n="hubBtn">師資公告</span>
+    </button>
     <button class="tool-btn" id="btn-goto-hs" aria-label="前往高中生解惑島">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-5.5"/></svg>
       <span data-i18n="hsBtn">高中專區</span>
@@ -232,6 +236,12 @@
     <section class="panel-section">
       <h3 class="section-heading" data-i18n="secPoints">學習重點</h3>
       <ul class="island-points"></ul>
+    </section>
+
+    <!-- 師資資訊・各系公告・法規直達（整合靜宜國際學院與五學程官網入口） -->
+    <section class="panel-section" id="island-hub-section" hidden>
+      <h3 class="section-heading" id="island-hub-heading">師資・公告・法規直達</h3>
+      <div class="hub-links-grid" id="island-hub-links"></div>
     </section>
 
     <!-- 模組 / 課程架構 / 旗下單位 -->
@@ -516,6 +526,23 @@
     </div>
   </div>
 
+  <!-- 師資資訊館・各系公告與行政服務 Modal -->
+  <div class="modal-overlay" id="campus-hub-modal" hidden role="dialog" aria-label="師資資訊與各系公告中心">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="hub-modal-title">師資資訊館・各系公告與行政服務</h2>
+        <button class="btn-close-modal" id="btn-close-hub" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc" id="hub-modal-desc">整合靜宜國際學院與旗下三學士、二碩士學程之官方師資成員、最新公告、榮譽榜與法規表單下載，點擊即可直達官網。</p>
+      <div class="hub-tabs" role="tablist">
+        <button class="hub-tab-btn active" data-hub-tab="faculty" id="hub-tab-faculty">師資資訊館</button>
+        <button class="hub-tab-btn" data-hub-tab="news" id="hub-tab-news">各系公告與榮譽</button>
+        <button class="hub-tab-btn" data-hub-tab="service" id="hub-tab-service">法規與下載中心</button>
+      </div>
+      <div class="hub-units-list" id="hub-units-list"></div>
+    </div>
+  </div>
+
   <!-- 集章獎勵兌換室 Modal（供新生／高中生探索換獎與下載原創圖卡） -->
   <div class="modal-overlay" id="rewards-modal" hidden role="dialog" aria-label="集章獎勵兌換室">
     <div class="modal-card">
@@ -634,6 +661,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=16"></script>
 </body>
 </html>
