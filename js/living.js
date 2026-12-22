@@ -3,6 +3,45 @@
  * 居民散步、對話、交易、小動物、雲鳥帆船、日夜燈光
  */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const gltfLoader = new GLTFLoader();
+const customModelCache = new Map();
+
+// 若使用者於 site/assets/models/<slug>.glb 放入 Unity / Blender 匯出的 3D 模型，自動無縫替換！
+function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
+  if (!modelSlug) return;
+  const url = `./assets/models/${modelSlug}.glb`;
+  const applyModel = (gltf) => {
+    const model = gltf.scene.clone(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const scale = targetHeight / Math.max(0.01, size.y);
+    model.scale.setScalar(scale);
+    const scaledBox = new THREE.Box3().setFromObject(model);
+    model.position.y -= scaledBox.min.y;
+    model.traverse(ch => {
+      if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
+    });
+    // 隱藏原本的程式模型子節點，改顯示 Unity 3D .glb 模型
+    wrapperGroup.children.forEach(c => { c.visible = false; });
+    wrapperGroup.add(model);
+    wrapperGroup.userData.glbModel = model;
+  };
+  if (customModelCache.has(url)) {
+    const cached = customModelCache.get(url);
+    if (cached) applyModel(cached);
+    return;
+  }
+  fetch(url, { method: 'HEAD' }).then(r => {
+    if (!r.ok) { customModelCache.set(url, null); return; }
+    gltfLoader.load(url, (gltf) => {
+      customModelCache.set(url, gltf);
+      applyModel(gltf);
+    }, undefined, () => customModelCache.set(url, null));
+  }).catch(() => customModelCache.set(url, null));
+}
 
 let scene, camera, renderer;
 let contentData = null;
@@ -527,6 +566,8 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     const dist = 2.0 + Math.random() * (island.r - 2.3);
     const mesh = createCharacterMesh(cfg);
     mesh.position.set(island.x + Math.cos(angle) * dist, island.y || 1.88, island.z + Math.sin(angle) * dist);
+    const slug = (cfg.archetype || cfg.name || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    tryAttachUnityGLB(mesh, slug, 1.22);
     
     mesh.userData.info = cfg;
     mesh.userData.island = island;

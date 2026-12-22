@@ -3,6 +3,9 @@
  * 冒險者、NPC 挑戰、計分、島章護照、中央島最終試煉、證書、接關碼
  */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const playerGltfLoader = new GLTFLoader();
 
 let scene, camera;
 let contentData = null;
@@ -98,6 +101,25 @@ function createPlayerMesh() {
   group.userData = { leftLeg, rightLeg, leftArm, rightArm, ring, walkCycle: 0 };
   playerMesh = group;
   scene.add(playerMesh);
+
+  // 若 site/assets/models/player-<style>.glb 存在（Unity 匯出之玩家 3D 模型），自動無縫替換！
+  const playerGlbUrl = `./assets/models/player-${style}.glb`;
+  fetch(playerGlbUrl, { method: 'HEAD' }).then(r => {
+    if (!r.ok) return;
+    playerGltfLoader.load(playerGlbUrl, (gltf) => {
+      const model = gltf.scene;
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const sc = 1.32 / Math.max(0.01, size.y);
+      model.scale.setScalar(sc);
+      const sBox = new THREE.Box3().setFromObject(model);
+      model.position.y -= sBox.min.y;
+      model.traverse(ch => { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+      group.children.forEach(c => { if (c !== ring) c.visible = false; });
+      group.add(model);
+    });
+  }).catch(() => {});
 }
 
 // 載入存檔
