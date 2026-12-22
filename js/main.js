@@ -519,6 +519,16 @@ function setupToolbarEvents() {
     rpgMod.movePlayerTo('island-10');
   });
 
+  // 視角快速切換列（全島 / 方濟廣場 / 雙碩士峰 / 三學士灣 / 燈塔港）
+  document.querySelectorAll('[data-cam-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-cam-preset');
+      document.querySelectorAll('[data-cam-preset]').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('island-panel').hidden = true;
+      sceneMod.flyToPreset(preset);
+    });
+  });
+
   document.getElementById('btn-reset-view')?.addEventListener('click', () => {
     document.getElementById('more-menu').hidden = true;
     document.getElementById('island-panel').hidden = true;

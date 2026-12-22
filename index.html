@@ -47,35 +47,46 @@
       </div>
     </div>
 
-    <div class="top-actions">
-      <!-- 天色與底色控制 -->
-      <div class="theme-switch-group" role="group" aria-label="天色與底色主題切換">
-        <button class="theme-opt-btn" data-theme-btn="auto" title="依當地時間自動切換">自動</button>
-        <button class="theme-opt-btn active" data-theme-btn="dawn" title="晨光（白天）">晨光</button>
-        <button class="theme-opt-btn" data-theme-btn="mist" title="海霧（黃昏）">海霧</button>
-        <button class="theme-opt-btn" data-theme-btn="night" title="夜海（夜晚）">夜海</button>
+    <div class="top-right-stack">
+      <div class="top-actions">
+        <!-- 天色與底色控制 -->
+        <div class="theme-switch-group" role="group" aria-label="天色與底色主題切換">
+          <button class="theme-opt-btn" data-theme-btn="auto" title="依當地時間自動切換">自動</button>
+          <button class="theme-opt-btn active" data-theme-btn="dawn" title="晨光（白天）">晨光</button>
+          <button class="theme-opt-btn" data-theme-btn="mist" title="海霧（黃昏）">海霧</button>
+          <button class="theme-opt-btn" data-theme-btn="night" title="夜海（夜晚）">夜海</button>
+        </div>
+
+        <!-- 中英切換（呼應國際學院 EMI 特色） -->
+        <button class="lang-pill" id="btn-lang-toggle" aria-label="切換中文與英文介面">EN</button>
+
+        <!-- 尼莫小嚮導入口 -->
+        <button class="mascot-pill" id="mascot-guide-pill" aria-label="開啟尼莫導覽問答">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s4-6 10-6c4.5 0 7.5 3.5 9.5 6-2 2.5-5 6-9.5 6-6 0-10-6-10-6z"/>
+            <circle cx="15.5" cy="11" r="1.2" fill="currentColor" stroke="none"/>
+            <path d="M11 6.2c-.8 3.6-.8 8 0 11.6"/>
+          </svg>
+          <span data-i18n="qaBtn">導覽問答</span>
+        </button>
+
+        <!-- 背包狀態徽章 -->
+        <button class="bag-pill" id="btn-open-bag" aria-label="查看隨身背包">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+          </svg>
+          <span id="bag-count">3</span>
+        </button>
       </div>
 
-      <!-- 中英切換（呼應國際學院 EMI 特色） -->
-      <button class="lang-pill" id="btn-lang-toggle" aria-label="切換中文與英文介面">EN</button>
-
-      <!-- 尼莫小嚮導入口 -->
-      <button class="mascot-pill" id="mascot-guide-pill" aria-label="開啟尼莫導覽問答">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 12s4-6 10-6c4.5 0 7.5 3.5 9.5 6-2 2.5-5 6-9.5 6-6 0-10-6-10-6z"/>
-          <circle cx="15.5" cy="11" r="1.2" fill="currentColor" stroke="none"/>
-          <path d="M11 6.2c-.8 3.6-.8 8 0 11.6"/>
-        </svg>
-        <span data-i18n="qaBtn">導覽問答</span>
-      </button>
-
-      <!-- 背包狀態徽章 -->
-      <button class="bag-pill" id="btn-open-bag" aria-label="查看隨身背包">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
-        </svg>
-        <span id="bag-count">3</span>
-      </button>
+      <!-- 視角快速切換列（參考航行視角切換，一鍵飛入微縮聚落特寫） -->
+      <div class="camera-preset-bar" role="group" aria-label="群島視角切換">
+        <button class="cam-preset-btn active" data-cam-preset="overview">全島</button>
+        <button class="cam-preset-btn" data-cam-preset="francis">方濟廣場</button>
+        <button class="cam-preset-btn" data-cam-preset="masters">雙碩士峰</button>
+        <button class="cam-preset-btn" data-cam-preset="bachelors">三學士灣</button>
+        <button class="cam-preset-btn" data-cam-preset="harbor">燈塔港</button>
+      </div>
     </div>
   </header>
 

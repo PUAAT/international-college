@@ -639,6 +639,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid rgba(28, 40, 45, 0.08);
 }
 
+.top-right-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.camera-preset-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  pointer-events: auto;
+}
+
+.cam-preset-btn {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cam-preset-btn:hover {
+  color: var(--ink);
+}
+
+.cam-preset-btn.active {
+  background: var(--primary);
+  color: #fcf8ee;
+}
+
+@media (max-width: 720px) {
+  .top-right-stack { align-items: stretch; }
+  .camera-preset-bar { justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .cam-preset-btn { padding: 4px 8px; font-size: 0.7rem; white-space: nowrap; }
+}
+
 .gb-sheet-link {
   display: inline-block;
   margin-top: 6px;

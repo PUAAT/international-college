@@ -16,7 +16,7 @@
     "guestbook": {
       "sheetId": "1Yiu8r0Nkks6sbvZSFZkO04RqVNl6LWSvCESpaTh0Ul4",
       "sheetUrl": "https://docs.google.com/spreadsheets/d/1Yiu8r0Nkks6sbvZSFZkO04RqVNl6LWSvCESpaTh0Ul4/edit?usp=sharing",
-      "gasUrl": "",
+      "gasUrl": "https://script.google.com/macros/s/AKfycbxYVSs5lvg6HttwZjlEZnnhzMhtsZex15sWB7Mz6n37D2TGN3-T2VENaYELwnv19SmPdg/exec",
       "guideFile": "google-sheets-guestbook.gs"
     },
     "dataSources": [

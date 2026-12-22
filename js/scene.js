@@ -90,8 +90,12 @@ let campfireGlow = null;
 let techRobot = null;
 let driftBottleGroup = null;
 let driftBottles = [];
+let smokePuffs = [];
+let fairyLightMeshes = [];
+let underwaterGlows = [];
 let glowTexture = null;
 let softDotTexture = null;
+let lagoonTexture = null;
 
 // 精緻冰雪群島光影色系（白天清新、黃昏淡粉暮霞、夜晚清透藍月）
 const TIME_SETTINGS = {
@@ -159,6 +163,7 @@ function init(canvas) {
 
   softDotTexture = makeSoftCircleTexture(64, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');
   glowTexture = makeSoftCircleTexture(64, 'rgba(255,220,145,0.95)', 'rgba(255,180,80,0)');
+  lagoonTexture = makeSoftCircleTexture(128, 'rgba(116, 212, 206, 0.72)', 'rgba(54, 148, 168, 0)');
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -342,8 +347,8 @@ function _buildOcean() {
 
   const oceanMat = new THREE.MeshStandardMaterial({
     color: TIME_SETTINGS.day.oceanColor,
-    roughness: 0.34,
-    metalness: 0.08,
+    roughness: 0.19,
+    metalness: 0.18,
     flatShading: true,
   });
   oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
@@ -351,23 +356,60 @@ function _buildOcean() {
   oceanMesh.receiveShadow = true;
   scene.add(oceanMesh);
 
-  // 海岸白色浪花圈
+  // 海岸透藍淺灘光暈、礁石踏腳石、水下微光水母與白色浪花圈
+  const rng = mulberry32(707);
   for (const [, cfg] of Object.entries(ISLAND_CONFIG)) {
-    const rGeo = new THREE.RingGeometry(cfg.radius + 0.5, cfg.radius + 1.15, 32);
+    // 淺灘漸層透藍水域
+    const shPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry((cfg.radius + 4.4) * 2, (cfg.radius + 4.4) * 2),
+      new THREE.MeshBasicMaterial({ map: lagoonTexture, transparent: true, opacity: 0.65, depthWrite: false })
+    );
+    shPlane.rotation.x = -Math.PI / 2;
+    shPlane.position.set(cfg.x, -0.04, cfg.z);
+    scene.add(shPlane);
+
+    // 海岸浪花圈
+    const rGeo = new THREE.RingGeometry(cfg.radius + 0.55, cfg.radius + 1.15, 32);
     const rMat = new THREE.MeshBasicMaterial({
-      color: 0xf4f9fc,
+      color: 0xf7fbfe,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.48,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const ring = new THREE.Mesh(rGeo, rMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(cfg.x, 0.03, cfg.z);
-    ring.userData.phase = Math.random() * Math.PI * 2;
+    ring.userData.phase = rng() * Math.PI * 2;
     ring.userData.baseScale = 1;
     scene.add(ring);
     waveRings.push(ring);
+
+    // 淺灘扁圓礁石踏腳石（參考小島立體海岸層次）
+    const stoneCount = cfg.radius > 5 ? 6 : 3;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xddd4c6, roughness: 0.88, flatShading: true });
+    for (let s = 0; s < stoneCount; s++) {
+      const ang = rng() * Math.PI * 2;
+      const dist = cfg.radius + 1.45 + rng() * 1.4;
+      const sr = 0.28 + rng() * 0.34;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(sr * 0.85, sr, 0.24, 7), stoneMat);
+      st.position.set(cfg.x + Math.cos(ang) * dist, -0.02, cfg.z + Math.sin(ang) * dist);
+      st.rotation.y = rng() * Math.PI;
+      st.receiveShadow = true;
+      scene.add(st);
+    }
+
+    // 淺灘水下柔光剪影（海星／微光水母點綴）
+    const glowDot = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: softDotTexture, color: 0xb6f0ea, transparent: true, opacity: 0.42, depthWrite: false })
+    );
+    const ga = rng() * Math.PI * 2;
+    const gd = cfg.radius + 2.1 + rng() * 1.1;
+    glowDot.scale.set(1.15, 1.15, 1);
+    glowDot.position.set(cfg.x + Math.cos(ga) * gd, 0.01, cfg.z + Math.sin(ga) * gd);
+    glowDot.userData.phase = rng() * Math.PI * 2;
+    scene.add(glowDot);
+    underwaterGlows.push(glowDot);
   }
 }
 
@@ -492,22 +534,28 @@ function _buildIslands() {
       _buildLamps(group, cfg);
       _buildMarketStalls(group, cfg);
       _buildVideoBillboard(group, cfg);
+      _buildHeroMountain(group, cfg);
+      _buildDioramaProps(id, cfg, group);
     }
     if (id === 'island-01') {
       _buildWindmill(group, cfg);
       _buildIslandLanterns(group, cfg, 2);
+      _buildDioramaProps(id, cfg, group);
     }
     if (id === 'island-02') {
       _buildWaterfall(group, cfg);
       _buildRainbow(group, cfg);
       _buildIslandLanterns(group, cfg, 2);
+      _buildDioramaProps(id, cfg, group);
     }
     if (id === 'island-03') {
       _buildFlag(group, cfg);
       _buildIslandLanterns(group, cfg, 2);
+      _buildDioramaProps(id, cfg, group);
     }
     if (id === 'island-04' || id === 'island-05' || id === 'island-06' || id === 'island-07' || id === 'island-08' || id === 'island-09' || id === 'island-10') {
       _buildIslandLanterns(group, cfg, 2);
+      _buildDioramaProps(id, cfg, group);
     }
 
     if (id !== 'weather') {
@@ -556,35 +604,35 @@ function _buildIslandTerrain(id, cfg, group) {
   baseMesh.position.y = -0.55 - Math.max(0, elev) * 0.5;
   group.add(baseMesh);
 
-  // 2. 淺冰岸邊緣
-  const shoreGeo = new THREE.CylinderGeometry(r + 0.32, r + 0.72, 0.45, 20, 1);
-  _perturbRadius(shoreGeo, seed, 0.075);
+  // 2. 暖沙色圓潤海灘外裙（參考微縮島嶼柔和沙岸）
+  const shoreGeo = new THREE.CylinderGeometry(r + 0.42, r + 0.82, 0.48, 22, 1);
+  _perturbRadius(shoreGeo, seed, 0.08);
   const shoreMesh = new THREE.Mesh(
     shoreGeo,
-    new THREE.MeshStandardMaterial({ color: 0xd3e3ef, roughness: 0.78, flatShading: true })
+    new THREE.MeshStandardMaterial({ color: 0xe3d4bc, roughness: 0.84, flatShading: true })
   );
-  shoreMesh.position.y = 0.05;
+  shoreMesh.position.y = 0.06;
   shoreMesh.receiveShadow = true;
   group.add(shoreMesh);
 
-  // 3. 灰藍岩壁
-  const wallGeo = new THREE.CylinderGeometry(r * 0.95, r + 0.28, 1.15, 20, 1);
-  _perturbRadius(wallGeo, seed, 0.075);
+  // 3. 暖灰砂岩階梯護岸
+  const wallGeo = new THREE.CylinderGeometry(r * 0.94, r + 0.34, 1.12, 22, 1);
+  _perturbRadius(wallGeo, seed, 0.08);
   const wallMesh = new THREE.Mesh(
     wallGeo,
-    new THREE.MeshStandardMaterial({ color: 0x7c8f9e, roughness: 0.9, flatShading: true })
+    new THREE.MeshStandardMaterial({ color: 0xb5a999, roughness: 0.9, flatShading: true })
   );
   wallMesh.position.y = 0.8;
   wallMesh.receiveShadow = true;
   wallMesh.castShadow = true;
   group.add(wallMesh);
 
-  // 4. 頂層雪白草地
-  const topGeo = new THREE.CylinderGeometry(r * 0.91, r * 0.97, 0.52, 20, 1);
-  _perturbRadius(topGeo, seed, 0.075);
+  // 4. 頂層暖白雪原草台
+  const topGeo = new THREE.CylinderGeometry(r * 0.91, r * 0.96, 0.52, 22, 1);
+  _perturbRadius(topGeo, seed, 0.08);
   const topMesh = new THREE.Mesh(
     topGeo,
-    new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.88, metalness: 0.0, flatShading: true })
+    new THREE.MeshStandardMaterial({ color: 0xf7f4ed, roughness: 0.88, metalness: 0.0, flatShading: true })
   );
   topMesh.position.y = 1.62;
   topMesh.receiveShadow = true;
@@ -593,12 +641,25 @@ function _buildIslandTerrain(id, cfg, group) {
   group.add(topMesh);
   group.userData.topMesh = topMesh;
 
-  // 5. 微縮雪丘起伏與色塊拼貼
-  const rng = mulberry32(id.charCodeAt(0) * 91);
+  // 5. 海岸圓潤巨石群（貼合沙岸角落增加立體感）
+  const rng = mulberry32(id.charCodeAt(0) * 91 + id.length * 17);
+  const boulderMat = new THREE.MeshStandardMaterial({ color: 0x9c8f7d, roughness: 0.88, flatShading: true });
+  for (let b = 0; b < 3; b++) {
+    const bang = b * 2.1 + rng() * 0.8;
+    const br = 0.42 + rng() * 0.32;
+    const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(br, 1), boulderMat);
+    boulder.scale.set(1.25, 0.72, 1.0);
+    boulder.position.set(Math.cos(bang) * (r + 0.32), 0.36, Math.sin(bang) * (r + 0.32));
+    boulder.castShadow = true;
+    boulder.receiveShadow = true;
+    group.add(boulder);
+  }
+
+  // 6. 微縮雪丘起伏與色塊拼貼
   for (let i = 0; i < 4; i++) {
     const patchR = 0.65 + rng() * 0.9;
     const pGeo = new THREE.CylinderGeometry(patchR * 0.88, patchR, 0.08, 10);
-    const col = i % 2 === 0 ? 0xe3ecf4 : 0xeaf2f8;
+    const col = i % 2 === 0 ? 0xece6da : 0xe4eef4;
     const pMesh = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, flatShading: true }));
     const ang = rng() * Math.PI * 2;
     const dist = r * (0.28 + rng() * 0.4);
@@ -1558,8 +1619,153 @@ function _buildVideoBillboard(group) {
   screen.position.set(0, 1.72, 0.06);
   screen.userData.isVideoBoard = true;
   board.add(screen);
+  // 放映台前方階梯木長椅（參考小島露天放映台氛圍）
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x8f623c, roughness: 0.9, flatShading: true });
+  [1.05, 1.55].forEach((bz, idx) => {
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(1.75 - idx * 0.2, 0.14, 0.28), benchMat);
+    bench.position.set(0, 0.22, bz);
+    bench.castShadow = true;
+    board.add(bench);
+  });
+
   board.userData.isVideoBoard = true;
   group.add(board);
+}
+
+function _buildHeroMountain(group) {
+  // 中央主島後方切面低多邊形山峰＋山頂觀景涼亭（營造微縮群島主角天際線）
+  const mGroup = new THREE.Group();
+  mGroup.position.set(-2.35, 1.88, -3.55);
+
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x9b8f82, roughness: 0.9, flatShading: true });
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.85, flatShading: true });
+
+  const peak1 = new THREE.Mesh(new THREE.ConeGeometry(2.05, 3.6, 6), rockMat);
+  peak1.position.y = 1.65;
+  peak1.castShadow = true;
+  peak1.receiveShadow = true;
+  mGroup.add(peak1);
+
+  const peak2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.35, 6), rockMat);
+  peak2.position.set(1.35, 1.05, 0.35);
+  peak2.castShadow = true;
+  mGroup.add(peak2);
+
+  // 山頂平台與觀景涼亭
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.16, 6), snowMat);
+  deck.position.y = 3.25;
+  mGroup.add(deck);
+
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x6b472b, roughness: 0.9 });
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 5), postMat);
+    p.position.set(Math.cos(a) * 0.38, 3.68, Math.sin(a) * 0.38);
+    mGroup.add(p);
+  }
+  const gRoof = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.44, 6), new THREE.MeshStandardMaterial({ color: 0x823e30, roughness: 0.8, flatShading: true }));
+  gRoof.position.y = 4.22;
+  gRoof.castShadow = true;
+  mGroup.add(gRoof);
+
+  group.add(mGroup);
+}
+
+function _addChimneySmoke(group, x, y, z) {
+  for (let i = 0; i < 4; i++) {
+    const puff = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: softDotTexture, color: 0xf8f6f0, transparent: true, opacity: 0.45, depthWrite: false })
+    );
+    const s = 0.32 + i * 0.14;
+    puff.scale.set(s, s, 1);
+    puff.position.set(x, y + i * 0.45, z);
+    puff.userData = { baseX: x, baseY: y, baseZ: z, phase: i * 0.25 };
+    group.add(puff);
+    smokePuffs.push(puff);
+  }
+}
+
+function _buildDioramaProps(id, cfg, group) {
+  const rng = mulberry32(id.charCodeAt(0) * 131 + id.length * 29);
+
+  // 1. 圓潤闊葉灌木叢（與松樹交錯，增添自然微縮層次）
+  const shrubCols = [0x4c7c59, 0x628f64, 0x3a664b];
+  const shrubCount = id === 'center' ? 5 : 3;
+  for (let i = 0; i < shrubCount; i++) {
+    const ang = rng() * Math.PI * 2;
+    const dist = cfg.radius * (0.62 + rng() * 0.18);
+    const sg = new THREE.Group();
+    const r1 = 0.24 + rng() * 0.12;
+    const m = new THREE.MeshStandardMaterial({ color: shrubCols[i % shrubCols.length], roughness: 0.88, flatShading: true });
+    const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(r1, 1), m);
+    b1.position.y = r1 * 0.85;
+    b1.castShadow = true;
+    const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(r1 * 0.72, 1), m);
+    b2.position.set(r1 * 0.65, r1 * 0.62, r1 * 0.25);
+    sg.add(b1, b2);
+    sg.position.set(Math.cos(ang) * dist, 1.88, Math.sin(ang) * dist);
+    group.add(sg);
+  }
+
+  // 2. 暖木公園長椅（每座主題島放一張休憩長椅，增加生活感）
+  const bench = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8f5f3b, roughness: 0.9, flatShading: true });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.26), wood);
+  seat.position.y = 0.24;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.22, 0.06), wood);
+  back.position.set(0, 0.38, -0.11);
+  bench.add(seat, back);
+  bench.position.set(id === 'center' ? -1.45 : 1.55, 1.88, id === 'center' ? 2.65 : 1.95);
+  bench.rotation.y = id === 'center' ? 0.35 : -0.45;
+  group.add(bench);
+
+  // 3. 溫暖屋簷燈串（方濟樓主迴廊與國際交流燈塔螺旋彩燈，夜間尤其迷人）
+  if (id === 'center') {
+    const colors = [0xffe08a, 0xff9b7a, 0x9de6d8];
+    for (let i = 0; i < 9; i++) {
+      const lx = -1.92 + i * 0.48;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 6, 6),
+        new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+      );
+      bulb.position.set(lx, 3.16, 0.32);
+      group.add(bulb);
+      fairyLightMeshes.push(bulb);
+    }
+    // 冬季可愛小雪人
+    const sm = new THREE.Group();
+    sm.position.set(-2.35, 1.88, 3.35);
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.85 });
+    const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), snowMat); s1.position.y = 0.22;
+    const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), snowMat); s2.position.y = 0.54;
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 12), new THREE.MeshStandardMaterial({ color: 0xd65a4a }));
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.42;
+    sm.add(s1, s2, scarf);
+    group.add(sm);
+    // 方濟樓側翼嫋嫋炊煙
+    _addChimneySmoke(group, 1.65, 4.35, -1.55);
+  }
+
+  if (id === 'island-06') {
+    // 燈塔螺旋暖燈串
+    const colors = [0xffe08a, 0xff8c6b, 0x8be2d2];
+    for (let i = 0; i < 12; i++) {
+      const t = i / 11;
+      const ang = t * Math.PI * 3.5;
+      const rad = 0.63 - t * 0.14;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 6, 6),
+        new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+      );
+      bulb.position.set(0.95 + Math.cos(ang) * rad, 2.35 + t * 2.2, -0.7 + Math.sin(ang) * rad);
+      group.add(bulb);
+      fairyLightMeshes.push(bulb);
+    }
+  }
+
+  if (id === 'island-07' || id === 'island-10') {
+    _addChimneySmoke(group, 0.65, 4.15, -0.95);
+  }
 }
 
 function _buildIslandEmblem(id, cfg, group) {
@@ -1967,6 +2173,35 @@ function flyToIsland(id, onComplete) {
   controls.enabled = false;
 }
 
+function flyToPreset(presetId) {
+  const presets = {
+    overview:  { pos: OVERVIEW_POS.clone(), target: OVERVIEW_TARGET.clone() },
+    francis:   { pos: new THREE.Vector3(-4.5, 11.2, 16.5), target: new THREE.Vector3(-2.0, 2.8, 0.8) },
+    masters:   { pos: new THREE.Vector3(-4.5, 14.5, -2.5), target: new THREE.Vector3(-4.5, 3.2, -20.2) },
+    bachelors: { pos: new THREE.Vector3(36.0, 14.5, 14.0), target: new THREE.Vector3(19.5, 2.4, 2.5) },
+    harbor:    { pos: new THREE.Vector3(-34.5, 12.8, 22.0), target: new THREE.Vector3(-21.5, 2.2, 4.5) },
+  };
+  const p = presets[presetId] || presets.overview;
+  _introActive = false;
+  _cinematicLocked = true;
+  if (_reducedMotion) {
+    camera.position.copy(p.pos);
+    controls.target.copy(p.target);
+    controls.update();
+    _cinematicLocked = false;
+    return;
+  }
+  _flyActive = true;
+  _flyElapsed = 0;
+  _flyDuration = 1.45;
+  _flyFromPos.copy(camera.position);
+  _flyFromTarget.copy(controls.target);
+  _flyToPos.copy(p.pos);
+  _flyToTarget.copy(p.target);
+  _flyOnComplete = null;
+  controls.enabled = false;
+}
+
 function returnToOverview() {
   _currentIslandId = null;
   if (_reducedMotion) {
@@ -2194,6 +2429,23 @@ function tick(dt) {
       b.rotation.x = Math.cos(_elapsedTime * 1.1 + ph) * 0.08;
     });
 
+    // 嫋嫋上升炊煙
+    smokePuffs.forEach(p => {
+      const u = p.userData;
+      const cycle = (_elapsedTime * 0.24 + u.phase) % 1;
+      p.position.y = u.baseY + cycle * 1.9;
+      p.position.x = u.baseX + Math.sin(_elapsedTime * 0.9 + u.phase * 6) * 0.16;
+      const sc = 0.26 + cycle * 0.48;
+      p.scale.set(sc, sc, 1);
+      p.material.opacity = Math.sin(cycle * Math.PI) * 0.42;
+    });
+
+    // 淺灘微光水母呼吸律動
+    underwaterGlows.forEach(g => {
+      const ph = g.userData.phase || 0;
+      g.material.opacity = 0.24 + (Math.sin(_elapsedTime * 1.6 + ph) * 0.5 + 0.5) * 0.3;
+    });
+
     // 旗子飄揚
     if (flagMesh) {
       const fp = flagMesh.geometry.attributes.position;
@@ -2242,6 +2494,7 @@ export {
   init,
   getScene, getCamera, getRenderer,
   flyToIsland,
+  flyToPreset,
   returnToOverview,
   setTimeOfDay,
   getTimeMode,
