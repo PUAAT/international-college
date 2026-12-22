@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -455,30 +455,30 @@
   <!-- 非遮罩式初次進入卡片（保留 3D 群島清晰可見） -->
   <section class="welcome-card" id="rpg-setup-modal" hidden role="dialog" aria-label="建立冒險者角色">
     <div class="welcome-head">
-      <h2>歡迎探索靜宜國際學院島</h2>
-      <p>輸入代號即可記錄探索進度與島章，也可以先自由瀏覽 3D 地圖。</p>
+      <h2 data-i18n="welcomeTitle">歡迎探索靜宜國際學院島</h2>
+      <p data-i18n="welcomeDesc">輸入代號即可記錄探索進度與島章，也可以先自由瀏覽 3D 地圖。</p>
     </div>
     <input id="setup-nickname" type="text" maxlength="12" placeholder="輸入代號（2–12 字，無需真名）" value="方濟旅人">
     <div class="avatar-picker" role="radiogroup" aria-label="選擇角色造型">
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="explorer" checked>
-        <img class="avatar-portrait-thumb" src="assets/portraits/explorer.jpg" alt="探險家主角">
-        <span>探險家</span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/explorer.jpg" alt="Explorer">
+        <span data-i18n="avatarExplorer">探險家</span>
       </label>
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="scholar">
-        <img class="avatar-portrait-thumb" src="assets/portraits/scholar.jpg" alt="學者主角">
-        <span>學者</span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/scholar.jpg" alt="Scholar">
+        <span data-i18n="avatarScholar">學者</span>
       </label>
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="creator">
-        <img class="avatar-portrait-thumb" src="assets/portraits/creator.jpg" alt="創作者主角">
-        <span>創作者</span>
+        <img class="avatar-portrait-thumb" src="assets/portraits/creator.jpg" alt="Creator">
+        <span data-i18n="avatarCreator">創作者</span>
       </label>
     </div>
     <div class="welcome-actions">
-      <button class="tool-btn ghost" id="btn-browse-only">先自由逛逛</button>
-      <button class="tool-btn primary" id="btn-start-rpg">開始探索</button>
+      <button class="tool-btn ghost" id="btn-browse-only" data-i18n="btnBrowse">先自由逛逛</button>
+      <button class="tool-btn primary" id="btn-start-rpg" data-i18n="btnStartRpg">開始探索</button>
     </div>
   </section>
 
@@ -634,6 +634,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=13"></script>
+  <script type="module" src="js/main.js?v=14"></script>
 </body>
 </html>

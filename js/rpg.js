@@ -103,24 +103,34 @@ function createPlayerMesh() {
   playerMesh = group;
   scene.add(playerMesh);
 
-  // 若 site/assets/models/player-<style>.glb 存在（Unity 匯出之玩家 3D 模型），自動無縫替換！
-  const playerGlbUrl = `./assets/models/player-${style}.glb`;
-  fetch(playerGlbUrl, { method: 'HEAD' }).then(r => {
-    if (!r.ok) return;
-    playerGltfLoader.load(playerGlbUrl, (gltf) => {
-      const model = gltf.scene;
-      const box = new THREE.Box3().setFromObject(model);
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      const sc = 1.32 / Math.max(0.01, size.y);
-      model.scale.setScalar(sc);
-      const sBox = new THREE.Box3().setFromObject(model);
-      model.position.y -= sBox.min.y;
-      model.traverse(ch => { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
-      group.children.forEach(c => { if (c !== ring) c.visible = false; });
-      group.add(model);
-    });
-  }).catch(() => {});
+  // 若 site/assets/models/player-<style>.glb 存在（具關節階層之 3D 模型），自動無縫替換並綁定關節！
+  const playerGlbUrl = `./assets/models/player-${style}.glb?v=14`;
+  playerGltfLoader.load(playerGlbUrl, (gltf) => {
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const sc = 1.32 / Math.max(0.01, size.y);
+    model.scale.setScalar(sc);
+    const sBox = new THREE.Box3().setFromObject(model);
+    model.position.y -= sBox.min.y;
+    model.traverse(ch => { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+    group.children.forEach(c => { if (c !== ring) c.visible = false; });
+    group.add(model);
+    const ud = group.userData;
+    const bodyRoot = model.getObjectByName('BodyRoot');
+    const head = model.getObjectByName('HeadPivot');
+    const armL = model.getObjectByName('ArmLPivot');
+    const armR = model.getObjectByName('ArmRPivot');
+    const legL = model.getObjectByName('LegLPivot');
+    const legR = model.getObjectByName('LegRPivot');
+    if (bodyRoot) { ud.bodyRoot = bodyRoot; ud.bodyBaseY = bodyRoot.position.y; }
+    if (head) ud.head = head;
+    if (armL) ud.leftArm = armL;
+    if (armR) ud.rightArm = armR;
+    if (legL) ud.leftLeg = legL;
+    if (legR) ud.rightLeg = legR;
+  }, undefined, () => {});
 }
 
 // 載入存檔
@@ -286,40 +296,83 @@ function getIslandName(id) {
   return isl ? isl.name : id;
 }
 
-// 每幀更新角色動作
+// 每幀更新角色動作（包含自然呼吸、流暢轉向、步態節奏與軀幹微擺）
 export function tick(dt) {
-  if (!playerMesh || !isWalking || isReducedMotion) return;
+  if (!playerMesh || isReducedMotion) return;
+  const ud = playerMesh.userData;
+  const nowSec = performance.now() * 0.001;
+  const damp = Math.min(1, dt * 8);
+  const br = ud.bodyRoot;
+  const brBaseY = ud.bodyBaseY ?? 0;
 
-  if (walkPathIndex < walkPath.length) {
+  if (isWalking && walkPathIndex < walkPath.length) {
     const targetNode = walkPath[walkPathIndex];
     const dist = playerMesh.position.distanceTo(targetNode);
-    if (dist < 0.2) {
+    if (dist < 0.22) {
       walkPathIndex++;
       if (walkPathIndex >= walkPath.length) {
         isWalking = false;
-        // 停止擺動
-        playerMesh.userData.leftLeg.rotation.x = 0;
-        playerMesh.userData.rightLeg.rotation.x = 0;
-        playerMesh.userData.leftArm.rotation.x = 0;
-        playerMesh.userData.rightArm.rotation.x = 0;
       }
     } else {
       const dir = targetNode.clone().sub(playerMesh.position).normalize();
       playerMesh.position.addScaledVector(dir, walkSpeed * dt);
-      playerMesh.rotation.y = Math.atan2(dir.x, dir.z);
+      const targetYaw = Math.atan2(dir.x, dir.z);
+      let diff = ((targetYaw - playerMesh.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      playerMesh.rotation.y += diff * Math.min(1, dt * 8);
 
-      playerMesh.userData.walkCycle += dt * 10;
-      const swing = Math.sin(playerMesh.userData.walkCycle) * 0.5;
-      playerMesh.userData.leftLeg.rotation.x = swing;
-      playerMesh.userData.rightLeg.rotation.x = -swing;
-      playerMesh.userData.leftArm.rotation.x = -swing;
-      playerMesh.userData.rightArm.rotation.x = swing;
+      ud.walkCycle += dt * 11;
+      const s = Math.sin(ud.walkCycle);
+      const bounce = Math.abs(s);
+      if (ud.leftLeg) ud.leftLeg.rotation.x = s * 0.62;
+      if (ud.rightLeg) ud.rightLeg.rotation.x = -s * 0.62;
+      if (ud.leftArm) {
+        ud.leftArm.rotation.x = -s * 0.52;
+        ud.leftArm.rotation.z = 0.08 + bounce * 0.05;
+      }
+      if (ud.rightArm) {
+        ud.rightArm.rotation.x = s * 0.52;
+        ud.rightArm.rotation.z = -0.08 - bounce * 0.05;
+      }
+      if (br) {
+        br.position.y = brBaseY + bounce * 0.05;
+        br.rotation.z = s * 0.05;
+        br.rotation.y = s * 0.06;
+      }
+      if (ud.head) {
+        ud.head.rotation.y *= (1 - damp);
+        ud.head.rotation.z = -s * 0.035;
+        ud.head.rotation.x = bounce * 0.05;
+      }
+    }
+  } else {
+    // 待命自然呼吸＋好奇張望＋平滑回正
+    const breath = Math.sin(nowSec * 2.4);
+    if (ud.leftLeg) ud.leftLeg.rotation.x *= (1 - damp);
+    if (ud.rightLeg) ud.rightLeg.rotation.x *= (1 - damp);
+    if (ud.leftArm) {
+      ud.leftArm.rotation.x *= (1 - damp);
+      ud.leftArm.rotation.z += (0.05 + breath * 0.03 - ud.leftArm.rotation.z) * damp;
+    }
+    if (ud.rightArm) {
+      ud.rightArm.rotation.x *= (1 - damp);
+      ud.rightArm.rotation.z += (-0.05 - breath * 0.03 - ud.rightArm.rotation.z) * damp;
+    }
+    if (br) {
+      br.position.y += (brBaseY + breath * 0.012 - br.position.y) * damp;
+      br.scale.y = 1 + breath * 0.018;
+      br.rotation.z *= (1 - damp);
+      br.rotation.y *= (1 - damp);
+    }
+    if (ud.head) {
+      ud.head.rotation.y = Math.sin(nowSec * 0.9) * 0.26;
+      ud.head.rotation.z = Math.sin(nowSec * 0.65) * 0.06;
     }
   }
 
   // 旋轉光環
-  if (playerMesh.userData.ring) {
-    playerMesh.userData.ring.rotation.z += dt * 1.5;
+  if (ud.ring) {
+    ud.ring.rotation.z += dt * 1.5;
   }
 }
 

@@ -791,8 +791,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .bubble-avatar-dot[hidden],
-.bubble-portrait[hidden] {
-  display: none;
+.bubble-portrait[hidden],
+.bubble-btn[hidden] {
+  display: none !important;
 }
 
 .bubble-voice-btn {

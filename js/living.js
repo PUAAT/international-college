@@ -13,10 +13,57 @@ const AVAILABLE_GLB_SLUGS = new Set([
   'lyra', 'claire', 'mia', 'ethan'
 ]);
 
-// 若該角色有對應的 Unity / Blender 3D .glb 檔，自動載入替換（不對未建檔角色發送無效 404 請求）
+const AVAILABLE_ANIMAL_GLBS = new Set([
+  'squirrel', 'rabbit', 'duck', 'butterfly', 'cat',
+  'hedgehog', 'penguin', 'whale', 'seal'
+]);
+
+function angleLerp(a, b, t) {
+  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * Math.min(1, t);
+}
+
+function bindArticulatedParts(wrapperGroup, model) {
+  const ud = wrapperGroup.userData;
+  const pick = (name) => model.getObjectByName(name) || null;
+  const bodyRoot = pick('BodyRoot');
+  const head = pick('HeadPivot');
+  const armL = pick('ArmLPivot');
+  const armR = pick('ArmRPivot');
+  const legL = pick('LegLPivot');
+  const legR = pick('LegRPivot');
+  if (bodyRoot) { ud.bodyRoot = bodyRoot; ud.bodyBaseY = bodyRoot.position.y; }
+  if (head) ud.head = head;
+  if (armL) ud.leftArm = armL;
+  if (armR) ud.rightArm = armR;
+  if (legL) ud.leftLeg = legL;
+  if (legR) ud.rightLeg = legR;
+  // 動物專屬關節
+  const tail = pick('TailPivot');
+  const wingL = pick('WingLPivot');
+  const wingR = pick('WingRPivot');
+  const earL = pick('EarLPivot');
+  const earR = pick('EarRPivot');
+  const finL = pick('FinLPivot');
+  const finR = pick('FinRPivot');
+  const legBL = pick('LegBLPivot');
+  const legBR = pick('LegBRPivot');
+  if (tail) ud.tail = tail;
+  if (wingL) ud.leftWing = wingL;
+  if (wingR) ud.rightWing = wingR;
+  if (earL) ud.earL = earL;
+  if (earR) ud.earR = earR;
+  if (finL) ud.finL = finL;
+  if (finR) ud.finR = finR;
+  if (legBL) ud.legBL = legBL;
+  if (legBR) ud.legBR = legBR;
+}
+
+// 若該角色有對應的 Unity / Blender 3D .glb 檔，自動載入替換並綁定關節群組
 function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
   if (!modelSlug || !AVAILABLE_GLB_SLUGS.has(modelSlug)) return;
-  const url = `./assets/models/${modelSlug}.glb`;
+  const url = `./assets/models/${modelSlug}.glb?v=14`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);
@@ -32,6 +79,47 @@ function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
     wrapperGroup.children.forEach(c => { c.visible = false; });
     wrapperGroup.add(model);
     wrapperGroup.userData.glbModel = model;
+    bindArticulatedParts(wrapperGroup, model);
+  };
+  if (customModelCache.has(url)) {
+    const cached = customModelCache.get(url);
+    if (cached) applyModel(cached);
+    return;
+  }
+  gltfLoader.load(url, (gltf) => {
+    customModelCache.set(url, gltf);
+    applyModel(gltf);
+  }, undefined, () => customModelCache.set(url, null));
+}
+
+// 載入精雕圓潤動物 .glb 模型並綁定關節（取代低面像素方塊動物）
+function tryAttachAnimalGLB(wrapperGroup, animalType) {
+  if (!animalType || !AVAILABLE_ANIMAL_GLBS.has(animalType)) return;
+  const heightMap = {
+    squirrel: 0.62, rabbit: 0.68, duck: 0.56, butterfly: 0.36,
+    cat: 0.72, hedgehog: 0.48, penguin: 0.88, whale: 1.45, seal: 0.64
+  };
+  const targetHeight = heightMap[animalType] || 0.65;
+  const url = `./assets/models/animal-${animalType}.glb?v=14`;
+  const applyModel = (gltf) => {
+    const model = gltf.scene.clone(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const refDim = animalType === 'butterfly' ? Math.max(size.x, size.z) : size.y;
+    const scale = targetHeight / Math.max(0.01, refDim);
+    model.scale.setScalar(scale);
+    const scaledBox = new THREE.Box3().setFromObject(model);
+    if (animalType !== 'whale' && animalType !== 'butterfly') {
+      model.position.y -= scaledBox.min.y;
+    }
+    model.traverse(ch => {
+      if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
+    });
+    wrapperGroup.children.forEach(c => { c.visible = false; });
+    wrapperGroup.add(model);
+    wrapperGroup.userData.glbModel = model;
+    bindArticulatedParts(wrapperGroup, model);
   };
   if (customModelCache.has(url)) {
     const cached = customModelCache.get(url);
@@ -677,16 +765,23 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
   animalList.forEach(a => {
     const mesh = createAnimalMesh(a.type);
     mesh.userData.type = a.type;
+    mesh.userData.phase = Math.random() * Math.PI * 2;
+    mesh.userData.walkCycle = 0;
+    mesh.userData.pauseTimer = Math.random() * 2.5;
     if (a.isSea) {
       mesh.position.set(10, -0.1, -22);
       mesh.userData.angle = 0;
     } else {
       const isl = islands.find(i => i.id === a.islandId) || islands[0];
       const ang = Math.random() * Math.PI * 2;
-      const d = (a.type === 'penguin' || a.type === 'duck' || a.type === 'seal') ? (isl.r - 0.55) : (2.1 + Math.random() * 1.4);
+      const d = (a.type === 'penguin' || a.type === 'duck' || a.type === 'seal') ? (isl.r - 0.65) : (1.8 + Math.random() * 1.2);
       mesh.position.set(isl.x + Math.cos(ang) * d, isl.y || 1.88, isl.z + Math.sin(ang) * d);
       mesh.userData.baseY = isl.y || 1.88;
+      mesh.userData.island = isl;
+      mesh.userData.target = mesh.position.clone();
+      mesh.userData.speed = a.type === 'squirrel' ? 1.05 : (a.type === 'rabbit' ? 0.95 : (a.type === 'cat' ? 0.72 : 0.45));
     }
+    tryAttachAnimalGLB(mesh, a.type);
     scene.add(mesh);
     animals.push(mesh);
   });
@@ -785,59 +880,124 @@ export function tick(dt, timeMode, hour) {
 
   const isNight = timeMode === 'night' || (timeMode === 'realtime' && (hour >= 19 || hour < 5));
 
-  // 1. 居民更新
-  residents.forEach(res => {
+  const nowSec = performance.now() * 0.001;
+  const damp = Math.min(1, dt * 8);
+
+  // 1. 居民自然動作（流暢轉向、步態節奏、身體微擺、呼吸感、互動揮手點頭）
+  residents.forEach((res, rIdx) => {
     const ud = res.userData;
-    // 互動揮手＋跳躍轉向面向訪客
+    const phase = rIdx * 1.37;
+    const baseY = ud.island.y || 1.88;
+    const br = ud.bodyRoot;
+    const brBaseY = ud.bodyBaseY ?? 0;
+
+    // 互動揮手＋親切點頭＋輕快跳躍
     if (ud.isWaving) {
       ud.waveTimer -= dt;
-      ud.rightArm.rotation.z = Math.sin(Date.now() * 0.014) * 0.65 + 1.9;
-      if (ud.head) ud.head.rotation.z = Math.sin(Date.now() * 0.009) * 0.12;
-      res.position.y = (ud.island.y || 1.88) + Math.abs(Math.sin(Date.now() * 0.01)) * 0.14;
+      if (ud.waveTargetYaw != null) {
+        res.rotation.y = angleLerp(res.rotation.y, ud.waveTargetYaw, dt * 8);
+      }
+      if (ud.rightArm) {
+        ud.rightArm.rotation.x += (0 - ud.rightArm.rotation.x) * damp;
+        ud.rightArm.rotation.z = 2.15 + Math.sin(nowSec * 12) * 0.42;
+      }
+      if (ud.leftArm) {
+        ud.leftArm.rotation.x += (0 - ud.leftArm.rotation.x) * damp;
+        ud.leftArm.rotation.z += (0.12 - ud.leftArm.rotation.z) * damp;
+      }
+      if (ud.leftLeg) ud.leftLeg.rotation.x *= (1 - damp);
+      if (ud.rightLeg) ud.rightLeg.rotation.x *= (1 - damp);
+      if (ud.head) {
+        ud.head.rotation.z = Math.sin(nowSec * 6.5) * 0.14;
+        ud.head.rotation.x = Math.sin(nowSec * 9.0) * 0.07;
+        ud.head.rotation.y *= (1 - damp);
+      }
+      if (br) {
+        br.position.y = brBaseY + Math.abs(Math.sin(nowSec * 7.5)) * 0.06;
+        br.rotation.z = Math.sin(nowSec * 6.5) * 0.04;
+      }
+      res.position.y = baseY + Math.abs(Math.sin(nowSec * 7.5)) * 0.09;
       if (ud.waveTimer <= 0) {
         ud.isWaving = false;
-        ud.rightArm.rotation.z = 0;
-        if (ud.head) ud.head.rotation.z = 0;
-        res.position.y = ud.island.y || 1.88;
+        if (ud.rightArm) ud.rightArm.rotation.z = 0;
+        if (ud.head) { ud.head.rotation.z = 0; ud.head.rotation.x = 0; }
+        if (br) { br.position.y = brBaseY; br.rotation.z = 0; }
+        res.position.y = baseY;
       }
       return;
     }
 
-    // Nova-Bot 懸浮呼吸感
+    // Nova-Bot 輕盈懸浮呼吸感
     if (ud.isHoverBot) {
-      res.position.y = (ud.island.y || 1.88) + 0.06 + Math.sin(Date.now() * 0.004 + res.id) * 0.05;
+      res.position.y = baseY + 0.08 + Math.sin(nowSec * 3.4 + phase) * 0.055;
     }
 
+    // 駐足待命：自然呼吸、放鬆微擺、好奇左右張望
     if (ud.pauseTimer > 0) {
       ud.pauseTimer -= dt;
-      ud.leftLeg.rotation.x = 0;
-      ud.rightLeg.rotation.x = 0;
-      ud.leftArm.rotation.x = 0;
-      ud.rightArm.rotation.x = 0;
-      if (ud.head) ud.head.rotation.y = Math.sin(Date.now() * 0.0018 + res.id) * 0.25;
+      const breath = Math.sin(nowSec * 2.3 + phase);
+      if (ud.leftLeg) ud.leftLeg.rotation.x += (0 - ud.leftLeg.rotation.x) * damp;
+      if (ud.rightLeg) ud.rightLeg.rotation.x += (0 - ud.rightLeg.rotation.x) * damp;
+      if (ud.leftArm) {
+        ud.leftArm.rotation.x += (0 - ud.leftArm.rotation.x) * damp;
+        ud.leftArm.rotation.z += (0.05 + breath * 0.035 - ud.leftArm.rotation.z) * damp;
+      }
+      if (ud.rightArm) {
+        ud.rightArm.rotation.x += (0 - ud.rightArm.rotation.x) * damp;
+        ud.rightArm.rotation.z += (-0.05 - breath * 0.035 - ud.rightArm.rotation.z) * damp;
+      }
+      if (br) {
+        br.position.y += (brBaseY + breath * 0.01 - br.position.y) * damp;
+        br.scale.y = 1 + breath * 0.016;
+        br.rotation.z *= (1 - damp);
+        br.rotation.y *= (1 - damp);
+      }
+      if (ud.head) {
+        ud.head.rotation.y = Math.sin(nowSec * 0.95 + phase) * 0.30;
+        ud.head.rotation.z = Math.sin(nowSec * 0.65 + phase) * 0.07;
+        ud.head.rotation.x = Math.sin(nowSec * 1.4 + phase) * 0.04;
+      }
       return;
     }
 
-    // 走向目標路點
+    // 走向目標路點（平滑轉向＋自然跨步與軀幹聯動）
     const dist = res.position.distanceTo(ud.target);
-    if (dist < 0.2) {
-      ud.pauseTimer = 1.5 + Math.random() * 3.0;
+    if (dist < 0.22) {
+      ud.pauseTimer = 1.8 + Math.random() * 3.2;
       const isl = ud.island;
       const a = Math.random() * Math.PI * 2;
       const d = 1.0 + Math.random() * (isl.r - 2.0);
-      ud.target.set(isl.x + Math.cos(a) * d, isl.y || 1.88, isl.z + Math.sin(a) * d);
+      ud.target.set(isl.x + Math.cos(a) * d, baseY, isl.z + Math.sin(a) * d);
     } else {
       const dir = ud.target.clone().sub(res.position).normalize();
       res.position.addScaledVector(dir, ud.speed * dt);
-      res.rotation.y = Math.atan2(dir.x, dir.z);
+      const targetYaw = Math.atan2(dir.x, dir.z);
+      res.rotation.y = angleLerp(res.rotation.y, targetYaw, dt * 6.5);
 
-      // 手腳擺動走路
-      ud.walkCycle += dt * 8;
-      const swing = Math.sin(ud.walkCycle) * 0.45;
-      ud.leftLeg.rotation.x = swing;
-      ud.rightLeg.rotation.x = -swing;
-      ud.leftArm.rotation.x = -swing;
-      ud.rightArm.rotation.x = swing;
+      ud.walkCycle += dt * (6.8 + ud.speed * 2.6);
+      const s = Math.sin(ud.walkCycle);
+      const bounce = Math.abs(s);
+      if (ud.leftLeg) ud.leftLeg.rotation.x = s * 0.56;
+      if (ud.rightLeg) ud.rightLeg.rotation.x = -s * 0.56;
+      if (ud.leftArm) {
+        ud.leftArm.rotation.x = -s * 0.46;
+        ud.leftArm.rotation.z = 0.08 + Math.abs(s) * 0.05;
+      }
+      if (ud.rightArm) {
+        ud.rightArm.rotation.x = s * 0.46;
+        ud.rightArm.rotation.z = -0.08 - Math.abs(s) * 0.05;
+      }
+      if (br) {
+        br.position.y = brBaseY + bounce * 0.042;
+        br.scale.y = 1 + (1 - bounce) * 0.02;
+        br.rotation.z = s * 0.045;
+        br.rotation.y = s * 0.055;
+      }
+      if (ud.head) {
+        ud.head.rotation.y *= (1 - damp);
+        ud.head.rotation.z = -s * 0.035;
+        ud.head.rotation.x = bounce * 0.045;
+      }
     }
   });
 
@@ -867,28 +1027,121 @@ export function tick(dt, timeMode, hour) {
     dp.rotation.y = Math.atan2(dir.x, dir.z);
   });
 
-  // 3. 動物動態
+  // 3. 動物自然生態動態（分物種漫步、跳躍、搖尾、振翅、搖擺走、深海擺尾）
   animals.forEach(a => {
-    const t = a.userData.type;
-    if (t === 'butterfly') {
-      const lw = a.userData.leftWing;
-      const rw = a.userData.rightWing;
-      if (lw && rw) {
-        const flap = Math.sin(Date.now() * 0.015) * 0.8;
-        lw.rotation.y = flap;
-        rw.rotation.y = -flap;
+    const ud = a.userData;
+    const tp = ud.type;
+    const ph = ud.phase || 0;
+
+    if (tp === 'butterfly') {
+      const flap = Math.sin(nowSec * 18 + ph) * 0.88;
+      if (ud.leftWing) ud.leftWing.rotation.z = flap;
+      if (ud.rightWing) ud.rightWing.rotation.z = -flap;
+      const isl = ud.island;
+      if (isl) {
+        const t2 = nowSec * 0.75 + ph;
+        const nx = isl.x + Math.sin(t2) * 1.9;
+        const nz = isl.z + Math.sin(t2 * 2) * 1.1;
+        a.rotation.y = angleLerp(a.rotation.y, Math.atan2(nx - a.position.x, nz - a.position.z), dt * 6);
+        a.position.set(nx, (ud.baseY || 2.1) + 0.85 + Math.sin(nowSec * 3.2 + ph) * 0.25, nz);
       }
-      a.position.y = 2.6 + Math.sin(Date.now() * 0.003) * 0.28;
-      a.rotation.y += 0.02;
-    } else if (t === 'whale') {
-      a.userData.angle = (a.userData.angle || 0) + dt * 0.12;
+      return;
+    }
+
+    if (tp === 'whale') {
+      ud.angle = (ud.angle || 0) + dt * 0.11;
       const rad = 37;
-      a.position.x = Math.cos(a.userData.angle) * rad;
-      a.position.z = Math.sin(a.userData.angle) * rad;
-      a.position.y = Math.sin(a.userData.angle * 3) * 0.42 - 0.12;
-      a.rotation.y = -a.userData.angle + Math.PI / 2;
-    } else {
-      a.position.y = (a.userData.baseY || 1.88) + Math.abs(Math.sin(Date.now() * 0.004 + a.id)) * 0.07;
+      const nx = Math.cos(ud.angle) * rad;
+      const nz = Math.sin(ud.angle) * rad;
+      const ny = Math.sin(ud.angle * 3) * 0.36 - 0.12;
+      a.position.set(nx, ny, nz);
+      a.rotation.y = -ud.angle + Math.PI / 2;
+      a.rotation.x = Math.cos(ud.angle * 3) * 0.14;
+      if (ud.tail) ud.tail.rotation.x = Math.sin(nowSec * 3.4) * 0.34;
+      if (ud.finL) ud.finL.rotation.z = Math.sin(nowSec * 2.2) * 0.16;
+      if (ud.finR) ud.finR.rotation.z = -Math.sin(nowSec * 2.2) * 0.16;
+      return;
+    }
+
+    if (tp === 'seal') {
+      a.position.y = (ud.baseY || 1.93) + Math.sin(nowSec * 2.2 + ph) * 0.02;
+      if (ud.head) {
+        ud.head.rotation.y = Math.sin(nowSec * 1.3 + ph) * 0.35;
+        ud.head.rotation.x = Math.sin(nowSec * 2.6 + ph) * 0.10;
+      }
+      if (ud.finL) ud.finL.rotation.z = Math.abs(Math.sin(nowSec * 4.5 + ph)) * 0.38;
+      if (ud.finR) ud.finR.rotation.z = -Math.abs(Math.sin(nowSec * 4.5 + ph)) * 0.38;
+      if (ud.tail) ud.tail.rotation.y = Math.sin(nowSec * 3.0 + ph) * 0.22;
+      return;
+    }
+
+    // 陸地動物（松鼠、兔子、鴨子、校貓、刺蝟、企鵝）在各自小島悠閒漫步＋自然微動作
+    const baseY = ud.baseY || 1.88;
+    const isl = ud.island;
+    if (ud.pauseTimer > 0) {
+      ud.pauseTimer -= dt;
+      a.position.y += (baseY - a.position.y) * damp;
+      if (ud.bodyRoot) {
+        ud.bodyRoot.rotation.z *= (1 - damp);
+        ud.bodyRoot.scale.y = 1 + Math.sin(nowSec * 2.8 + ph) * 0.025;
+      }
+      if (ud.head) {
+        ud.head.rotation.y = Math.sin(nowSec * 1.4 + ph) * 0.35;
+        ud.head.rotation.x = tp === 'hedgehog' ? Math.sin(nowSec * 6.5) * 0.10 : Math.sin(nowSec * 2.0 + ph) * 0.06;
+      }
+      if (ud.tail) {
+        if (tp === 'cat') ud.tail.rotation.z = Math.sin(nowSec * 3.2 + ph) * 0.38;
+        else if (tp === 'squirrel') ud.tail.rotation.x = Math.sin(nowSec * 4.5 + ph) * 0.20;
+      }
+      if (ud.earL && ud.earR) {
+        ud.earL.rotation.z = Math.sin(nowSec * 3.5 + ph) * 0.14;
+        ud.earR.rotation.z = -Math.sin(nowSec * 3.5 + ph + 0.5) * 0.14;
+      }
+      if (ud.leftWing && ud.rightWing) {
+        const w = Math.sin(nowSec * 4.2 + ph) * 0.18;
+        ud.leftWing.rotation.z = w;
+        ud.rightWing.rotation.z = -w;
+      }
+    } else if (isl && ud.target) {
+      const dist = a.position.distanceTo(ud.target);
+      if (dist < 0.18) {
+        ud.pauseTimer = 1.6 + Math.random() * 2.8;
+        const ang = Math.random() * Math.PI * 2;
+        const rMax = Math.max(0.9, isl.r - 1.15);
+        const rad = 0.7 + Math.random() * rMax;
+        ud.target.set(isl.x + Math.cos(ang) * rad, baseY, isl.z + Math.sin(ang) * rad);
+      } else {
+        const dir = ud.target.clone().sub(a.position).normalize();
+        a.position.addScaledVector(dir, (ud.speed || 0.6) * dt);
+        a.rotation.y = angleLerp(a.rotation.y, Math.atan2(dir.x, dir.z), dt * 6);
+        ud.walkCycle = (ud.walkCycle || 0) + dt * (tp === 'rabbit' || tp === 'squirrel' ? 11 : 8.5);
+        const s = Math.sin(ud.walkCycle);
+        if (tp === 'rabbit' || tp === 'squirrel') {
+          a.position.y = baseY + Math.abs(s) * (tp === 'rabbit' ? 0.16 : 0.11);
+          if (ud.tail) ud.tail.rotation.x = s * 0.28;
+          if (ud.earL && ud.earR) {
+            ud.earL.rotation.x = -Math.abs(s) * 0.25;
+            ud.earR.rotation.x = -Math.abs(s) * 0.25;
+          }
+        } else if (tp === 'penguin' || tp === 'duck') {
+          a.position.y = baseY + Math.abs(s) * 0.04;
+          if (ud.bodyRoot) ud.bodyRoot.rotation.z = s * 0.16;
+          if (ud.leftWing && ud.rightWing) {
+            ud.leftWing.rotation.z = 0.25 + Math.abs(s) * 0.35;
+            ud.rightWing.rotation.z = -0.25 - Math.abs(s) * 0.35;
+          }
+        } else if (tp === 'cat') {
+          a.position.y = baseY + Math.abs(s) * 0.035;
+          if (ud.leftLeg) ud.leftLeg.rotation.x = s * 0.48;
+          if (ud.rightLeg) ud.rightLeg.rotation.x = -s * 0.48;
+          if (ud.legBL) ud.legBL.rotation.x = -s * 0.48;
+          if (ud.legBR) ud.legBR.rotation.x = s * 0.48;
+          if (ud.tail) ud.tail.rotation.z = Math.sin(nowSec * 4.5 + ph) * 0.42;
+        } else {
+          a.position.y = baseY + Math.abs(s) * 0.035;
+          if (ud.bodyRoot) ud.bodyRoot.rotation.z = s * 0.10;
+        }
+      }
     }
   });
 
@@ -978,7 +1231,7 @@ export function checkClick(raycaster) {
       if (camera) {
         const dx = camera.position.x - target.position.x;
         const dz = camera.position.z - target.position.z;
-        target.rotation.y = Math.atan2(dx, dz);
+        target.userData.waveTargetYaw = Math.atan2(dx, dz);
       }
       if (residentClickCallback) residentClickCallback(target.userData.info, target.position);
       return { type: 'resident', info: target.userData.info };

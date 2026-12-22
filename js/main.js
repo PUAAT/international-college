@@ -8,6 +8,7 @@ import * as livingMod from './living.js';
 import * as rpgMod from './rpg.js';
 import * as featuresMod from './features.js';
 import { getLang, setLang, t, applyTranslations } from './i18n.js';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -17,6 +18,7 @@ let npcVoiceEnabled = true;
 let npcVoiceStopTimer = null;
 let typewriterTimer = null;
 let currentResidentChat = { info: null, lines: [], idx: 0 };
+let activeBubbleState = null; // { kind: 'resident'|'animal'|'turtle', data }
 
 // 32 秒 NPC 語音包對應聲線區段（秒）
 const NPC_VOICE_SPRITES = {
@@ -281,6 +283,14 @@ async function bootstrap() {
   syncBagBadge();
 
   window.addEventListener('backpack-updated', syncBagBadge);
+  window.addEventListener('lang-changed', () => {
+    const bubble = document.getElementById('dialog-bubble');
+    if (bubble && !bubble.hidden && activeBubbleState) {
+      if (activeBubbleState.kind === 'resident') showResidentBubble(activeBubbleState.data);
+      else if (activeBubbleState.kind === 'animal') showAnimalBubble(activeBubbleState.data);
+      else if (activeBubbleState.kind === 'turtle') showTurtleBubble();
+    }
+  });
 
   // 開場運鏡（首次播放一次，其餘直接呈現清晰全景）
   const hasSeenIntro = localStorage.getItem('puisle_seen_intro');
@@ -644,16 +654,21 @@ function openWeatherPanel() {
 function showResidentBubble(info) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  activeBubbleState = { kind: 'resident', data: info };
+  const lang = getLang();
+  const ui = getBubbleUI(lang);
   const islandData = info.island === 'center'
     ? contentData.centerIsland
     : contentData.islands.find(i => i.id === info.island);
   const resObj = (islandData?.residents || []).find(r => r.name.includes(info.name))
     || islandData?.npc
-    || { lines: ['歡迎來到靜宜國際學院島！'] };
+    || { lines: [ui.defaultWelcome] };
 
-  const scenario = NPC_SCENARIOS[info.name] || null;
+  const scenario = getNpcScenario(info.name, lang);
+  const extraRes = getExtraResident(info.name, lang);
+  const displayRole = scenario?.role || extraRes?.role || info.role || '';
   const voiceKey = info.voice || scenario?.voice || 'warm';
-  const lines = resObj.lines || ['歡迎來到靜宜國際學院島！'];
+  const lines = extraRes?.lines || (lang === 'zh' ? resObj.lines : [ui.defaultWelcome]) || [ui.defaultWelcome];
   currentResidentChat = { info, lines, idx: 0, voiceKey };
 
   // 角色高清三視圖頭像（若該角色有專屬設定圖頭像直接顯示，否則以圓點徽章備援）
@@ -674,7 +689,7 @@ function showResidentBubble(info) {
   const pSrc = portraitMap[info.name];
   if (portraitEl && pSrc) {
     portraitEl.src = pSrc;
-    portraitEl.alt = `${info.name} 角色頭像`;
+    portraitEl.alt = info.name;
     portraitEl.hidden = false;
     if (dot) dot.hidden = true;
   } else {
@@ -686,32 +701,34 @@ function showResidentBubble(info) {
     }
   }
   const tagEl = document.getElementById('bubble-scenario-tag');
-  if (tagEl) tagEl.textContent = scenario?.tag || `${info.role}・實境互動`;
+  if (tagEl) tagEl.textContent = scenario?.tag || `${displayRole} · ${ui.liveInteract}`;
 
   const voiceBtn = document.getElementById('bubble-voice-btn');
   if (voiceBtn) {
-    voiceBtn.textContent = npcVoiceEnabled ? '語音 開' : '語音 關';
+    voiceBtn.textContent = npcVoiceEnabled ? ui.voiceOn : ui.voiceOff;
     voiceBtn.classList.toggle('active', npcVoiceEnabled);
     voiceBtn.onclick = () => {
       npcVoiceEnabled = !npcVoiceEnabled;
-      voiceBtn.textContent = npcVoiceEnabled ? '語音 開' : '語音 關';
+      const curUi = getBubbleUI(getLang());
+      voiceBtn.textContent = npcVoiceEnabled ? curUi.voiceOn : curUi.voiceOff;
       voiceBtn.classList.toggle('active', npcVoiceEnabled);
       if (npcVoiceEnabled) playNpcVoice(voiceKey);
       else stopNpcVoice();
     };
   }
 
-  bubble.querySelector('.bubble-name').textContent = `${info.name}・${info.role}`;
+  bubble.querySelector('.bubble-name').textContent = `${info.name} · ${displayRole}`;
   const textEl = bubble.querySelector('.bubble-text');
   setBubbleTextTypewriter(textEl, scenario ? scenario.greeting : lines[0], voiceKey);
 
-  // 真實校園互動情境選項
+  // 真實校園互動情境選項（全 6 語系）
   const choicesWrap = document.getElementById('bubble-choices');
   if (choicesWrap) {
     choicesWrap.textContent = '';
     if (scenario && scenario.choices) {
       scenario.choices.forEach(ch => {
-        const btn = el('button', 'bubble-choice-btn', `「${ch.q}」`);
+        const label = (lang === 'zh' || lang === 'ja') ? `「${ch.q}」` : `“${ch.q}”`;
+        const btn = el('button', 'bubble-choice-btn', label);
         btn.onclick = () => setBubbleTextTypewriter(textEl, ch.a, voiceKey);
         choicesWrap.appendChild(btn);
       });
@@ -720,7 +737,7 @@ function showResidentBubble(info) {
 
   const chatBtn = document.getElementById('bubble-chat-btn');
   if (chatBtn) {
-    chatBtn.textContent = '再聊聊';
+    chatBtn.textContent = ui.chatMore;
     chatBtn.hidden = lines.length <= 1;
     chatBtn.onclick = () => {
       currentResidentChat.idx = (currentResidentChat.idx + 1) % currentResidentChat.lines.length;
@@ -732,12 +749,13 @@ function showResidentBubble(info) {
   const tradeRule = contentData.trades.find(t => t.islandId === info.island);
   if (tradeRule && tradeBtn) {
     tradeBtn.hidden = false;
-    tradeBtn.textContent = `交換 ${tradeRule.from} → ${tradeRule.to}`;
+    tradeBtn.textContent = `${ui.tradePrefix} ${tradeRule.from} → ${tradeRule.to}`;
     tradeBtn.onclick = () => {
       const res = livingMod.executeTrade(tradeRule.from, tradeRule.to);
+      const curUi = getBubbleUI(getLang());
       setBubbleTextTypewriter(textEl, res.success
-        ? `交換完成，獲得 ${tradeRule.to}！已放入隨身背包。`
-        : `目前背包裡沒有 ${tradeRule.from}，${tradeRule.hint}。`, voiceKey);
+        ? curUi.tradeSuccess(tradeRule.to)
+        : curUi.tradeNeed(tradeRule.from), voiceKey);
     };
   } else if (tradeBtn) {
     tradeBtn.hidden = true;
@@ -745,6 +763,7 @@ function showResidentBubble(info) {
 
   const challengeBtn = bubble.querySelector('.bubble-challenge-btn');
   if (challengeBtn) {
+    challengeBtn.textContent = ui.quizBtn;
     challengeBtn.hidden = !rpgMod.isRPGMode();
     challengeBtn.onclick = () => {
       bubble.hidden = true;
@@ -759,13 +778,18 @@ function showResidentBubble(info) {
 function showAnimalBubble(type) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
-  const a = contentData.animals.find(an => an.id === type) || { name: '小動物', line: '你好！' };
+  activeBubbleState = { kind: 'animal', data: type };
+  const lang = getLang();
+  const ui = getBubbleUI(lang);
+  const a = getAnimalI18n(type, lang) || contentData.animals.find(an => an.id === type) || { name: 'Animal', line: 'Hi!' };
   const portraitEl = document.getElementById('bubble-portrait');
   if (portraitEl) portraitEl.hidden = true;
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) { dot.hidden = false; dot.textContent = a.name.slice(0, 1); dot.style.background = '#3d7b8c'; }
+  if (dot) { dot.hidden = false; dot.textContent = a.name.slice(0, 1).toUpperCase(); dot.style.background = '#3d7b8c'; }
   const tagEl = document.getElementById('bubble-scenario-tag');
-  if (tagEl) tagEl.textContent = '極地島嶼夥伴';
+  if (tagEl) tagEl.textContent = ui.animalTag;
+  const voiceBtn = document.getElementById('bubble-voice-btn');
+  if (voiceBtn) voiceBtn.textContent = npcVoiceEnabled ? ui.voiceOn : ui.voiceOff;
   const choicesWrap = document.getElementById('bubble-choices');
   if (choicesWrap) choicesWrap.textContent = '';
   bubble.querySelector('.bubble-name').textContent = a.name;
@@ -779,16 +803,19 @@ function showAnimalBubble(type) {
 function showTurtleBubble() {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  activeBubbleState = { kind: 'turtle', data: null };
+  const lang = getLang();
+  const ui = getBubbleUI(lang);
   const portraitEl = document.getElementById('bubble-portrait');
   if (portraitEl) portraitEl.hidden = true;
   const dot = document.getElementById('bubble-avatar-dot');
-  if (dot) { dot.hidden = false; dot.textContent = '龜'; dot.style.background = '#2e6b38'; }
+  if (dot) { dot.hidden = false; dot.textContent = ui.turtleName.slice(0, 1).toUpperCase(); dot.style.background = '#2e6b38'; }
   const tagEl = document.getElementById('bubble-scenario-tag');
-  if (tagEl) tagEl.textContent = '群島外海接駁';
+  if (tagEl) tagEl.textContent = ui.turtleTag;
   const choicesWrap = document.getElementById('bubble-choices');
   if (choicesWrap) choicesWrap.textContent = '';
-  bubble.querySelector('.bubble-name').textContent = '海龜接駁嚮導';
-  setBubbleTextTypewriter(bubble.querySelector('.bubble-text'), `沿群島外海航行中，下一站預計靠岸：${featuresMod.getTurtleNextStop()}。`, 'bubble');
+  bubble.querySelector('.bubble-name').textContent = ui.turtleName;
+  setBubbleTextTypewriter(bubble.querySelector('.bubble-text'), ui.turtleLine(featuresMod.getTurtleNextStop()), 'bubble');
   document.getElementById('bubble-chat-btn').hidden = true;
   bubble.querySelector('.bubble-trade-btn').hidden = true;
   bubble.querySelector('.bubble-challenge-btn').hidden = true;
