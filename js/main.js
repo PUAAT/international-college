@@ -101,6 +101,46 @@ const NPC_SCENARIOS = {
       { q: '國際學院辦公室跟各學程都在方濟樓嗎？', a: '都在這裡！學院辦公室在 107 室，智慧媒體在 106 室，寰宇管理與 GMBA 在 108 室，寰宇外語與 GMET 在 210 室。' },
       { q: '有哪些影片可以先快速認識學院？', a: '你可以直接點廣場右邊的「3D 影音看板」或底部「影音 33」，裡面整理了 33 支官方訪談、ColleGo! 與 411 嘉年華影片！' }
     ]
+  },
+  'Lyra': {
+    tag: '情境：方濟樓 210 室・雙語與教育科技教室',
+    color: '#2d6491',
+    voice: 'gentle',
+    greeting: '嗨！我是寰宇外語教育（116 學年度更名「教育科技與語言應用」）的 Lyra。想了解雙語教學怎麼結合 AI 與 VR 嗎？',
+    choices: [
+      { q: '我們學程畢業一定要考過 CEFR B2 嗎？', a: '是的，透過大一英檢自學平台、口語訓練與辯論統整課程，許多同學大一就順利通過 B2 門檻，影音牆裡也有學長姐的經驗訪談喔！' },
+      { q: '為什麼 116 學年度會更名為教育科技與語言應用？', a: '因為課程早已跨足數位教材設計、AR 眼鏡雙語教學、VR 專題展與 AI 輔助語言學習，更名更能完整呈現我們的跨域特色。' }
+    ]
+  },
+  'Claire': {
+    tag: '情境：方濟樓 108 室・GMBA 跨國研討室',
+    color: '#253c59',
+    voice: 'deep',
+    greeting: 'Hello! 我是 GMBA 寰宇管理碩士學程的 Claire。我們班上有來自歐美亞超過 15 個國家的同學，想了解雙聯或三聯碩士嗎？',
+    choices: [
+      { q: '法國 ESDES 雙聯碩士真的只要繳靜宜學費嗎？', a: '沒錯！每年有 5 個名額可赴法國里昂天主教大學 ESDES 攻讀雙聯碩士，僅需繳交靜宜學費，而且包含 6 個月歐洲跨國企業實習！' },
+      { q: 'GMBA 還有英國雙聯或三聯學位嗎？', a: '有的，可申請英國 University of Essex（MSc Global Project Management）雙聯或三聯碩士，累積跨洲學歷與實務人脈。' }
+    ]
+  },
+  'Mia': {
+    tag: '情境：社會服務暖木館・海內外志工籌備營',
+    color: '#8c3342',
+    voice: 'chirpy',
+    greeting: '你好！我是國際志工隊長 Mia。靜宜把服務學習融入設計思考，從沙鹿在地社區到海外志工隊都能把外語派上用場！',
+    choices: [
+      { q: '海外志工隊通常會前往哪些地方服務？', a: '我們曾組隊前往泰國北部與菲律賓巴科羅等地，進行雙語教學陪伴、文化交流與社區服務，是很難忘的成長經歷。' },
+      { q: '在臺中本地也有社區服務機會嗎？', a: '有！「大手牽小手」等計畫會帶領學童進行英語繪本與多元文化體驗，讓外語學習更有溫度。' }
+    ]
+  },
+  'Ethan': {
+    tag: '情境：外語教學中心（FLC）・英語角咖啡座',
+    color: '#1f5946',
+    voice: 'deep',
+    greeting: 'Welcome to English Corner! 我是外語教學中心助教 Ethan。想把英文口說練順或準備多益、雅思嗎？',
+    choices: [
+      { q: '英語角需要另外付費或程度很好才能參加嗎？', a: '完全免費且歡迎各種程度的同學！每週有 7 位中外籍老師輪流帶主題聊天，氣氛很輕鬆，開口幾次就不怕講英文了。' },
+      { q: '學校內就能考英檢證照嗎？', a: '可以！FLC 定期舉辦 TOEIC、IELTS、Aptis 與劍橋領思校園考，還有英檢加強班與獎勵金，並輔導英國 City & Guilds 國際證照。' }
+    ]
   }
 };
 
@@ -249,6 +289,34 @@ async function bootstrap() {
   }
 
   requestAnimationFrame(gameLoop);
+
+  // 首幀完成後淡出開場載入幕，並設定左下操作提示自動淡出與快捷鍵
+  requestAnimationFrame(() => {
+    const loader = document.getElementById('loading-screen');
+    if (loader) loader.classList.add('done');
+  });
+  const navHint = document.getElementById('nav-hint');
+  if (navHint) {
+    const hideHint = () => navHint.classList.add('fade-out');
+    setTimeout(hideHint, 7000);
+    canvas.addEventListener('pointerdown', hideHint, { once: true });
+  }
+  setupKeyboardShortcuts();
+}
+
+function setupKeyboardShortcuts() {
+  const presetKeys = { '1': 'overview', '2': 'francis', '3': 'masters', '4': 'bachelors', '5': 'harbor' };
+  window.addEventListener('keydown', (e) => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (presetKeys[e.key]) {
+      const id = presetKeys[e.key];
+      document.querySelectorAll('[data-cam-preset]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cam-preset') === id));
+      document.getElementById('island-panel').hidden = true;
+      sceneMod.flyToPreset(id);
+    } else if (e.key === 'm' || e.key === 'M') {
+      toggleBackgroundMusic();
+    }
+  });
 }
 
 function gameLoop(now) {
@@ -1422,8 +1490,9 @@ function populateFallbackContent() {
 }
 
 function setupVisitCounterAndGuestbook() {
-  if (window.IslandVisits && typeof window.IslandVisits.mount === 'function') {
-    window.IslandVisits.mount({ endpoint: '/api/visits' });
+  const visitEp = (contentData?.site?.visitEndpoint || '').trim();
+  if (visitEp && window.IslandVisits && typeof window.IslandVisits.mount === 'function') {
+    window.IslandVisits.mount({ endpoint: visitEp });
   }
   if (window.IslandGuestbook && typeof window.IslandGuestbook.mount === 'function') {
     const gbCfg = contentData?.site?.guestbook || {};

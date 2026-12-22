@@ -840,6 +840,106 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(35, 65, 59, 0.1);
 }
 
+/* 絲滑暖紙開場載入幕 */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #f6f1e6 0%, #dceaf0 100%);
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.loading-screen.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 36px;
+  border-radius: 18px;
+  background: rgba(252, 248, 238, 0.92);
+  border: 1px solid rgba(35, 65, 59, 0.14);
+  box-shadow: 0 12px 36px rgba(20, 42, 38, 0.12);
+}
+
+.loading-emblem {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #1e5f53;
+  color: #fcf8ee;
+  display: grid;
+  place-items: center;
+}
+
+.loading-title {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #1c282d;
+  letter-spacing: 0.04em;
+}
+
+.loading-sub {
+  font-size: 0.78rem;
+  color: #5b6d74;
+}
+
+.loading-bar-track {
+  width: 170px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(30, 95, 83, 0.16);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.loading-bar-fill {
+  width: 65%;
+  height: 100%;
+  border-radius: 999px;
+  background: #1e5f53;
+  animation: loadingSlide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes loadingSlide {
+  from { transform: translateX(-35%); }
+  to { transform: translateX(85%); }
+}
+
+/* 左下輕量操作引導條（自動淡出） */
+.nav-hint {
+  position: fixed;
+  left: 18px;
+  bottom: 20px;
+  z-index: 25;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(252, 248, 238, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(35, 65, 59, 0.12);
+  color: #465a5e;
+  font-size: 0.74rem;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.nav-hint.fade-out {
+  opacity: 0;
+}
+
+@media (max-width: 900px) {
+  .nav-hint { display: none; }
+}
+
 .island-label:hover {
   transform: translateY(-2px);
   border-color: #1e5f53;

@@ -1983,17 +1983,6 @@ function _buildIslandEmblem(id, cfg, group) {
   sprite.userData.islandId = id;
   pillar.add(sprite);
   group.add(pillar);
-
-  // 若使用者於 site/assets/logos/<id>.png 放入官方去背 PNG，自動無縫替換
-  const img = new Image();
-  img.onload = () => {
-    const customTex = new THREE.Texture(img);
-    customTex.colorSpace = THREE.SRGBColorSpace;
-    customTex.needsUpdate = true;
-    mat.map = customTex;
-    mat.needsUpdate = true;
-  };
-  img.src = `./assets/logos/${id}.png`;
 }
 
 function _initDriftBottles() {

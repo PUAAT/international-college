@@ -8,9 +8,14 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 const gltfLoader = new GLTFLoader();
 const customModelCache = new Map();
 
-// 若使用者於 site/assets/models/<slug>.glb 放入 Unity / Blender 匯出的 3D 模型，自動無縫替換！
+const AVAILABLE_GLB_SLUGS = new Set([
+  'hana', 'marco', 'pixel', 'iris', 'leo', 'novabot',
+  'lyra', 'claire', 'mia', 'ethan'
+]);
+
+// 若該角色有對應的 Unity / Blender 3D .glb 檔，自動載入替換（不對未建檔角色發送無效 404 請求）
 function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
-  if (!modelSlug) return;
+  if (!modelSlug || !AVAILABLE_GLB_SLUGS.has(modelSlug)) return;
   const url = `./assets/models/${modelSlug}.glb`;
   const applyModel = (gltf) => {
     const model = gltf.scene.clone(true);
@@ -24,7 +29,6 @@ function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
     model.traverse(ch => {
       if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
     });
-    // 隱藏原本的程式模型子節點，改顯示 Unity 3D .glb 模型
     wrapperGroup.children.forEach(c => { c.visible = false; });
     wrapperGroup.add(model);
     wrapperGroup.userData.glbModel = model;
@@ -34,13 +38,10 @@ function tryAttachUnityGLB(wrapperGroup, modelSlug, targetHeight = 1.25) {
     if (cached) applyModel(cached);
     return;
   }
-  fetch(url, { method: 'HEAD' }).then(r => {
-    if (!r.ok) { customModelCache.set(url, null); return; }
-    gltfLoader.load(url, (gltf) => {
-      customModelCache.set(url, gltf);
-      applyModel(gltf);
-    }, undefined, () => customModelCache.set(url, null));
-  }).catch(() => customModelCache.set(url, null));
+  gltfLoader.load(url, (gltf) => {
+    customModelCache.set(url, gltf);
+    applyModel(gltf);
+  }, undefined, () => customModelCache.set(url, null));
 }
 
 let scene, camera, renderer;

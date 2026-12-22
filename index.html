@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="generator" content="IsleForge">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231e5f53'/><path d='M32 14L14 28h6v18h24V28h6L32 14zm0 10a4 4 0 110 8 4 4 0 010-8z' fill='%23f4efe6'/></svg>">
-  <meta name="description" content="靜宜大學國際學院 3D 互動導覽島嶼：彙整國際學院、寰宇管理、寰宇外語教育與智慧媒體與創新科技應用學士學位學程之官方公開資訊，並結合生活感場景與互動測驗。">
+  <meta name="description" content="靜宜大學國際學院 3D 互動導覽島嶼：以方濟樓為核心，探索三學士、二碩士（GMBA／GMET）、高中生解惑專區、33 支官方宣傳影片、NPC 語音互動與永久海面漂流信。">
+  <link rel="canonical" href="https://puaat.github.io/international-college/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="靜宜國際學院島｜Providence University International College">
+  <meta property="og:description" content="探索方濟樓 3D 微縮群島：寰宇管理、寰宇外語教育、智慧媒體、GMBA、GMET、411 遊留學與高中生解惑專區。">
+  <meta property="og:url" content="https://puaat.github.io/international-college/">
+  <meta name="twitter:card" content="summary_large_image">
   <title>靜宜國際學院島｜Providence University International College</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=12">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -22,6 +29,27 @@
   </script>
 </head>
 <body>
+
+  <!-- 絲滑暖紙開場載入幕（場景完成首幀後自動淡出） -->
+  <div class="loading-screen" id="loading-screen" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-emblem" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4L5 11.5v1.5h22v-1.5L16 4z"/>
+          <path d="M8 13v11M13.3 13v11M18.7 13v11M24 13v11"/>
+          <path d="M4 26h24"/>
+        </svg>
+      </div>
+      <div class="loading-title">靜宜國際學院島</div>
+      <div class="loading-sub">正在浮出水面・方濟樓群島載入中…</div>
+      <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- 輕量操作引導條（首次互動或 7 秒後自動淡出，不遮擋畫面） -->
+  <div class="nav-hint" id="nav-hint" aria-hidden="true">
+    拖曳旋轉視角 · 滾輪縮放 · 點擊島嶼、人物或海面漂流瓶互動
+  </div>
 
   <!-- 3D WebGL Canvas 容器 -->
   <main id="canvas-container" role="main" aria-label="靜宜國際學院 3D 群島互動地圖">
@@ -594,6 +622,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=10"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>
