@@ -83,10 +83,15 @@ async function bootstrap() {
   });
 
   livingMod.onResidentClick((info, pos) => showResidentBubble(info, pos));
-  livingMod.onAnimalClick((type) => showAnimalBubble(type));
+  livingMod.onAnimalClick((type) => {
+    rpgMod.markAnimalFound(type);
+    showAnimalBubble(type);
+  });
 
   setupRaycaster();
   setupToolbarEvents();
+  setupRewardsModal();
+  setupLangToggle();
   setupMoreMenu();
   setupIslandPanel();
   setupSetupCard();
@@ -236,6 +241,28 @@ export function openIslandPanel(islandId) {
     careerSec.hidden = true;
   }
 
+  // 相關主題子島快速串聯
+  const relSec = document.getElementById('island-related-section');
+  const relWrap = document.getElementById('island-related-chips');
+  if (relSec && relWrap) {
+    relWrap.textContent = '';
+    const relIds = data.related || [];
+    if (relIds.length) {
+      relIds.forEach(rid => {
+        const btn = el('button', 'related-chip-btn', `前往：${getIslandName(rid)}`);
+        btn.onclick = () => {
+          sceneMod.flyToIsland(rid);
+          openIslandPanel(rid);
+          rpgMod.movePlayerTo(rid);
+        };
+        relWrap.appendChild(btn);
+      });
+      relSec.hidden = false;
+    } else {
+      relSec.hidden = true;
+    }
+  }
+
   // 來源標註
   const srcNote = document.getElementById('island-source-note');
   srcNote.textContent = '';
@@ -270,12 +297,16 @@ export function openIslandPanel(islandId) {
 
   const challengeBtn = panel.querySelector('.btn-island-challenge');
   if (challengeBtn) {
-    challengeBtn.textContent = islandId === 'center' ? '綜合測驗（需 2 枚島章）' : '接受學程小測驗';
+    const need = contentData?.rpgRules?.centerUnlockStamps || 4;
+    challengeBtn.textContent = islandId === 'center' ? `綜合測驗（需 ${need} 枚島章）` : '接受主題小測驗';
     challengeBtn.onclick = () => {
       panel.hidden = true;
       rpgMod.openChallenge(islandId);
     };
   }
+
+  // 打開面板即記錄探索集章（方便新生／高中生逛完就能蓋章）
+  rpgMod.markVisited(islandId);
 
   panel.hidden = false;
   panel.setAttribute('aria-hidden', 'false');
@@ -298,7 +329,7 @@ function setupIslandPanel() {
     if (styleM && !styleM.hidden) { styleM.hidden = true; return; }
     if (!panel.hidden) { panel.hidden = true; sceneMod.returnToOverview(); }
     closeBubbles();
-    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
+    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
       const m = document.getElementById(id);
       if (m) m.hidden = true;
     });
@@ -432,6 +463,57 @@ function setupToolbarEvents() {
   document.getElementById('dialog-bubble')?.querySelector('.bubble-close')?.addEventListener('click', closeBubbles);
   document.getElementById('btn-close-quiz')?.addEventListener('click', () => { document.getElementById('rpg-quiz-modal').hidden = true; });
   document.getElementById('btn-close-cert')?.addEventListener('click', () => { document.getElementById('rpg-cert-modal').hidden = true; });
+}
+
+function setupRewardsModal() {
+  const modal = document.getElementById('rewards-modal');
+  if (!modal) return;
+  const open = () => {
+    rpgMod.renderRewardsModal();
+    modal.hidden = false;
+  };
+  document.getElementById('btn-open-rewards')?.addEventListener('click', open);
+  document.getElementById('btn-passport-to-rewards')?.addEventListener('click', () => {
+    document.getElementById('rpg-passport-panel').hidden = true;
+    open();
+  });
+  document.getElementById('btn-close-rewards')?.addEventListener('click', () => { modal.hidden = true; });
+}
+
+function setupLangToggle() {
+  const btn = document.getElementById('btn-lang-toggle');
+  if (!btn) return;
+  const dict = {
+    zh: {
+      siteTitle: '靜宜國際學院島',
+      siteTagline: '方濟樓・三學士二碩士與五大特色導覽',
+      qaBtn: '導覽問答',
+      passportBtn: '護照',
+      rewardsBtn: '獎勵'
+    },
+    en: {
+      siteTitle: 'PU International College Isle',
+      siteTagline: "Francis Hall · 3 Bachelor's, 2 Master's & Global Hubs",
+      qaBtn: 'Guide QA',
+      passportBtn: 'Passport',
+      rewardsBtn: 'Rewards'
+    }
+  };
+  let lang = localStorage.getItem('puisle_lang') || 'zh';
+  const apply = () => {
+    const pack = dict[lang] || dict.zh;
+    document.querySelectorAll('[data-i18n]').forEach(node => {
+      const k = node.getAttribute('data-i18n');
+      if (pack[k]) node.textContent = pack[k];
+    });
+    btn.textContent = lang === 'zh' ? 'EN' : '中文';
+  };
+  btn.onclick = () => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('puisle_lang', lang);
+    apply();
+  };
+  apply();
 }
 
 function setupMoreMenu() {
@@ -690,7 +772,22 @@ function setupMascotGuide() {
     let ans = '靜宜國際學院位於方濟樓，包含寰宇管理、寰宇外語教育與智慧媒體與創新科技應用三個學士學程，歡迎點選各島查閱詳細資料。';
     let targetId = 'center';
 
-    if (q.includes('管理') || q.includes('雙聯') || q.includes('2+2') || q.includes('3+1') || q.includes('ibap') || q.includes('108')) {
+    if (q.includes('碩士') || q.includes('gmba') || q.includes('gmet') || q.includes('三聯') || q.includes('esdes') || q.includes('essex')) {
+      ans = '國際學院設有兩大碩士學程：寰宇管理碩士（GMBA，多國籍學生，可申請法國 ESDES 付靜宜學費雙聯或英國 Essex 雙聯／三聯）與教育科技碩士（GMET，聚焦 AI 與數位學習）。';
+      targetId = 'island-04';
+    } else if (q.includes('411') || q.includes('isep') || q.includes('acuca') || q.includes('見習') || q.includes('泰國') || q.includes('交換') || q.includes('交流')) {
+      ans = '靜宜推動「411 遊留學」制度，並為 ISEP 會員校，提供雙聯學制、姊妹校交換、學海築夢海外實習與 2025 泰國曼谷及清邁兩週產業暨社區見習團。';
+      targetId = 'island-05';
+    } else if (q.includes('志工') || q.includes('服務') || q.includes('社區') || q.includes('菲律賓') || q.includes('泰北')) {
+      ans = '靜宜自 93 學年度列「服務學習」為共同必修並導入設計思考，國際學院學生深入在地社區「大手牽小手」，並組隊赴泰國北部與菲律賓巴科羅等地擔任海外志工。';
+      targetId = 'island-06';
+    } else if (q.includes('英語角') || q.includes('英檢') || q.includes('證照') || q.includes('研習') || q.includes('flc') || q.includes('city')) {
+      ans = '外語教學中心（FLC）與國際教育中心（IEC）提供英檢加強班與獎勵金、每週 7 位中外師帶領的英語角、TOEIC／IELTS／Aptis／劍橋領思校園考，並輔導英國 City & Guilds A 級證照。';
+      targetId = 'island-07';
+    } else if (q.includes('vr') || q.includes('ar') || q.includes('平板') || q.includes('機器人') || q.includes('科技') || q.includes('智慧教室')) {
+      ans = '科技支持島整合 VR 教學演示、高中參訪 VR 體驗、AR 眼鏡雙語教學、互動平板智慧教室、全球數位趨勢論壇（AI 應用）與物聯網／教育機器人探索。';
+      targetId = 'island-08';
+    } else if (q.includes('管理') || q.includes('雙聯') || q.includes('2+2') || q.includes('3+1') || q.includes('ibap') || q.includes('108')) {
       ans = '寰宇管理學士學位學程位於方濟樓 108 室（分機 19221），採全英語專業授課，畢業前須赴非華語大學研修一學年，並提供美、德、英 2+2／3+1 雙聯學制。';
       targetId = 'island-01';
     } else if (q.includes('外語') || q.includes('教育') || q.includes('cefr') || q.includes('b2') || q.includes('sdgs') || q.includes('gflep') || q.includes('210')) {
@@ -871,7 +968,7 @@ function setupVisitCounterAndGuestbook() {
   if (window.IslandGuestbook && typeof window.IslandGuestbook.mount === 'function') {
     window.IslandGuestbook.mount({
       title: '到此一遊',
-      islands: ['靜宜國際學院島', '寰宇管理學士學位學島', '寰宇外語教育學士學位學程島', '智慧媒體與創新科技應用學士學位學程島'],
+      islands: ['靜宜國際學院島', ...(contentData.islands || []).map(i => i.name)],
       button: true
     });
   }

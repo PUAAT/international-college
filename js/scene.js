@@ -37,17 +37,27 @@ let _flyToTarget = new THREE.Vector3();
 let _flyOnComplete = null;
 let _currentIslandId = null;
 
-const OVERVIEW_POS = new THREE.Vector3(0, 22, 42);
-const OVERVIEW_TARGET = new THREE.Vector3(0, 1.0, 1.0);
+const OVERVIEW_POS = new THREE.Vector3(0, 29, 53);
+const OVERVIEW_TARGET = new THREE.Vector3(0, 0.8, 0.5);
 
-const ISLAND_IDS = ['center', 'island-01', 'island-02', 'island-03', 'weather'];
+const ISLAND_IDS = [
+  'center',
+  'island-01', 'island-02', 'island-03', 'island-04',
+  'island-05', 'island-06', 'island-07', 'island-08',
+  'weather'
+];
 
 const ISLAND_CONFIG = {
-  'center':    { x: 0,     z: 0,    radius: 6.4, name: '靜宜國際學院島',                     short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  labelY: 7.4 },
-  'island-01': { x: 15.5,  z: -10,  radius: 4.9, name: '寰宇管理學士學位學島',               short: '寰宇管理學島',     nameEn: 'Global Management',     num: '01',  labelY: 6.2 },
-  'island-02': { x: -14.8, z: -8.5, radius: 4.7, name: '寰宇外語教育學士學位學程島',         short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  labelY: 6.2 },
-  'island-03': { x: 13.5,  z: 11.5, radius: 4.8, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島', nameEn: 'IMITA',                 num: '03',  labelY: 6.2 },
-  'weather':   { x: -14.5, z: 11.0, radius: 3.1, name: '天氣看板小島',                       short: '氣象看板',         nameEn: 'Weather Station',       num: 'MET', labelY: 5.8 },
+  'center':    { x: 0,     z: 0,     radius: 6.2, name: '靜宜國際學院島',                       short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  labelY: 7.4 },
+  'island-04': { x: 0,     z: -18.5, radius: 4.5, name: '國際碩士學程島（GMBA & GMET）',       short: '國際碩士學程島',   nameEn: 'GMBA & GMET',           num: '04',  labelY: 6.2 },
+  'island-01': { x: 16.5,  z: -13.5, radius: 4.6, name: '寰宇管理學士學位學島',                 short: '寰宇管理學島',     nameEn: 'Global Management',     num: '01',  labelY: 6.1 },
+  'island-02': { x: -16.5, z: -13.5, radius: 4.6, name: '寰宇外語教育學士學位學程島',           short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  labelY: 6.1 },
+  'island-03': { x: 22.5,  z: 0.5,   radius: 4.6, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島',   nameEn: 'IMITA',                 num: '03',  labelY: 6.1 },
+  'island-05': { x: -22.5, z: 0.5,   radius: 4.6, name: '國際交流島',                           short: '國際交流島',       nameEn: 'Global Mobility',       num: '05',  labelY: 6.5 },
+  'island-06': { x: -14.5, z: 14.5,  radius: 4.5, name: '社會服務島',                           short: '社會服務島',       nameEn: 'Service Learning',      num: '06',  labelY: 6.0 },
+  'island-07': { x: 0,     z: 17.5,  radius: 4.5, name: '專業訓練島',                           short: '專業訓練島',       nameEn: 'Language Training',     num: '07',  labelY: 6.1 },
+  'island-08': { x: 14.5,  z: 14.5,  radius: 4.6, name: '科技支持島',                           short: '科技支持島',       nameEn: 'EdTech & Robotics',     num: '08',  labelY: 6.2 },
+  'weather':   { x: -26.5, z: 14.5,  radius: 3.1, name: '天氣看板小島',                         short: '氣象看板',         nameEn: 'Weather Station',       num: 'MET', labelY: 5.8 },
 };
 
 const islandMeshes = {};
@@ -70,6 +80,10 @@ let flagMesh = null;
 let fountainParticles = null;
 let waterfallParticles = null;
 let marketLanterns = [];
+let globeSculpture = null;
+let lighthouseBeam = null;
+let campfireGlow = null;
+let techRobot = null;
 let glowTexture = null;
 let softDotTexture = null;
 
@@ -170,7 +184,7 @@ function init(canvas) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 8;
-  controls.maxDistance = 85;
+  controls.maxDistance = 105;
   controls.maxPolarAngle = Math.PI / 2.15;
   controls.minPolarAngle = 0.2;
   controls.target.copy(OVERVIEW_TARGET);
@@ -483,6 +497,9 @@ function _buildIslands() {
       _buildFlag(group, cfg);
       _buildIslandLanterns(group, cfg, 2);
     }
+    if (id === 'island-04' || id === 'island-05' || id === 'island-06' || id === 'island-07' || id === 'island-08') {
+      _buildIslandLanterns(group, cfg, 2);
+    }
 
     _buildLabel(id, cfg, group);
 
@@ -643,11 +660,16 @@ function _createSnowPine(scale = 1, seed = 1) {
 function _buildTrees(id, cfg, group) {
   // 預留明確位置避免擋住建築、碼頭、橋樑或天氣看板
   const layouts = {
-    'center': [[-4.2, -2.5, 1.05], [-4.5, 1.4, 0.88], [4.3, -2.4, 0.98], [4.4, 1.9, 0.82], [-2.5, -4.3, 0.92], [2.4, -4.1, 0.78]],
-    'island-01': [[-3.1, -1.6, 0.95], [-2.8, 1.9, 0.82], [2.9, -2.2, 1.0], [1.4, -3.2, 0.75]],
-    'island-02': [[-2.9, 1.6, 0.92], [2.7, -1.8, 0.98], [2.5, 1.9, 0.78], [-1.3, -3.1, 0.85]],
-    'island-03': [[-2.9, -1.5, 0.95], [-2.7, 1.8, 0.85], [3.0, -1.5, 0.82], [2.6, 2.2, 0.92]],
-    'weather': [[-1.6, -1.3, 0.72], [1.5, -1.4, 0.65]], // 放在看板後方，絕不擋住看板
+    'center':    [[-4.2, -2.5, 1.0], [-4.5, 1.4, 0.85], [4.3, -2.4, 0.95], [4.4, 1.9, 0.8], [-2.5, -4.3, 0.9], [2.4, -4.1, 0.78]],
+    'island-01': [[-3.1, -1.6, 0.92], [-2.8, 1.9, 0.8], [2.9, -2.2, 0.96], [1.4, -3.1, 0.75]],
+    'island-02': [[-2.9, 1.6, 0.9], [2.7, -1.8, 0.95], [2.5, 1.9, 0.78], [-1.3, -3.0, 0.82]],
+    'island-03': [[-2.9, -1.5, 0.92], [-2.7, 1.8, 0.82], [2.9, -1.5, 0.82], [2.5, 2.1, 0.88]],
+    'island-04': [[-2.9, -1.5, 0.88], [2.8, -1.6, 0.9], [-2.5, 1.9, 0.78], [2.6, 1.7, 0.82]],
+    'island-05': [[-2.8, -1.7, 0.88], [2.7, -1.4, 0.92], [2.5, 2.0, 0.76]],
+    'island-06': [[-2.9, -1.4, 0.92], [2.8, -1.5, 0.88], [-2.4, 2.1, 0.8], [2.4, 1.9, 0.76]],
+    'island-07': [[-2.8, -1.6, 0.9], [2.8, -1.6, 0.86], [-2.5, 1.9, 0.78]],
+    'island-08': [[-2.9, -1.6, 0.88], [2.8, -1.6, 0.9], [-2.6, 1.8, 0.78]],
+    'weather':   [[-1.6, -1.3, 0.72], [1.5, -1.4, 0.65]],
   };
   const spots = layouts[id] || [];
   spots.forEach(([x, z, s], idx) => {
@@ -891,6 +913,192 @@ function _buildBuilding(id, cfg, group) {
     bGroup.add(door);
     _addWindowRow(bGroup, [-0.85, -0.25], 0.92, 0.935, 0, 0.46, 0.56);
     _addWindowRow(bGroup, [-0.75, 0, 0.75], 0.95, -0.935, Math.PI);
+
+  } else if (id === 'island-04') {
+    // 國際碩士學程島（GMBA & GMET）：拱門研究生院 + 旋轉地球儀雕塑
+    bGroup.position.set(0, 1.88, -0.75);
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 1.8), limestone);
+    hall.position.y = 0.9;
+    hall.castShadow = true;
+    bGroup.add(hall);
+    const roof = _createPitchedRoof(3.15, 2.05, 0.85, 0x2c4a6b);
+    roof.position.y = 1.8;
+    bGroup.add(roof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.88, 0.08), doorMat);
+    door.position.set(0, 0.44, 0.91);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-0.9, 0.9], 1.18, 0.91, 0);
+    _addWindowRow(bGroup, [-0.9, 0, 0.9], 1.18, -0.91, Math.PI);
+
+    // 旋轉地球儀雕塑（象徵多國籍研究生與雙聯三聯）
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.55, 8), warmStone);
+    pedestal.position.set(0, 0.275, 2.05);
+    bGroup.add(pedestal);
+    const globe = new THREE.Group();
+    globe.position.set(0, 1.05, 2.05);
+    const sphere = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.45, 1),
+      new THREE.MeshStandardMaterial({ color: 0x3b7fa8, roughness: 0.45, flatShading: true })
+    );
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.56, 0.035, 6, 20),
+      new THREE.MeshStandardMaterial({ color: 0xc99346, metalness: 0.4, roughness: 0.4 })
+    );
+    ring.rotation.x = 0.5;
+    globe.add(sphere, ring);
+    bGroup.add(globe);
+    globeSculpture = globe;
+
+  } else if (id === 'island-05') {
+    // 國際交流島：紅白條紋極地燈塔 + 港務小屋
+    bGroup.position.set(0, 1.88, -0.5);
+    const house = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.5), limestone);
+    house.position.set(-0.75, 0.6, 0.2);
+    house.castShadow = true;
+    bGroup.add(house);
+    const hRoof = _createPitchedRoof(2.2, 1.75, 0.6, 0x9b5138);
+    hRoof.position.set(-0.75, 1.2, 0.2);
+    bGroup.add(hRoof);
+    _addWindowRow(bGroup, [-1.1, -0.4], 0.72, 0.96, 0);
+
+    // 燈塔塔身
+    const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.8, 10), limestone);
+    lhBase.position.set(0.95, 1.4, -0.2);
+    lhBase.castShadow = true;
+    bGroup.add(lhBase);
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.57, 0.7, 10), new THREE.MeshStandardMaterial({ color: 0xb55d2b, roughness: 0.8 }));
+    stripe.position.set(0.95, 1.55, -0.2);
+    bGroup.add(stripe);
+    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.52, 8), new THREE.MeshBasicMaterial({ color: 0xffe49e }));
+    lantern.position.set(0.95, 3.05, -0.2);
+    bGroup.add(lantern);
+    const lhCap = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x1e5f53, flatShading: true }));
+    lhCap.position.set(0.95, 3.55, -0.2);
+    bGroup.add(lhCap);
+
+    // 旋轉光束
+    const beamGroup = new THREE.Group();
+    beamGroup.position.set(0.95, 3.05, -0.2);
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.9, 4.2, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffe9a6, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+    );
+    cone.rotation.z = Math.PI / 2;
+    cone.position.x = 2.1;
+    beamGroup.add(cone);
+    bGroup.add(beamGroup);
+    lighthouseBeam = beamGroup;
+
+  } else if (id === 'island-06') {
+    // 社會服務島：暖木社區交流館 + 星光營火
+    bGroup.position.set(0, 1.88, -0.8);
+    const timber = new THREE.MeshStandardMaterial({ color: 0xb5885c, roughness: 0.9, flatShading: true });
+    const lodge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 1.8), timber);
+    lodge.position.y = 0.75;
+    lodge.castShadow = true;
+    bGroup.add(lodge);
+    const lRoof = _createPitchedRoof(3.0, 2.1, 0.85, 0x8f4639);
+    lRoof.position.y = 1.5;
+    bGroup.add(lRoof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.8, 0.08), doorMat);
+    door.position.set(0, 0.4, 0.91);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-0.82, 0.82], 0.95, 0.91, 0);
+
+    // 溫暖營火（木柴 + 火焰光點）
+    const fireBase = new THREE.Group();
+    fireBase.position.set(0, 0.06, 2.1);
+    for (let i = 0; i < 4; i++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65, 5), doorMat);
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = (i * Math.PI) / 4;
+      log.position.y = 0.06;
+      fireBase.add(log);
+    }
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.52, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff9f45 })
+    );
+    flame.position.y = 0.34;
+    fireBase.add(flame);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: 0xffa852, transparent: true, opacity: 0.72, depthWrite: false }));
+    halo.scale.set(1.8, 1.8, 1);
+    halo.position.y = 0.42;
+    fireBase.add(halo);
+    campfireGlow = { flame, halo };
+    bGroup.add(fireBase);
+
+  } else if (id === 'island-07') {
+    // 專業訓練島：鐘樓講堂 + 英語角小亭
+    bGroup.position.set(0, 1.88, -0.75);
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.65, 1.75), limestone);
+    hall.position.set(-0.3, 0.825, 0);
+    hall.castShadow = true;
+    bGroup.add(hall);
+    const roof = _createPitchedRoof(2.95, 2.0, 0.78, 0x1e5f53);
+    roof.position.set(-0.3, 1.65, 0);
+    bGroup.add(roof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.08), doorMat);
+    door.position.set(-0.3, 0.4, 0.885);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-1.05, 0.45], 1.08, 0.885, 0);
+
+    // 英語角六角涼亭
+    const gazebo = new THREE.Group();
+    gazebo.position.set(1.65, 0, 1.05);
+    const gRoof = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.55, 6), new THREE.MeshStandardMaterial({ color: 0xb55d2b, flatShading: true }));
+    gRoof.position.y = 1.35;
+    gazebo.add(gRoof);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4;
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.1, 5), warmStone);
+      p.position.set(Math.cos(a) * 0.52, 0.55, Math.sin(a) * 0.52);
+      gazebo.add(p);
+    }
+    bGroup.add(gazebo);
+
+  } else if (id === 'island-08') {
+    // 科技支持島：穹頂科技館 + 互動小機器人地標（VR／平板／機器人）
+    bGroup.position.set(0, 1.88, -0.75);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 0.9, 10), limestone);
+    base.position.y = 0.45;
+    base.castShadow = true;
+    bGroup.add(base);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.42, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x5c8fb0, roughness: 0.3, metalness: 0.25, flatShading: true })
+    );
+    dome.position.y = 0.88;
+    dome.castShadow = true;
+    bGroup.add(dome);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.07, 6, 20), trimGreen);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.9;
+    bGroup.add(ring);
+
+    // 可愛低多邊形教育小機器人
+    const bot = new THREE.Group();
+    bot.position.set(0, 0, 2.05);
+    const botMetal = new THREE.MeshStandardMaterial({ color: 0xe6eef4, roughness: 0.4, metalness: 0.25, flatShading: true });
+    const botBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.42), botMetal);
+    botBody.position.y = 0.58;
+    botBody.castShadow = true;
+    const botHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.38), botMetal);
+    botHead.position.y = 1.12;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: 0x45d1b8 }));
+    visor.position.set(0, 1.14, 0.19);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 5), trimGreen);
+    ant.position.y = 1.4;
+    const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf59e42 }));
+    antTip.position.y = 1.52;
+    for (const sx of [-0.15, 0.15]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.16), trimGreen);
+      leg.position.set(sx, 0.14, 0);
+      bot.add(leg);
+    }
+    bot.add(botBody, botHead, visor, ant, antTip);
+    bGroup.add(bot);
+    techRobot = bot;
   }
 
   group.add(bGroup);
@@ -1149,38 +1357,51 @@ function _buildFlag(group) {
 }
 
 function _buildBridges() {
-  const center = ISLAND_CONFIG.center;
-  const targets = ['island-01', 'island-02', 'island-03', 'weather'];
+  // 中央放射橋 + 外環串聯橋，讓 8 座主題島與氣象島自然相連
+  const pairs = [
+    ['center', 'island-01'],
+    ['center', 'island-02'],
+    ['center', 'island-04'],
+    ['center', 'island-06'],
+    ['center', 'island-07'],
+    ['center', 'island-08'],
+    ['island-01', 'island-03'],
+    ['island-03', 'island-08'],
+    ['island-02', 'island-05'],
+    ['island-05', 'island-06'],
+    ['island-06', 'weather'],
+  ];
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x9e7b56, roughness: 0.9, flatShading: true });
   const railMat = new THREE.MeshStandardMaterial({ color: 0x6e5135, roughness: 0.92 });
 
-  targets.forEach(id => {
-    const cfg = ISLAND_CONFIG[id];
-    const start = new THREE.Vector3(center.x, 0.42, center.z);
-    const end = new THREE.Vector3(cfg.x, 0.42, cfg.z);
+  pairs.forEach(([aId, bId]) => {
+    const a = ISLAND_CONFIG[aId];
+    const b = ISLAND_CONFIG[bId];
+    if (!a || !b) return;
+    const start = new THREE.Vector3(a.x, 0.42, a.z);
+    const end = new THREE.Vector3(b.x, 0.42, b.z);
     const dir = end.clone().sub(start);
-    const len = dir.length() - center.radius * 0.82 - cfg.radius * 0.82;
-    const mid = start.clone().addScaledVector(dir.clone().normalize(), center.radius * 0.82 + len / 2);
+    const len = Math.max(1.2, dir.length() - a.radius * 0.84 - b.radius * 0.84);
+    const mid = start.clone().addScaledVector(dir.clone().normalize(), a.radius * 0.84 + len / 2);
 
     const bGroup = new THREE.Group();
     bGroup.position.copy(mid);
     bGroup.lookAt(end);
 
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, len), woodMat);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.16, len), woodMat);
     deck.receiveShadow = true;
     deck.castShadow = true;
     bGroup.add(deck);
 
-    // 兩側低調護欄
-    for (const sx of [-0.63, 0.63]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), railMat);
-      rail.position.set(sx, 0.42, 0);
+    for (const sx of [-0.57, 0.57]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, len), railMat);
+      rail.position.set(sx, 0.4, 0);
       bGroup.add(rail);
-      const postCount = Math.max(2, Math.floor(len / 2.2));
+      const postCount = Math.max(2, Math.floor(len / 2.6));
       for (let i = 0; i <= postCount; i++) {
         const pz = -len / 2 + (i / postCount) * len;
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.08), railMat);
-        post.position.set(sx, 0.24, pz);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.44, 0.07), railMat);
+        post.position.set(sx, 0.22, pz);
         bGroup.add(post);
       }
     }
@@ -1576,6 +1797,19 @@ function tick(dt) {
 
     // 風車轉動
     windmillBlades.forEach(b => { b.rotation.z -= dt * 1.15; });
+
+    // 新子島動態機關：地球儀、燈塔光束、營火、互動機器人
+    if (globeSculpture) globeSculpture.rotation.y += dt * 0.6;
+    if (lighthouseBeam) lighthouseBeam.rotation.y += dt * 0.9;
+    if (campfireGlow) {
+      const flicker = 0.88 + Math.sin(_elapsedTime * 11) * 0.14;
+      campfireGlow.flame.scale.set(1, flicker, 1);
+      campfireGlow.halo.scale.set(1.8 * flicker, 1.8 * flicker, 1);
+    }
+    if (techRobot) {
+      techRobot.rotation.y = Math.sin(_elapsedTime * 1.2) * 0.35;
+      techRobot.position.y = Math.abs(Math.sin(_elapsedTime * 2.4)) * 0.08;
+    }
 
     // 旗子飄揚
     if (flagMesh) {

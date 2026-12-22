@@ -169,11 +169,16 @@ export function movePlayerTo(islandId) {
   if (!playerMesh || !currentAdventurer) return;
 
   const islandCoords = {
-    'center': new THREE.Vector3(0, 1.88, 2.2),
-    'island-01': new THREE.Vector3(15.5, 1.88, -10),
-    'island-02': new THREE.Vector3(-14.8, 1.88, -8.5),
-    'island-03': new THREE.Vector3(13.5, 1.88, 11.5),
-    'weather': new THREE.Vector3(-14.5, 1.88, 11.0)
+    'center':    new THREE.Vector3(0, 1.88, 2.2),
+    'island-01': new THREE.Vector3(16.5, 1.88, -13.5),
+    'island-02': new THREE.Vector3(-16.5, 1.88, -13.5),
+    'island-03': new THREE.Vector3(22.5, 1.88, 0.5),
+    'island-04': new THREE.Vector3(0, 1.88, -18.5),
+    'island-05': new THREE.Vector3(-22.5, 1.88, 0.5),
+    'island-06': new THREE.Vector3(-14.5, 1.88, 14.5),
+    'island-07': new THREE.Vector3(0, 1.88, 17.5),
+    'island-08': new THREE.Vector3(14.5, 1.88, 14.5),
+    'weather':   new THREE.Vector3(-26.5, 1.88, 14.5)
   };
 
   const target = islandCoords[islandId] || islandCoords['center'];
@@ -198,16 +203,53 @@ export function movePlayerTo(islandId) {
   markVisited(islandId);
 }
 
-// 標記登島
+// 標記登島（即使未命名也自動以訪客身分記錄探索進度，方便新生集章）
 export function markVisited(islandId) {
-  if (!currentAdventurer) return;
+  if (!currentAdventurer) {
+    currentAdventurer = { name: '方濟訪客', style: 'explorer', visitedIslands: ['center'], answeredQuestions: {}, stamps: [], foundAnimals: [] };
+  }
   if (!currentAdventurer.visitedIslands) currentAdventurer.visitedIslands = [];
   if (!currentAdventurer.visitedIslands.includes(islandId)) {
     currentAdventurer.visitedIslands.push(islandId);
     saveProgress();
     checkLevelUp();
-    showToast(`🌟 首次登上【${getIslandName(islandId)}】+5 EXP`);
+    if (islandId !== 'center' && islandId !== 'weather') {
+      showToast(`已點亮探索章【${getIslandName(islandId)}】+5 EXP`);
+    }
   }
+}
+
+export function markAnimalFound(animalId) {
+  if (!currentAdventurer) {
+    currentAdventurer = { name: '方濟訪客', style: 'explorer', visitedIslands: ['center'], answeredQuestions: {}, stamps: [], foundAnimals: [] };
+  }
+  if (!currentAdventurer.foundAnimals) currentAdventurer.foundAnimals = [];
+  if (!currentAdventurer.foundAnimals.includes(animalId)) {
+    currentAdventurer.foundAnimals.push(animalId);
+    saveProgress();
+    const a = contentData?.animals?.find(x => x.id === animalId);
+    const total = contentData?.animals?.length || 9;
+    showToast(`遇見極地夥伴【${a ? a.name : animalId}】(${currentAdventurer.foundAnimals.length}/${total})`);
+  }
+}
+
+export function getStampStats() {
+  const islands = contentData?.islands || [];
+  const visitedIds = (currentAdventurer?.visitedIslands || []).filter(id => islands.some(i => i.id === id));
+  const clearedIds = (currentAdventurer?.stamps || []).filter(id => islands.some(i => i.id === id));
+  const mergedIslandStamps = Array.from(new Set([...visitedIds, ...clearedIds]));
+  const animals = currentAdventurer?.foundAnimals || [];
+  return {
+    totalIslands: islands.length || 8,
+    visitedCount: visitedIds.length,
+    clearedCount: clearedIds.length,
+    islandStampCount: mergedIslandStamps.length,
+    animalCount: animals.length,
+    totalAnimals: contentData?.animals?.length || 9,
+    visitedIds,
+    clearedIds,
+    foundAnimals: animals,
+  };
 }
 
 function getIslandName(id) {
@@ -271,9 +313,10 @@ export function openChallenge(islandId) {
 
   if (islandId === 'center') {
     isCenterFinal = true;
-    const stamps = currentAdventurer?.stamps || [];
-    if (stamps.length < 2) {
-      alert('🔒 中央島最終挑戰需要先集滿至少 2 枚島章！請先探索其他學程島並完成挑戰。');
+    const unlockNeed = contentData?.rpgRules?.centerUnlockStamps || 4;
+    const stats = getStampStats();
+    if (stats.islandStampCount < unlockNeed) {
+      alert(`中央島綜合挑戰需先收集至少 ${unlockNeed} 枚主題島章（目前 ${stats.islandStampCount}/${stats.totalIslands} 枚）！請先探索外圈各主題島。`);
       return;
     }
     // 從各島抽 5 題
@@ -580,14 +623,46 @@ export function updatePassportUI() {
     barEl.style.width = `${pct}%`;
   }
 
-  // 印章狀態（保留編號樣式，以 CSS .unlocked 呈現）
-  const stamps = currentAdventurer?.stamps || [];
-  ['island-01', 'island-02', 'island-03'].forEach((id, idx) => {
-    const stampEl = passport.querySelector(`.stamp-slot-${idx + 1}`);
-    if (stampEl) {
-      stampEl.classList.toggle('unlocked', stamps.includes(id));
-    }
-  });
+  // 8 座主題島章狀態動態渲染
+  const stats = getStampStats();
+  const stampsGrid = passport.querySelector('#passport-stamps-grid');
+  if (stampsGrid && contentData?.islands) {
+    stampsGrid.textContent = '';
+    contentData.islands.forEach((isl, idx) => {
+      const cleared = stats.clearedIds.includes(isl.id);
+      const visited = stats.visitedIds.includes(isl.id);
+      const card = document.createElement('div');
+      card.className = `stamp-card${cleared ? ' unlocked' : visited ? ' visited' : ''}`;
+      const circ = document.createElement('div');
+      circ.className = 'stamp-circle';
+      circ.textContent = cleared ? '★' : String(idx + 1).padStart(2, '0');
+      const lbl = document.createElement('span');
+      lbl.textContent = (isl.name || '').replace(/學士學位學程島|學士學位學島|（GMBA & GMET）/g, '').slice(0, 7);
+      const sub = document.createElement('small');
+      sub.textContent = cleared ? '測驗通過' : visited ? '已登島' : '未探索';
+      card.append(circ, lbl, sub);
+      stampsGrid.appendChild(card);
+    });
+  }
+
+  // 極地動物圖鑑
+  const animalGrid = passport.querySelector('#passport-animals-grid');
+  if (animalGrid && contentData?.animals) {
+    animalGrid.textContent = '';
+    contentData.animals.forEach(a => {
+      const found = stats.foundAnimals.includes(a.id);
+      const chip = document.createElement('div');
+      chip.className = `animal-stamp${found ? ' found' : ''}`;
+      chip.textContent = found ? `${a.icon} ${a.name}` : '？ 未發現';
+      animalGrid.appendChild(chip);
+    });
+  }
+
+  // 更新頂部/工具列集章計數
+  const badge = document.getElementById('stamp-count-badge');
+  if (badge) badge.textContent = `${stats.islandStampCount}/${stats.totalIslands}`;
+
+  renderRewardsModal();
 
   const saveCodeInput = passport.querySelector('#save-code-input');
   if (saveCodeInput && currentAdventurer) {
@@ -601,11 +676,152 @@ export function createAdventurer(name, style) {
     style: style || 'explorer',
     visitedIslands: ['center'],
     answeredQuestions: {},
-    stamps: []
+    stamps: [],
+    foundAnimals: []
   };
   saveProgress();
   createPlayerMesh();
   updatePassportUI();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 獎勵收藏室 & 實體活動換獎圖卡（Canvas 2D 原創產製，供新生／高中生下載或現場核對）
+// ─────────────────────────────────────────────────────────────────────────────
+function makeRedemptionCode(name, rewardId) {
+  const seedStr = `${name || 'PUIC'}-${rewardId}-${new Date().toISOString().slice(0, 10)}`;
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `PUIC-${(h >>> 0).toString(36).toUpperCase().slice(0, 6)}`;
+}
+
+export function downloadRewardCard(reward) {
+  const stats = getStampStats();
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 580;
+  const ctx = canvas.getContext('2d');
+
+  // 卡片底色與精緻建築邊框
+  ctx.fillStyle = '#f8f4ec';
+  ctx.fillRect(0, 0, 960, 580);
+  ctx.fillStyle = reward.themeColor || '#1e5f53';
+  ctx.fillRect(0, 0, 960, 150);
+
+  ctx.strokeStyle = reward.accentColor || '#d49a4a';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(22, 22, 916, 536);
+
+  // 標題
+  ctx.fillStyle = '#f8f4ec';
+  ctx.font = 'bold 34px "Noto Serif TC", serif';
+  ctx.fillText(reward.title, 54, 82);
+  ctx.font = '500 17px "Inter", sans-serif';
+  ctx.fillStyle = 'rgba(248,244,236,0.82)';
+  ctx.fillText(`PROVIDENCE UNIVERSITY INTERNATIONAL COLLEGE · ${reward.titleEn}`, 54, 116);
+
+  // 中段資訊
+  const playerName = currentAdventurer?.name || '方濟訪客';
+  const code = makeRedemptionCode(playerName, reward.id);
+  const dateStr = new Date().toLocaleDateString('zh-TW');
+
+  ctx.fillStyle = '#1d2a2f';
+  ctx.font = 'bold 26px "Noto Serif TC", serif';
+  ctx.fillText(`探索者：${playerName}`, 54, 225);
+
+  ctx.font = '18px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#4e6068';
+  ctx.fillText(`已收集主題島章：${stats.islandStampCount} / ${stats.totalIslands} 枚`, 54, 272);
+  ctx.fillText(`已遇見極地動物：${stats.animalCount} / ${stats.totalAnimals} 種`, 54, 308);
+  ctx.fillText(`探索日期：${dateStr}`, 54, 344);
+
+  // 活動兌換序號框（供現場攤位核對換小獎品）
+  ctx.fillStyle = '#efe8db';
+  ctx.fillRect(54, 386, 500, 98);
+  ctx.strokeStyle = reward.themeColor || '#1e5f53';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(54, 386, 500, 98);
+  ctx.fillStyle = '#4e6068';
+  ctx.font = '600 14px "Noto Sans TC", sans-serif';
+  ctx.fillText('新生／高中生參訪現場核對序號', 74, 418);
+  ctx.fillStyle = reward.themeColor || '#1e5f53';
+  ctx.font = 'bold 34px "Inter", monospace';
+  ctx.fillText(code, 74, 464);
+
+  // 右側原創微縮島嶼徽章
+  ctx.beginPath();
+  ctx.arc(760, 340, 118, 0, Math.PI * 2);
+  ctx.fillStyle = reward.themeColor || '#1e5f53';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = reward.accentColor || '#d49a4a';
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8f4ec';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px "Noto Serif TC", serif';
+  ctx.fillText('靜宜國際學院', 760, 326);
+  ctx.font = '600 16px "Inter", sans-serif';
+  ctx.fillText('STAMP COLLECTED', 760, 358);
+  ctx.font = '14px "Noto Sans TC", sans-serif';
+  ctx.fillText(dateStr, 760, 388);
+
+  // 底部免責聲明
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#7c8b92';
+  ctx.font = '13px "Noto Sans TC", sans-serif';
+  ctx.fillText('本圖卡為活動探索紀念與集章憑證，非正式學位或官方認證。', 915, 536);
+
+  const link = document.createElement('a');
+  link.download = `靜宜國際學院島_${reward.id}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+export function renderRewardsModal() {
+  const list = document.getElementById('rewards-list');
+  const summary = document.getElementById('rewards-progress-summary');
+  if (!list || !contentData?.rewards) return;
+  const stats = getStampStats();
+  if (summary) {
+    summary.textContent = `目前進度：主題島章 ${stats.islandStampCount}/${stats.totalIslands} 枚・極地動物 ${stats.animalCount}/${stats.totalAnimals} 種`;
+  }
+  list.textContent = '';
+  contentData.rewards.forEach(r => {
+    const unlocked = stats.islandStampCount >= r.needIslands && stats.animalCount >= r.needAnimals;
+    const card = document.createElement('div');
+    card.className = `reward-card${unlocked ? ' unlocked' : ''}`;
+
+    const head = document.createElement('div');
+    head.className = 'reward-head';
+    const dot = document.createElement('span');
+    dot.className = 'reward-swatch';
+    dot.style.background = r.themeColor;
+    const info = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = r.title;
+    const desc = document.createElement('p');
+    desc.textContent = r.desc;
+    info.append(title, desc);
+    head.append(dot, info);
+
+    const footer = document.createElement('div');
+    footer.className = 'reward-footer';
+    const cond = document.createElement('span');
+    cond.className = 'reward-cond';
+    cond.textContent = unlocked ? '已達成條件，可下載紀念卡' : `條件：${r.needIslands} 島章 + ${r.needAnimals} 動物`;
+    const btn = document.createElement('button');
+    btn.className = unlocked ? 'tool-btn primary' : 'tool-btn ghost';
+    btn.disabled = !unlocked;
+    btn.textContent = unlocked ? '下載圖卡 PNG' : '尚未解鎖';
+    btn.onclick = () => downloadRewardCard(r);
+    footer.append(cond, btn);
+
+    card.append(head, footer);
+    list.appendChild(card);
+  });
 }
 
 export function isRPGMode() { return !!currentAdventurer; }

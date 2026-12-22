@@ -283,13 +283,18 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
   loadBackpack();
 
   const islands = [
-    { id: 'center', x: 0, z: 0, r: 5.0 },
-    { id: 'island-01', x: 15.5, z: -10, r: 3.8 },
-    { id: 'island-02', x: -14.8, z: -8.5, r: 3.5 },
-    { id: 'island-03', x: 13.5, z: 11.5, r: 3.6 }
+    { id: 'center',    x: 0,     z: 0,     r: 5.0 },
+    { id: 'island-01', x: 16.5,  z: -13.5, r: 3.6 },
+    { id: 'island-02', x: -16.5, z: -13.5, r: 3.6 },
+    { id: 'island-03', x: 22.5,  z: 0.5,   r: 3.6 },
+    { id: 'island-04', x: 0,     z: -18.5, r: 3.5 },
+    { id: 'island-05', x: -22.5, z: 0.5,   r: 3.6 },
+    { id: 'island-06', x: -14.5, z: 14.5,  r: 3.5 },
+    { id: 'island-07', x: 0,     z: 17.5,  r: 3.5 },
+    { id: 'island-08', x: 14.5,  z: 14.5,  r: 3.6 }
   ];
 
-  // 1. 生成各島居民（與 content.json 一致，站在雪地表面 y = 1.88）
+  // 1. 生成各島居民（涵蓋全部 8 座主題島與中央島）
   const residentConfigs = [
     { id: 'r01-1', island: 'island-01', name: 'Marco', role: '管理學程學生', cloth: 0x1e5f53 },
     { id: 'r01-2', island: 'island-01', name: 'Bella', role: '行銷模組學生', cloth: 0xb55d2b },
@@ -297,6 +302,11 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     { id: 'r02-2', island: 'island-02', name: 'Kai', role: '雙語教學助教', cloth: 0x6d5687 },
     { id: 'r03-1', island: 'island-03', name: 'Pixel', role: '新媒體學生', cloth: 0x9c453c },
     { id: 'r03-2', island: 'island-03', name: 'Nova', role: '數據視覺化學生', cloth: 0x32755b },
+    { id: 'r04-1', island: 'island-04', name: 'Claire', role: 'GMBA 研究生', cloth: 0x2c4a6b },
+    { id: 'r05-1', island: 'island-05', name: 'Leo', role: '411 交換大使', cloth: 0xb55d2b },
+    { id: 'r06-1', island: 'island-06', name: 'Mia', role: '國際志工隊長', cloth: 0x7c5a3c },
+    { id: 'r07-1', island: 'island-07', name: 'Ethan', role: '英語角助教', cloth: 0x1e5f53 },
+    { id: 'r08-1', island: 'island-08', name: 'Nova-Bot', role: '智慧教室助理', cloth: 0x3d7b8c },
     { id: 'r-center-1', island: 'center', name: 'Ray', role: '校園導覽員', cloth: 0x2b6285 },
     { id: 'r-center-2', island: 'center', name: 'Tom', role: '廣場市集管理', cloth: 0xb57a2f }
   ];
@@ -335,17 +345,17 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     deliveryPeople.push(mesh);
   });
 
-  // 3. 動物生成
+  // 3. 動物生成（分散在各主題子島，鼓勵新生尋寶集章）
   const animalList = [
     { type: 'squirrel', islandId: 'island-01' },
     { type: 'rabbit', islandId: 'island-02' },
-    { type: 'duck', islandId: 'island-02' },
+    { type: 'duck', islandId: 'island-05' },
     { type: 'butterfly', islandId: 'island-03' },
     { type: 'cat', islandId: 'center' },
-    { type: 'hedgehog', islandId: 'island-03' },
-    { type: 'penguin', islandId: 'island-01' },
+    { type: 'hedgehog', islandId: 'island-06' },
+    { type: 'penguin', islandId: 'island-04' },
     { type: 'whale', isSea: true },
-    { type: 'seal', islandId: 'center' }
+    { type: 'seal', islandId: 'island-07' }
   ];
 
   animalList.forEach(a => {
@@ -507,8 +517,8 @@ export function tick(dt, timeMode, hour) {
   deliveryPeople.forEach(dp => {
     const ud = dp.userData;
     const islTargets = {
-      'island-01': new THREE.Vector3(15.5, 0.52, -10),
-      'island-02': new THREE.Vector3(-14.8, 0.52, -8.5)
+      'island-01': new THREE.Vector3(16.5, 0.52, -13.5),
+      'island-02': new THREE.Vector3(-16.5, 0.52, -13.5)
     };
     const target = islTargets[ud.targetIslandId] || new THREE.Vector3(0, 0.52, 0);
     const center = new THREE.Vector3(0, 0.52, 0);
@@ -543,8 +553,8 @@ export function tick(dt, timeMode, hour) {
       a.position.y = 2.6 + Math.sin(Date.now() * 0.003) * 0.28;
       a.rotation.y += 0.02;
     } else if (t === 'whale') {
-      a.userData.angle = (a.userData.angle || 0) + dt * 0.14;
-      const rad = 22;
+      a.userData.angle = (a.userData.angle || 0) + dt * 0.12;
+      const rad = 32;
       a.position.x = Math.cos(a.userData.angle) * rad;
       a.position.z = Math.sin(a.userData.angle) * rad;
       a.position.y = Math.sin(a.userData.angle * 3) * 0.42 - 0.12;

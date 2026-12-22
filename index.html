@@ -40,10 +40,10 @@
       </div>
       <div class="brand-text">
         <h1 class="site-title">
-          <span>靜宜國際學院島</span>
+          <span data-i18n="siteTitle">靜宜國際學院島</span>
           <span class="site-title-en">PU International College</span>
         </h1>
-        <p class="site-tagline">方濟樓・全英語學士學程導覽<span class="tagline-sep">｜</span><span id="live-clock" aria-live="polite">白天 12:00</span></p>
+        <p class="site-tagline"><span data-i18n="siteTagline">方濟樓・三學士二碩士與五大特色導覽</span><span class="tagline-sep">｜</span><span id="live-clock" aria-live="polite">白天 12:00</span></p>
       </div>
     </div>
 
@@ -56,6 +56,9 @@
         <button class="theme-opt-btn" data-theme-btn="night" title="夜海（夜晚）">夜海</button>
       </div>
 
+      <!-- 中英切換（呼應國際學院 EMI 特色） -->
+      <button class="lang-pill" id="btn-lang-toggle" aria-label="切換中文與英文介面">EN</button>
+
       <!-- 尼莫小嚮導入口 -->
       <button class="mascot-pill" id="mascot-guide-pill" aria-label="開啟尼莫導覽問答">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -63,7 +66,7 @@
           <circle cx="15.5" cy="11" r="1.2" fill="currentColor" stroke="none"/>
           <path d="M11 6.2c-.8 3.6-.8 8 0 11.6"/>
         </svg>
-        <span>導覽問答</span>
+        <span data-i18n="qaBtn">導覽問答</span>
       </button>
 
       <!-- 背包狀態徽章 -->
@@ -94,9 +97,14 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <span>搜尋</span>
     </button>
-    <button class="tool-btn" id="btn-open-passport" aria-label="開啟冒險護照與島章">
+    <button class="tool-btn" id="btn-open-passport" aria-label="開啟探索集章護照">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>
-      <span>護照</span>
+      <span data-i18n="passportBtn">護照</span>
+      <em class="stamp-mini-badge" id="stamp-count-badge">0/8</em>
+    </button>
+    <button class="tool-btn" id="btn-open-rewards" aria-label="開啟集章獎勵兌換室">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7"/><path d="M12 7c0-2.2-1.8-3.5-3.2-3.5S6.5 4.7 6.5 6s1.2 1 5.5 1zM12 7c0-2.2 1.8-3.5 3.2-3.5S17.5 4.7 17.5 6s-1.2 1-5.5 1z"/></svg>
+      <span data-i18n="rewardsBtn">獎勵</span>
     </button>
     <button class="tool-btn" id="btn-reset-view" aria-label="回到群島全景">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 102.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>
@@ -190,6 +198,12 @@
     </section>
 
     <div class="island-extra" id="island-extra">代表建築：方濟樓</div>
+
+    <!-- 相關特色子島串聯（借鏡故事連線，不擋畫面） -->
+    <section class="panel-section" id="island-related-section" hidden>
+      <h3 class="section-heading">相關主題子島</h3>
+      <div class="related-chips" id="island-related-chips"></div>
+    </section>
 
     <div class="panel-source-note" id="island-source-note"></div>
 
@@ -340,20 +354,12 @@
         </div>
       </div>
       <div class="exp-bar-wrap" aria-hidden="true"><div class="exp-bar-fill" id="exp-bar-fill"></div></div>
-      <h3 class="section-heading">學程島章（集滿 2 枚解鎖中央島綜合測驗）</h3>
-      <div class="passport-stamps-grid">
-        <div class="stamp-card stamp-slot-1">
-          <div class="stamp-circle">01</div>
-          <span>寰宇管理</span>
-        </div>
-        <div class="stamp-card stamp-slot-2">
-          <div class="stamp-circle">02</div>
-          <span>寰宇外語教育</span>
-        </div>
-        <div class="stamp-card stamp-slot-3">
-          <div class="stamp-circle">03</div>
-          <span>智慧媒體科技</span>
-        </div>
+      <h3 class="section-heading">八大主題島章（集滿 4 枚解鎖中央島綜合測驗）</h3>
+      <div class="passport-stamps-grid passport-stamps-8" id="passport-stamps-grid"></div>
+      <h3 class="section-heading">極地動物尋寶圖鑑（點擊島上或海面小動物收集）</h3>
+      <div class="animal-stamps-grid" id="passport-animals-grid"></div>
+      <div style="margin: 14px 0;">
+        <button class="tool-btn primary full-width" id="btn-passport-to-rewards">前往獎勵兌換室（下載紀念卡／核對序號）</button>
       </div>
       <div class="save-code-box">
         <label for="save-code-input">跨裝置接關碼（僅供換裝置接續進度，清除瀏覽器資料會移除本機存檔）</label>
@@ -431,6 +437,20 @@
     </div>
   </div>
 
+  <!-- 集章獎勵兌換室 Modal（供新生／高中生探索換獎與下載原創圖卡） -->
+  <div class="modal-overlay" id="rewards-modal" hidden role="dialog" aria-label="集章獎勵兌換室">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">集章獎勵兌換室</h2>
+        <button class="btn-close-modal" id="btn-close-rewards" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc">探索 8 座主題島嶼並尋找島上 9 種極地動物，達成門檻即可下載原創紀念圖卡；集滿全島可產出活動現場核對序號，方便新生與高中參訪兌換小禮物。</p>
+      <div class="rewards-summary" id="rewards-progress-summary"></div>
+      <div class="rewards-list" id="rewards-list"></div>
+      <p class="source-footnote">所有圖卡皆於瀏覽器即時產生 PNG，免帳號、不蒐集個資；序號僅作活動趣味集章紀念。</p>
+    </div>
+  </div>
+
   <!-- 尼莫導覽問答 Modal -->
   <div class="modal-overlay" id="guide-qa-modal" hidden role="dialog" aria-label="校園導覽問答">
     <div class="modal-card modal-sm">
@@ -441,9 +461,10 @@
       <p class="modal-desc">輸入關鍵字，從站內公開整理資料中尋找答案與出處（不需 API 金鑰）：</p>
       <div class="qa-chips">
         <button class="qa-chip" data-q="雙聯學制">雙聯學制</button>
-        <button class="qa-chip" data-q="CEFR B2">CEFR B2</button>
-        <button class="qa-chip" data-q="物聯網">物聯網</button>
-        <button class="qa-chip" data-q="方濟樓">方濟樓</button>
+        <button class="qa-chip" data-q="碩士學程">碩士 GMBA/GMET</button>
+        <button class="qa-chip" data-q="海外志工">海外志工</button>
+        <button class="qa-chip" data-q="英語角">英語角與證照</button>
+        <button class="qa-chip" data-q="VR">VR 與科技設備</button>
       </div>
       <div class="qa-row">
         <input id="qa-input" type="text" placeholder="例如：辦公室、電話、管理、雙語、AI…">

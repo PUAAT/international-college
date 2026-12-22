@@ -233,7 +233,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 600;
 }
 
-.mascot-pill, .bag-pill {
+.mascot-pill, .bag-pill, .lang-pill {
   min-height: 38px;
   padding: 0 13px;
   background: var(--surface-trans);
@@ -246,9 +246,160 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 600;
 }
 
-.mascot-pill:hover, .bag-pill:hover {
+.mascot-pill:hover, .bag-pill:hover, .lang-pill:hover {
   border-color: var(--primary);
   color: var(--primary);
+}
+
+.lang-pill {
+  min-width: 44px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.stamp-mini-badge {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(30, 95, 83, 0.14);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.related-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.related-chip-btn {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--primary);
+  background: var(--surface);
+}
+
+.related-chip-btn:hover {
+  border-color: var(--primary);
+  background: rgba(30, 95, 83, 0.08);
+}
+
+.passport-stamps-8 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.stamp-card small {
+  font-size: 0.68rem;
+  opacity: 0.78;
+}
+
+.stamp-card.visited {
+  border-color: rgba(30, 95, 83, 0.45);
+  color: var(--ink);
+}
+
+.stamp-card.visited .stamp-circle {
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.animal-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.animal-stamp {
+  padding: 7px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 7px;
+  font-size: 0.76rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.animal-stamp.found {
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rewards-summary {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(30, 95, 83, 0.08);
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.rewards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reward-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.reward-card.unlocked {
+  border-color: var(--primary);
+}
+
+.reward-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.reward-swatch {
+  width: 14px;
+  height: 40px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.reward-head h3 {
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.reward-head p {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.reward-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reward-cond {
+  font-size: 0.76rem;
+  color: var(--muted);
 }
 
 .bag-pill {
@@ -1708,6 +1859,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   .fact-grid { grid-template-columns: 1fr; }
   .weather-forecast-cards { grid-template-columns: repeat(2, 1fr); }
+
+  .passport-stamps-8 { grid-template-columns: repeat(2, 1fr); }
+  .animal-stamps-grid { grid-template-columns: repeat(2, 1fr); }
+  .stamp-mini-badge { display: none; }
 
   .welcome-card {
     left: 10px;

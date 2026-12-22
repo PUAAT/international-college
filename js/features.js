@@ -16,7 +16,7 @@ let tourActive = false;
 let tourIndex = 0;
 let tourTimer = 0;
 let tourPaused = false;
-const tourStops = ['center', 'island-01', 'island-02', 'island-03', 'weather'];
+const tourStops = ['center', 'island-01', 'island-02', 'island-03', 'island-04', 'island-05', 'island-06', 'island-07', 'island-08', 'weather'];
 
 // 2. 地面漫遊 (第一人稱)
 let walkModeActive = false;
@@ -267,8 +267,8 @@ function setupWeatherBoard() {
   weatherTexture = new THREE.CanvasTexture(weatherCanvas);
 
   const boardGroup = new THREE.Group();
-  boardGroup.position.set(-14.5, 1.88, 11.4);
-  boardGroup.rotation.y = 0.28;
+  boardGroup.position.set(-26.5, 1.88, 14.9);
+  boardGroup.rotation.y = 0.35;
 
   // 木造支架
   const postMat = new THREE.MeshStandardMaterial({ color: 0x6b4c32, roughness: 0.9 });
@@ -575,19 +575,17 @@ function setupSeaTurtle() {
 function updateSeaTurtle(dt) {
   if (!turtleGroup || isReducedMotion) return;
 
-  turtleAngle += dt * turtleSpeed * 0.5;
-  const radius = 26;
+  turtleAngle += dt * turtleSpeed * 0.45;
+  const radius = 34;
   turtleGroup.position.x = Math.cos(turtleAngle) * radius;
   turtleGroup.position.z = Math.sin(turtleAngle) * radius;
   turtleGroup.position.y = Math.sin(Date.now() * 0.003) * 0.15;
   turtleGroup.rotation.y = -turtleAngle + Math.PI / 2;
 
   // 判斷下一站
+  const stops = ['寰宇管理學島', '智慧媒體科技島', '科技支持島', '專業訓練島', '社會服務島', '國際交流島', '寰宇外語教育島', '國際碩士學程島'];
   const normAng = ((turtleAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  if (normAng < 1.5) turtleNextStop = '寰宇管理學士學位學島';
-  else if (normAng < 3.5) turtleNextStop = '寰宇外語教育學士學位學程島';
-  else if (normAng < 5.0) turtleNextStop = '智慧媒體與創新科技應用學士學位學程島';
-  else turtleNextStop = '中央廣場碼頭';
+  turtleNextStop = stops[Math.floor((normAng / (Math.PI * 2)) * stops.length) % stops.length];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
