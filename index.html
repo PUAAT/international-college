@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="guestbook.css">
   <script type="importmap">
   {
@@ -234,6 +234,7 @@
     <div class="panel-source-note" id="island-source-note"></div>
 
     <div class="panel-actions">
+      <button class="tool-btn ghost" id="btn-island-talk-npc">與本島 NPC 對話</button>
       <button class="tool-btn ghost" id="btn-island-video" hidden>觀看學程官方宣傳影片</button>
       <button class="btn-island-challenge">接受學程小測驗</button>
       <a class="island-link-btn" href="#" target="_blank" rel="noopener noreferrer">前往官方網站</a>
@@ -257,13 +258,23 @@
     </div>
   </section>
 
-  <!-- 居民、動物與海龜對話泡泡 -->
-  <div class="dialog-bubble" id="dialog-bubble" hidden role="dialog" aria-label="對話泡泡">
+  <!-- 居民、動物與海龜互動情境對話泡泡（含 32 秒專屬語音聲線＋真實校園選項） -->
+  <div class="dialog-bubble" id="dialog-bubble" hidden role="dialog" aria-label="NPC 情境互動對話">
     <div class="bubble-header">
-      <span class="bubble-name">名字</span>
-      <button class="bubble-close" aria-label="關閉對話">×</button>
+      <div class="bubble-identity">
+        <span class="bubble-avatar-dot" id="bubble-avatar-dot" aria-hidden="true"></span>
+        <div>
+          <span class="bubble-name">名字</span>
+          <small class="bubble-scenario-tag" id="bubble-scenario-tag"></small>
+        </div>
+      </div>
+      <div class="bubble-head-btns">
+        <button class="bubble-voice-btn" id="bubble-voice-btn" title="重播或靜音 NPC 語音" aria-label="NPC 語音開關">語音 開</button>
+        <button class="bubble-close" aria-label="關閉對話">×</button>
+      </div>
     </div>
     <p class="bubble-text">對話內容</p>
+    <div class="bubble-choices" id="bubble-choices"></div>
     <div class="bubble-actions">
       <button class="bubble-btn" id="bubble-chat-btn" hidden>再聊聊</button>
       <button class="bubble-btn bubble-trade-btn" hidden>交易</button>
@@ -573,14 +584,15 @@
     <div id="fallback-content"></div>
   </div>
 
-  <!-- 背景鋼琴音樂（訪客點擊開啟，循環播放） -->
-  <audio id="bgm-audio" src="assets/audio/bgm.mp3?v=7" loop preload="auto"></audio>
+  <!-- 背景鋼琴音樂與 32 秒 NPC 語音素材包 -->
+  <audio id="bgm-audio" src="assets/audio/bgm.mp3?v=9" loop preload="auto"></audio>
+  <audio id="npc-voice-audio" src="assets/audio/npc-voices.mp3?v=9" preload="auto"></audio>
 
   <!-- 訪客計數器與訪客留名套件 -->
   <script src="visit-counter.js"></script>
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=8"></script>
+  <script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>

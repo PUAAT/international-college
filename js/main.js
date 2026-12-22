@@ -12,7 +12,140 @@ let contentData = null;
 let lastTime = performance.now();
 let musicPlaying = false;
 let musicFadeTimer = null;
+let npcVoiceEnabled = true;
+let npcVoiceStopTimer = null;
+let typewriterTimer = null;
 let currentResidentChat = { info: null, lines: [], idx: 0 };
+
+// 32 秒 NPC 語音包對應聲線區段（秒）
+const NPC_VOICE_SPRITES = {
+  warm:   [0.05, 2.25],   // Marco, Ray（溫潤沉穩中音）
+  bright: [2.35, 4.95],   // Hana, Bella（明亮開朗女聲）
+  chirpy: [5.05, 7.75],   // Pixel, Mia（輕快活潑高音）
+  gentle: [7.85, 10.65],  // Iris, Lyra（溫柔知性中音）
+  deep:   [10.75, 13.75], // Leo, Claire, Ethan（沉穩低音）
+  quirky: [13.85, 16.85], // Tom, Kai, Nova（活潑市集聲）
+  bubble: [16.95, 21.15], // 動物／海龜／尼莫（柔和氣泡聲）
+  robot:  [21.25, 26.20], // Nova-Bot（電子泡泡機械音）
+};
+
+// 真實靜宜校園互動情境劇本（對應各島駐點 NPC）
+const NPC_SCENARIOS = {
+  'Hana': {
+    tag: '情境：高中生備審健檢・方濟樓新生服務站',
+    color: '#b85e36',
+    voice: 'bright',
+    greeting: '嗨！歡迎來到高中生解惑島，我是 Hana 學姊。申請國際學院前有什麼最擔心的問題，都可以直接問我：',
+    choices: [
+      { q: '英文還不夠流利，念全英語會不會跟不上？', a: '完全不用怕！大一入學就有外語教學中心（FLC）的「英檢加強班」、每週 7 位中外師帶領的「英語角」跟 LiveABC 線上題庫，學長姐也會在自學社群陪你練習，一步步銜接起來。' },
+      { q: '學習歷程檔案只寫「我喜歡英文」夠嗎？', a: '參考 ColleGo!（018073）的建議，千萬別只寫喜歡英文！可以放上簡報視覺化、短片剪輯、AI／VR 探索，或是英文演講、志工服務與 SDGs 專題反思，會非常加分。' },
+      { q: '三個學士學程我該怎麼挑選？', a: '喜歡商管貿易與 2+2 雙聯選「01 寰宇管理」；對雙語教育結合 AI／VR 數位學習有興趣選「02 寰宇外語教育（116 更名教育科技與語言應用）」；想玩影音敘事與大數據選「03 智慧媒體」。' }
+    ]
+  },
+  'Marco': {
+    tag: '情境：方濟樓 108 室・選課與雙聯諮詢',
+    color: '#1e5347',
+    voice: 'warm',
+    greeting: '你好，我是寰宇管理（IBAP）的 Marco。剛從方濟樓 108 室開完英文專題會，想了解商管雙聯或出國研修嗎？',
+    choices: [
+      { q: '大三真的每個人都會出國研修一年嗎？', a: '是的！我們畢業前須赴非華語大學研修一學年，除了歐美日姊妹校交換，也可以申請美國、德國、英國的 2+2 或 3+1 雙聯學位。' },
+      { q: '除了商管，還能跨修什麼領域？', a: '學程設有六大跨領域學分學程，包含國際貿易行銷、永續管理、數位商務與品牌策略，而且是全英語小班授課。' }
+    ]
+  },
+  'Pixel': {
+    tag: '情境：方濟樓 106 室・影音與 AI 專題現場',
+    color: '#c9943e',
+    voice: 'chirpy',
+    greeting: '哈囉！我是智慧媒體（IMITA）的 Pixel，剛剛才拍完校園短片！想聽聽中部唯一媒體全英語學程平常都在做什麼嗎？',
+    choices: [
+      { q: '平常怎麼跟外籍生一起做媒體專題？', a: '我們採小班與外籍生共學，從分鏡腳本、數位影音創作到社群整合行銷都一起腦力激盪，簡報跟討論全用英文，很有跨國團隊感！' },
+      { q: '也會學到 AI 大數據跟物聯網嗎？', a: '會喔！課程橫跨新媒體創作、人工智慧與大數據分析、資訊視覺化與物聯網設計應用，畢業前還能選交換、雙聯或企業實習一學期。' }
+    ]
+  },
+  'Iris': {
+    tag: '情境：方濟樓 210 室・GMET 教育科技實驗室',
+    color: '#45688a',
+    voice: 'gentle',
+    greeting: '你好，我是教育科技碩士（GMET）的 Iris。我們實驗室就在方濟樓 210 室，歡迎聊聊數位學習與 AI 教育研究。',
+    choices: [
+      { q: 'GMET 跟一般傳統教育所有什麼不同？', a: 'GMET 打破教育與資訊科系藩籬，聚焦 AI 學習環境、電腦輔助語言學習（CALL）、數位學習設計與學習科學，且同時招收本地生與國際研究生共學。' },
+      { q: '非資訊本科背景也能申請 GMET 嗎？', a: '可以！只要對語言教學、數位教材設計或教育科技有熱忱，審查會看重歷年成績、自傳、研究計畫與面試表現。' }
+    ]
+  },
+  'Leo': {
+    tag: '情境：411 燈塔港・海外交換行前說明',
+    color: '#214a46',
+    voice: 'deep',
+    greeting: '歡迎來到 411 燈塔港！我是領航員 Leo。靜宜最招牌的「411 遊留學」與 ISEP 交換網，你想先了解哪一塊？',
+    choices: [
+      { q: '411 與 ISEP 交換學費會不會很貴？', a: '透過靜宜 411 與 ISEP 國際交換網絡，交換期間可繳交靜宜母校相關費用，並搭配教育部學海飛颺／惜珠／築夢獎學金，大幅減輕出國負擔。' },
+      { q: '如果先想短期體驗，有海外見習團嗎？', a: '有的！例如 2025 年就有泰國曼谷與清邁兩週產業暨社區見習團，實地走訪跨國機構與社區，非常適合作為第一次海外移動的起點。' }
+    ]
+  },
+  'Nova-Bot': {
+    tag: '情境：方濟樓智慧教室・VR / AR 體驗站',
+    color: '#23594d',
+    voice: 'robot',
+    greeting: '嗶嗶！我是方濟樓智慧教室 AI 助教 Nova-Bot！今天要體驗 VR 沉浸教室還是 AR 雙語眼鏡呢？',
+    choices: [
+      { q: '高中生參訪可以實際體驗 VR 課程嗎？', a: '當然可以！國際學院定期開放高中團體參訪體驗 VR 教學演示與數位專題成果展，讓同學親手操作教育科技工具。' },
+      { q: '智慧教室裡還有哪些前沿教學設備？', a: '除了 VR 頭戴裝置與 AR 雙語教學眼鏡，還配備互動平板智慧教室，並定期舉辦全球 AI 數位趨勢論壇與物聯網實作。' }
+    ]
+  },
+  'Ray': {
+    tag: '情境：方濟樓一樓大廳・校園導覽站',
+    color: '#24564b',
+    voice: 'warm',
+    greeting: '歡迎來到靜宜國際學院方濟樓！我是校園導覽員 Ray，這棟紅磚圓塔建築就是所有全英語學程的起點。',
+    choices: [
+      { q: '國際學院辦公室跟各學程都在方濟樓嗎？', a: '都在這裡！學院辦公室在 107 室，智慧媒體在 106 室，寰宇管理與 GMBA 在 108 室，寰宇外語與 GMET 在 210 室。' },
+      { q: '有哪些影片可以先快速認識學院？', a: '你可以直接點廣場右邊的「3D 影音看板」或底部「影音 33」，裡面整理了 33 支官方訪談、ColleGo! 與 411 嘉年華影片！' }
+    ]
+  }
+};
+
+function stopNpcVoice() {
+  if (npcVoiceStopTimer) { clearTimeout(npcVoiceStopTimer); npcVoiceStopTimer = null; }
+  const vAudio = document.getElementById('npc-voice-audio');
+  if (vAudio && !vAudio.paused) vAudio.pause();
+}
+
+function playNpcVoice(voiceKey = 'warm') {
+  if (!npcVoiceEnabled) return;
+  const vAudio = document.getElementById('npc-voice-audio');
+  if (!vAudio) return;
+  const [startSec, endSec] = NPC_VOICE_SPRITES[voiceKey] || NPC_VOICE_SPRITES.warm;
+  stopNpcVoice();
+  try {
+    vAudio.currentTime = startSec;
+    vAudio.volume = 0.72;
+    const p = vAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+    const durMs = Math.max(600, Math.min(2600, (endSec - startSec) * 1000));
+    npcVoiceStopTimer = setTimeout(() => {
+      if (!vAudio.paused) vAudio.pause();
+    }, durMs);
+  } catch {}
+}
+
+function setBubbleTextTypewriter(elNode, text, voiceKey) {
+  if (typewriterTimer) { clearInterval(typewriterTimer); typewriterTimer = null; }
+  playNpcVoice(voiceKey);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    elNode.textContent = text;
+    return;
+  }
+  elNode.textContent = '';
+  let i = 0;
+  typewriterTimer = setInterval(() => {
+    i += 2;
+    elNode.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(typewriterTimer);
+      typewriterTimer = null;
+    }
+  }, 24);
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -293,6 +426,35 @@ export function openIslandPanel(islandId) {
     }
   }
 
+  // 本島駐點 NPC 快速對話按鈕（確保手機與全景也能一鍵體驗語音情境）
+  const talkNpcBtn = document.getElementById('btn-island-talk-npc');
+  if (talkNpcBtn) {
+    const islandNpcMap = {
+      'center':    { name: 'Ray',      role: '方濟樓校園導覽員', island: 'center',    voice: 'warm' },
+      'island-01': { name: 'Marco',    role: '寰宇管理學長',     island: 'island-01', voice: 'warm' },
+      'island-02': { name: 'Lyra',     role: '寰宇外語教育學姊', island: 'island-02', voice: 'gentle' },
+      'island-03': { name: 'Pixel',    role: '智慧媒體創作者',   island: 'island-03', voice: 'chirpy' },
+      'island-04': { name: 'Claire',   role: 'GMBA 研究生',     island: 'island-04', voice: 'deep' },
+      'island-05': { name: 'Iris',     role: 'GMET 碩士研究員',  island: 'island-05', voice: 'gentle' },
+      'island-06': { name: 'Leo',      role: '411 遊留學領航員', island: 'island-06', voice: 'deep' },
+      'island-07': { name: 'Mia',      role: '國際志工隊長',     island: 'island-07', voice: 'chirpy' },
+      'island-08': { name: 'Ethan',    role: '英語角外師助教',   island: 'island-08', voice: 'deep' },
+      'island-09': { name: 'Nova-Bot', role: '智慧教室 AI 助教', island: 'island-09', voice: 'robot' },
+      'island-10': { name: 'Hana',     role: '高中生解惑學姊',   island: 'island-10', voice: 'bright' },
+    };
+    const npcInfo = islandNpcMap[islandId];
+    if (npcInfo) {
+      talkNpcBtn.hidden = false;
+      talkNpcBtn.textContent = `與 ${npcInfo.name} 對話`;
+      talkNpcBtn.onclick = () => {
+        panel.hidden = true;
+        showResidentBubble(npcInfo);
+      };
+    } else {
+      talkNpcBtn.hidden = true;
+    }
+  }
+
   // 學程專屬宣傳影片按鈕
   const vidBtn = document.getElementById('btn-island-video');
   if (vidBtn) {
@@ -419,18 +581,57 @@ function showResidentBubble(info) {
     || islandData?.npc
     || { lines: ['歡迎來到靜宜國際學院島！'] };
 
+  const scenario = NPC_SCENARIOS[info.name] || null;
+  const voiceKey = info.voice || scenario?.voice || 'warm';
   const lines = resObj.lines || ['歡迎來到靜宜國際學院島！'];
-  currentResidentChat = { info, lines, idx: 0 };
+  currentResidentChat = { info, lines, idx: 0, voiceKey };
+
+  // 角色頭像徽章與情境副標
+  const dot = document.getElementById('bubble-avatar-dot');
+  if (dot) {
+    dot.textContent = info.name.slice(0, 1).toUpperCase();
+    dot.style.background = scenario?.color || '#1e5f53';
+  }
+  const tagEl = document.getElementById('bubble-scenario-tag');
+  if (tagEl) tagEl.textContent = scenario?.tag || `${info.role}・實境互動`;
+
+  const voiceBtn = document.getElementById('bubble-voice-btn');
+  if (voiceBtn) {
+    voiceBtn.textContent = npcVoiceEnabled ? '語音 開' : '語音 關';
+    voiceBtn.classList.toggle('active', npcVoiceEnabled);
+    voiceBtn.onclick = () => {
+      npcVoiceEnabled = !npcVoiceEnabled;
+      voiceBtn.textContent = npcVoiceEnabled ? '語音 開' : '語音 關';
+      voiceBtn.classList.toggle('active', npcVoiceEnabled);
+      if (npcVoiceEnabled) playNpcVoice(voiceKey);
+      else stopNpcVoice();
+    };
+  }
 
   bubble.querySelector('.bubble-name').textContent = `${info.name}・${info.role}`;
-  bubble.querySelector('.bubble-text').textContent = lines[0];
+  const textEl = bubble.querySelector('.bubble-text');
+  setBubbleTextTypewriter(textEl, scenario ? scenario.greeting : lines[0], voiceKey);
+
+  // 真實校園互動情境選項
+  const choicesWrap = document.getElementById('bubble-choices');
+  if (choicesWrap) {
+    choicesWrap.textContent = '';
+    if (scenario && scenario.choices) {
+      scenario.choices.forEach(ch => {
+        const btn = el('button', 'bubble-choice-btn', `「${ch.q}」`);
+        btn.onclick = () => setBubbleTextTypewriter(textEl, ch.a, voiceKey);
+        choicesWrap.appendChild(btn);
+      });
+    }
+  }
 
   const chatBtn = document.getElementById('bubble-chat-btn');
   if (chatBtn) {
+    chatBtn.textContent = '再聊聊';
     chatBtn.hidden = lines.length <= 1;
     chatBtn.onclick = () => {
       currentResidentChat.idx = (currentResidentChat.idx + 1) % currentResidentChat.lines.length;
-      bubble.querySelector('.bubble-text').textContent = currentResidentChat.lines[currentResidentChat.idx];
+      setBubbleTextTypewriter(textEl, currentResidentChat.lines[currentResidentChat.idx], voiceKey);
     };
   }
 
@@ -441,9 +642,9 @@ function showResidentBubble(info) {
     tradeBtn.textContent = `交換 ${tradeRule.from} → ${tradeRule.to}`;
     tradeBtn.onclick = () => {
       const res = livingMod.executeTrade(tradeRule.from, tradeRule.to);
-      bubble.querySelector('.bubble-text').textContent = res.success
+      setBubbleTextTypewriter(textEl, res.success
         ? `交換完成，獲得 ${tradeRule.to}！已放入隨身背包。`
-        : `目前背包裡沒有 ${tradeRule.from}，${tradeRule.hint}。`;
+        : `目前背包裡沒有 ${tradeRule.from}，${tradeRule.hint}。`, voiceKey);
     };
   } else if (tradeBtn) {
     tradeBtn.hidden = true;
@@ -454,6 +655,7 @@ function showResidentBubble(info) {
     challengeBtn.hidden = !rpgMod.isRPGMode();
     challengeBtn.onclick = () => {
       bubble.hidden = true;
+      stopNpcVoice();
       rpgMod.openChallenge(info.island);
     };
   }
@@ -465,8 +667,14 @@ function showAnimalBubble(type) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
   const a = contentData.animals.find(an => an.id === type) || { name: '小動物', line: '你好！' };
+  const dot = document.getElementById('bubble-avatar-dot');
+  if (dot) { dot.textContent = a.name.slice(0, 1); dot.style.background = '#3d7b8c'; }
+  const tagEl = document.getElementById('bubble-scenario-tag');
+  if (tagEl) tagEl.textContent = '極地島嶼夥伴';
+  const choicesWrap = document.getElementById('bubble-choices');
+  if (choicesWrap) choicesWrap.textContent = '';
   bubble.querySelector('.bubble-name').textContent = a.name;
-  bubble.querySelector('.bubble-text').textContent = a.line;
+  setBubbleTextTypewriter(bubble.querySelector('.bubble-text'), a.line, 'bubble');
   document.getElementById('bubble-chat-btn').hidden = true;
   bubble.querySelector('.bubble-trade-btn').hidden = true;
   bubble.querySelector('.bubble-challenge-btn').hidden = true;
@@ -476,8 +684,14 @@ function showAnimalBubble(type) {
 function showTurtleBubble() {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  const dot = document.getElementById('bubble-avatar-dot');
+  if (dot) { dot.textContent = '龜'; dot.style.background = '#2e6b38'; }
+  const tagEl = document.getElementById('bubble-scenario-tag');
+  if (tagEl) tagEl.textContent = '群島外海接駁';
+  const choicesWrap = document.getElementById('bubble-choices');
+  if (choicesWrap) choicesWrap.textContent = '';
   bubble.querySelector('.bubble-name').textContent = '海龜接駁嚮導';
-  bubble.querySelector('.bubble-text').textContent = `沿群島外海航行中，下一站預計靠岸：${featuresMod.getTurtleNextStop()}。`;
+  setBubbleTextTypewriter(bubble.querySelector('.bubble-text'), `沿群島外海航行中，下一站預計靠岸：${featuresMod.getTurtleNextStop()}。`, 'bubble');
   document.getElementById('bubble-chat-btn').hidden = true;
   bubble.querySelector('.bubble-trade-btn').hidden = true;
   bubble.querySelector('.bubble-challenge-btn').hidden = true;
@@ -487,6 +701,12 @@ function showTurtleBubble() {
 function showDriftBottleBubble(entry) {
   const bubble = document.getElementById('dialog-bubble');
   if (!bubble) return;
+  const dot = document.getElementById('bubble-avatar-dot');
+  if (dot) { dot.textContent = '信'; dot.style.background = '#1e5f53'; }
+  const tagEl = document.getElementById('bubble-scenario-tag');
+  if (tagEl) tagEl.textContent = '永久海面漂流信';
+  const choicesWrap = document.getElementById('bubble-choices');
+  if (choicesWrap) choicesWrap.textContent = '';
   const dateStr = entry.at ? new Date(entry.at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) : '';
   bubble.querySelector('.bubble-name').textContent = `海面漂流信・${entry.name}`;
   bubble.querySelector('.bubble-text').textContent = `${entry.message || '到此一遊，在靜宜國際學院島留下足跡！'}${entry.island ? `（${entry.island}${dateStr ? '・' + dateStr : ''}）` : ''}`;
@@ -504,6 +724,8 @@ function showDriftBottleBubble(entry) {
 }
 
 function closeBubbles() {
+  stopNpcVoice();
+  if (typewriterTimer) { clearInterval(typewriterTimer); typewriterTimer = null; }
   const b = document.getElementById('dialog-bubble');
   if (b) b.hidden = true;
 }

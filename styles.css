@@ -728,6 +728,82 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   text-underline-offset: 3px;
 }
 
+/* 升級版 NPC 真實校園情境互動對話泡泡 */
+.bubble-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bubble-avatar-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fcf8ee;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bubble-scenario-tag {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.bubble-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bubble-voice-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bubble-voice-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.bubble-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+
+.bubble-choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(35, 65, 59, 0.04);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bubble-choice-btn:hover {
+  border-color: var(--primary);
+  background: rgba(35, 65, 59, 0.1);
+}
+
 .island-label:hover {
   transform: translateY(-2px);
   border-color: #1e5f53;

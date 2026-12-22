@@ -42,68 +42,274 @@ function saveBackpack() {
   window.dispatchEvent(new CustomEvent('backpack-updated', { detail: backpack }));
 }
 
-// 建立低多邊形小人幾何與模型
-function createCharacterMesh(colors = {}) {
-  const group = new THREE.Group();
-  
-  const skinMat = new THREE.MeshLambertMaterial({ color: colors.skin || 0xf5c5a0 });
-  const clothMat = new THREE.MeshLambertMaterial({ color: colors.cloth || 0x2f7a6b });
-  const hatMat = new THREE.MeshLambertMaterial({ color: colors.hat || 0xd9792f });
-  const darkMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
+// 建立圓潤 2.5 頭身微縮公仔角色（平滑曲面著色，無像素方塊感，依三視圖配備專屬造型）
+function makeBotVisorTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#132229';
+  ctx.fillRect(0, 0, 128, 64);
+  ctx.strokeStyle = '#56e8cf';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  // 兩個微笑弧形眼睛
+  ctx.beginPath(); ctx.arc(40, 34, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.beginPath(); ctx.arc(88, 34, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  // 微笑嘴弧
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(64, 40, 9, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
-  // 頭部
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), skinMat);
-  head.position.y = 0.72;
-  head.castShadow = true;
+function createCharacterMesh(cfg = {}) {
+  const group = new THREE.Group();
+  const archetype = cfg.archetype || 'default';
+
+  // Nova-Bot 專屬圓潤陶瓷 AI 助教機器人（完全對應三視圖）
+  if (archetype === 'novabot') {
+    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ec, roughness: 0.32, metalness: 0.06 });
+    const capeMat = new THREE.MeshStandardMaterial({ color: 0x23594d, roughness: 0.72 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.4, metalness: 0.35 });
+
+    // 圓潤頭殼
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), ceramicMat);
+    head.scale.set(1.06, 0.94, 0.98);
+    head.position.y = 0.82;
+    head.castShadow = true;
+    group.add(head);
+
+    // 弧面微笑螢幕臉
+    const visor = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.36, 0.19),
+      new THREE.MeshBasicMaterial({ map: makeBotVisorTexture() })
+    );
+    visor.position.set(0, 0.82, 0.255);
+    group.add(visor);
+
+    // 側耳圓蓋
+    for (const sx of [-0.28, 0.28]) {
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 14), ceramicMat);
+      ear.rotation.z = Math.PI / 2;
+      ear.position.set(sx, 0.82, 0);
+      group.add(ear);
+    }
+
+    // 銅色天線＋發光琥珀球
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.16, 8), copperMat);
+    ant.position.y = 1.13;
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffbf5e }));
+    tip.position.y = 1.23;
+    group.add(ant, tip);
+
+    // 圓潤蛋型身體
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), ceramicMat);
+    body.scale.set(1, 1.15, 0.95);
+    body.position.y = 0.42;
+    body.castShadow = true;
+    group.add(body);
+
+    // 深松綠圍巾與小披肩
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.048, 10, 20), capeMat);
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 0.59;
+    const cape = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.34, 14, 1, true, Math.PI * 0.65, Math.PI * 0.7), capeMat);
+    cape.position.set(0, 0.44, -0.04);
+    cape.rotation.y = Math.PI;
+    group.add(scarf, cape);
+
+    // 圓潤小手臂與短圓腳
+    const leftArm = new THREE.Group();
+    const laM = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 6, 10), ceramicMat);
+    laM.position.y = -0.07; leftArm.add(laM); leftArm.position.set(-0.24, 0.50, 0);
+    const rightArm = new THREE.Group();
+    const raM = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 6, 10), ceramicMat);
+    raM.position.y = -0.07; rightArm.add(raM); rightArm.position.set(0.24, 0.50, 0);
+    const leftLeg = new THREE.Group();
+    const llM = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.08, 6, 10), ceramicMat);
+    llM.position.y = -0.05; leftLeg.add(llM); leftLeg.position.set(-0.09, 0.18, 0);
+    const rightLeg = new THREE.Group();
+    const rlM = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.08, 6, 10), ceramicMat);
+    rlM.position.y = -0.05; rightLeg.add(rlM); rightLeg.position.set(0.09, 0.18, 0);
+    group.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    group.userData = { leftArm, rightArm, leftLeg, rightLeg, head, isWaving: false, waveTimer: 0, walkCycle: 0, isHoverBot: true };
+    return group;
+  }
+
+  // 人類圓潤微縮公仔（2.5 頭身，平滑高細分曲面＋腮紅＋專屬髮型配件）
+  const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skin || 0xf7d2b5, roughness: 0.68 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: cfg.cloth || 0x23594d, roughness: 0.72 });
+  const innerMat = new THREE.MeshStandardMaterial({ color: cfg.inner || 0xf6f0e4, roughness: 0.75 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pants || 0x3b4856, roughness: 0.78 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hair || 0x45352b, roughness: 0.75 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: cfg.shoe || 0x6b4a35, roughness: 0.7 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x261e1a, roughness: 0.35 });
+  const blushMat = new THREE.MeshBasicMaterial({ color: 0xf0a090, transparent: true, opacity: 0.55 });
+
+  // 圓潤大頭
+  const head = new THREE.Group();
+  head.position.y = 0.86;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), skinMat);
+  skull.scale.set(1.03, 0.96, 0.98);
+  skull.castShadow = true;
+  head.add(skull);
+
+  // 圓亮眼睛＋柔和腮紅＋小耳
+  const eyeGeo = new THREE.SphereGeometry(0.028, 10, 10);
+  for (const sx of [-0.078, 0.078]) {
+    const eye = new THREE.Mesh(eyeGeo, darkMat);
+    eye.position.set(sx, 0.01, 0.218);
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.032, 10), blushMat);
+    blush.position.set(sx * 1.35, -0.042, 0.215);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), skinMat);
+    ear.position.set(sx > 0 ? 0.235 : -0.235, -0.01, 0);
+    head.add(eye, blush, ear);
+  }
+
+  // 髮型與頭飾（依角色區分：鮑伯頭、低馬尾、毛帽、清爽短髮）
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.255, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    hairMat
+  );
+  hairCap.position.set(0, 0.02, -0.015);
+  hairCap.rotation.x = -0.18;
+  head.add(hairCap);
+
+  if (archetype === 'hana' || cfg.hairStyle === 'bob') {
+    // 鮑伯短髮側垂髮量
+    for (const sx of [-0.20, 0.20]) {
+      const sideHair = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.14, 6, 10), hairMat);
+      sideHair.position.set(sx, -0.06, -0.02);
+      head.add(sideHair);
+    }
+    const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 12), hairMat);
+    backHair.scale.set(1.05, 0.95, 0.72);
+    backHair.position.set(0, -0.04, -0.11);
+    head.add(backHair);
+  } else if (archetype === 'iris' || cfg.hairStyle === 'ponytail') {
+    // 知性低馬尾
+    const pony = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.14, 6, 10), hairMat);
+    pony.position.set(0, -0.10, -0.26);
+    pony.rotation.x = 0.45;
+    head.add(pony);
+  } else if (archetype === 'pixel' || cfg.hairStyle === 'beanie') {
+    // 針織毛帽
+    const beanieMat = new THREE.MeshStandardMaterial({ color: 0xc9943e, roughness: 0.85 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.268, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), beanieMat);
+    dome.position.y = 0.04;
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.045, 8, 18), beanieMat);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.y = 0.08;
+    head.add(dome, cuff);
+  }
+
+  // 圓框眼鏡（Hana 等學者型）
+  if (archetype === 'hana' || cfg.glasses) {
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x5c4230, roughness: 0.4, metalness: 0.3 });
+    for (const sx of [-0.078, 0.078]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.009, 6, 16), glassMat);
+      rim.position.set(sx, 0.01, 0.238);
+      head.add(rim);
+    }
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.01, 0.01), glassMat);
+    bridge.position.set(0, 0.015, 0.238);
+    head.add(bridge);
+  }
   group.add(head);
 
-  // 眼睛
-  const eyeGeo = new THREE.SphereGeometry(0.025, 4, 4);
-  const leftEye = new THREE.Mesh(eyeGeo, darkMat);
-  leftEye.position.set(-0.06, 0.74, 0.16);
-  const rightEye = new THREE.Mesh(eyeGeo, darkMat);
-  rightEye.position.set(0.06, 0.74, 0.16);
-  group.add(leftEye, rightEye);
+  // 圓潤軀幹與外套
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.22, 8, 16), clothMat);
+  torso.position.y = 0.47;
+  torso.castShadow = true;
+  group.add(torso);
 
-  // 帽子/頭髮
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.12, 8), hatMat);
-  hat.position.y = 0.86;
-  group.add(hat);
+  // 內搭領口／襯衫前片
+  const frontV = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.04), innerMat);
+  frontV.position.set(0, 0.48, 0.135);
+  group.add(frontV);
 
-  // 身體
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.35, 8), clothMat);
-  body.position.y = 0.42;
-  body.castShadow = true;
-  group.add(body);
+  // 角色專屬服飾與隨身配件（對應三視圖）
+  if (archetype === 'hana') {
+    // 霧藍圍巾＋百褶裙＋導覽筆記本
+    const scarfMat = new THREE.MeshStandardMaterial({ color: 0x4b7496, roughness: 0.8 });
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.042, 8, 18), scarfMat);
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.63;
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.20, 16), pantsMat);
+    skirt.position.y = 0.29;
+    const book = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.035), innerMat);
+    book.position.set(-0.19, 0.43, 0.14); book.rotation.y = 0.35;
+    group.add(scarf, skirt, book);
+  } else if (archetype === 'marco') {
+    // 棕色皮革斜背包
+    const bagMat = new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 });
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.07), bagMat);
+    bag.position.set(0.17, 0.35, 0.04);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.015, 6, 16), bagMat);
+    strap.position.set(0, 0.48, 0); strap.rotation.y = Math.PI / 4; strap.rotation.x = 0.55;
+    group.add(bag, strap);
+  } else if (archetype === 'pixel') {
+    // 頸掛耳機＋胸前復古相機
+    const hpMat = new THREE.MeshStandardMaterial({ color: 0x3b586e, roughness: 0.5 });
+    const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 16), hpMat);
+    hpBand.rotation.x = Math.PI / 2; hpBand.position.y = 0.62;
+    const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.05), new THREE.MeshStandardMaterial({ color: 0x3c434a, roughness: 0.45 }));
+    camBody.position.set(0, 0.44, 0.17);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.035, 12), new THREE.MeshStandardMaterial({ color: 0xd8dee4, metalness: 0.5, roughness: 0.3 }));
+    lens.rotation.x = Math.PI / 2; lens.position.set(0, 0.44, 0.205);
+    group.add(hpBand, camBody, lens);
+  } else if (archetype === 'iris') {
+    // 長版大衣下擺＋手持平板
+    const coatHem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.24, 16), clothMat);
+    coatHem.position.y = 0.30;
+    const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.19, 0.022), new THREE.MeshStandardMaterial({ color: 0x2c3640, roughness: 0.35 }));
+    tablet.position.set(-0.20, 0.44, 0.13); tablet.rotation.y = 0.4;
+    group.add(coatHem, tablet);
+  } else if (archetype === 'leo') {
+    // 暖棕探險後背包＋手持黃銅望遠鏡
+    const packMat = new THREE.MeshStandardMaterial({ color: 0xb57642, roughness: 0.78 });
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.12), packMat);
+    pack.position.set(0, 0.48, -0.18);
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0xc99642, metalness: 0.55, roughness: 0.35 }));
+    scope.rotation.x = Math.PI / 2; scope.position.set(0.21, 0.38, 0.14);
+    group.add(pack, scope);
+  } else if (cfg.scarfColor) {
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.036, 8, 16), new THREE.MeshStandardMaterial({ color: cfg.scarfColor, roughness: 0.8 }));
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.62;
+    group.add(scarf);
+  }
 
-  // 手臂
-  const armGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.25, 6);
+  // 圓潤手臂與圓球手掌
+  const armGeo = new THREE.CapsuleGeometry(0.048, 0.16, 6, 10);
+  const handGeo = new THREE.SphereGeometry(0.046, 10, 8);
   const leftArm = new THREE.Group();
-  const leftArmMesh = new THREE.Mesh(armGeo, clothMat);
-  leftArmMesh.position.y = -0.1;
-  leftArm.add(leftArmMesh);
-  leftArm.position.set(-0.2, 0.55, 0);
+  const laMesh = new THREE.Mesh(armGeo, clothMat); laMesh.position.y = -0.09;
+  const lhMesh = new THREE.Mesh(handGeo, skinMat); lhMesh.position.y = -0.20;
+  leftArm.add(laMesh, lhMesh);
+  leftArm.position.set(-0.20, 0.56, 0);
 
   const rightArm = new THREE.Group();
-  const rightArmMesh = new THREE.Mesh(armGeo, clothMat);
-  rightArmMesh.position.y = -0.1;
-  rightArm.add(rightArmMesh);
-  rightArm.position.set(0.2, 0.55, 0);
+  const raMesh = new THREE.Mesh(armGeo, clothMat); raMesh.position.y = -0.09;
+  const rhMesh = new THREE.Mesh(handGeo, skinMat); rhMesh.position.y = -0.20;
+  rightArm.add(raMesh, rhMesh);
+  rightArm.position.set(0.20, 0.56, 0);
   group.add(leftArm, rightArm);
 
-  // 雙腿
-  const legGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.26, 6);
+  // 雙腿與圓頭鞋
+  const legGeo = new THREE.CapsuleGeometry(0.055, 0.14, 6, 10);
+  const shoeGeo = new THREE.SphereGeometry(0.064, 10, 8);
   const leftLeg = new THREE.Group();
-  const leftLegMesh = new THREE.Mesh(legGeo, darkMat);
-  leftLegMesh.position.y = -0.12;
-  leftLeg.add(leftLegMesh);
-  leftLeg.position.set(-0.08, 0.25, 0);
+  const llMesh = new THREE.Mesh(legGeo, pantsMat); llMesh.position.y = -0.10;
+  const lsMesh = new THREE.Mesh(shoeGeo, shoeMat); lsMesh.scale.set(0.95, 0.65, 1.35); lsMesh.position.set(0, -0.21, 0.025);
+  leftLeg.add(llMesh, lsMesh);
+  leftLeg.position.set(-0.075, 0.25, 0);
 
   const rightLeg = new THREE.Group();
-  const rightLegMesh = new THREE.Mesh(legGeo, darkMat);
-  rightLegMesh.position.y = -0.12;
-  rightLeg.add(rightLegMesh);
-  rightLeg.position.set(0.08, 0.25, 0);
+  const rlMesh = new THREE.Mesh(legGeo, pantsMat); rlMesh.position.y = -0.10;
+  const rsMesh = new THREE.Mesh(shoeGeo, shoeMat); rsMesh.scale.set(0.95, 0.65, 1.35); rsMesh.position.set(0, -0.21, 0.025);
+  rightLeg.add(rlMesh, rsMesh);
+  rightLeg.position.set(0.075, 0.25, 0);
   group.add(leftLeg, rightLeg);
 
   group.userData = {
@@ -296,30 +502,30 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     { id: 'island-10', x: -16.5, y: 1.93, z: 18.5,  r: 3.4 }
   ];
 
-  // 1. 生成各島居民（涵蓋全部 10 座主題島與中央島）
+  // 1. 生成各島居民（涵蓋全部 10 座主題島與中央島，配備專屬三視圖造型與 32 秒語音音色）
   const residentConfigs = [
-    { id: 'r01-1', island: 'island-01', name: 'Marco', role: '管理學程學生', cloth: 0x1e5f53 },
-    { id: 'r01-2', island: 'island-01', name: 'Bella', role: '行銷模組學生', cloth: 0xb55d2b },
-    { id: 'r02-1', island: 'island-02', name: 'Lyra', role: '外語教育學生', cloth: 0x2d6491 },
-    { id: 'r02-2', island: 'island-02', name: 'Kai', role: '雙語教學助教', cloth: 0x6d5687 },
-    { id: 'r03-1', island: 'island-03', name: 'Pixel', role: '新媒體學生', cloth: 0x9c453c },
-    { id: 'r03-2', island: 'island-03', name: 'Nova', role: '數據視覺化學生', cloth: 0x32755b },
-    { id: 'r04-1', island: 'island-04', name: 'Claire', role: 'GMBA 研究生', cloth: 0x274363 },
-    { id: 'r05-1', island: 'island-05', name: 'Iris', role: 'GMET 研究生', cloth: 0x3b5d85 },
-    { id: 'r06-1', island: 'island-06', name: 'Leo', role: '411 交換大使', cloth: 0xb55d2b },
-    { id: 'r07-1', island: 'island-07', name: 'Mia', role: '國際志工隊長', cloth: 0x7c5a3c },
-    { id: 'r08-1', island: 'island-08', name: 'Ethan', role: '英語角助教', cloth: 0x1e5f53 },
-    { id: 'r09-1', island: 'island-09', name: 'Nova-Bot', role: '智慧教室助理', cloth: 0x3d7b8c },
-    { id: 'r10-1', island: 'island-10', name: 'Hana', role: '高中生學姊解惑員', cloth: 0x8f4b3a },
-    { id: 'r-center-1', island: 'center', name: 'Ray', role: '校園導覽員', cloth: 0x2b6285 },
-    { id: 'r-center-2', island: 'center', name: 'Tom', role: '廣場市集管理', cloth: 0xb57a2f }
+    { id: 'r01-1', island: 'island-01', name: 'Marco',    role: '寰宇管理學長',     archetype: 'marco',   voice: 'warm',   cloth: 0x1e5347, pants: 0xc9baa0 },
+    { id: 'r01-2', island: 'island-01', name: 'Bella',    role: '行銷模組同學',     hairStyle: 'bob',     voice: 'bright', cloth: 0xb55d2b, scarfColor: 0xf0e4d0 },
+    { id: 'r02-1', island: 'island-02', name: 'Lyra',     role: '寰宇外語教育學姊', hairStyle: 'ponytail',voice: 'gentle', cloth: 0x2d6491, glasses: true, scarfColor: 0xe6b85c },
+    { id: 'r02-2', island: 'island-02', name: 'Kai',      role: '雙語教學助教',     hairStyle: 'short',   voice: 'quirky', cloth: 0x61527d, scarfColor: 0xdce6ee },
+    { id: 'r03-1', island: 'island-03', name: 'Pixel',    role: '智慧媒體創作者',   archetype: 'pixel',   voice: 'chirpy', cloth: 0xc9943e, pants: 0x33383e },
+    { id: 'r03-2', island: 'island-03', name: 'Nova',     role: '數據視覺化同學',   hairStyle: 'bob',     voice: 'quirky', cloth: 0x326e5c, glasses: true },
+    { id: 'r04-1', island: 'island-04', name: 'Claire',   role: 'GMBA 研究生',     hairStyle: 'ponytail',voice: 'deep',   cloth: 0x274363, scarfColor: 0xc99346 },
+    { id: 'r05-1', island: 'island-05', name: 'Iris',     role: 'GMET 碩士研究員',  archetype: 'iris',    voice: 'gentle', cloth: 0x45688a, pants: 0x2d3844 },
+    { id: 'r06-1', island: 'island-06', name: 'Leo',      role: '411 遊留學領航員', archetype: 'leo',     voice: 'deep',   cloth: 0x214a46, pants: 0x2e3b48 },
+    { id: 'r07-1', island: 'island-07', name: 'Mia',      role: '國際志工隊長',     hairStyle: 'beanie',  voice: 'chirpy', cloth: 0x8f5638, scarfColor: 0x2e6b58 },
+    { id: 'r08-1', island: 'island-08', name: 'Ethan',    role: '英語角外師助教',   hairStyle: 'short',   voice: 'deep',   cloth: 0x1e5f53, glasses: true, scarfColor: 0xd4a450 },
+    { id: 'r09-1', island: 'island-09', name: 'Nova-Bot', role: '智慧教室 AI 助教', archetype: 'novabot', voice: 'robot',  cloth: 0xf7f4ec },
+    { id: 'r10-1', island: 'island-10', name: 'Hana',     role: '高中生解惑學姊',   archetype: 'hana',    voice: 'bright', cloth: 0xb85e36, pants: 0x2c4a6b },
+    { id: 'r-center-1', island: 'center', name: 'Ray',    role: '方濟樓校園導覽員', hairStyle: 'short',   voice: 'warm',   cloth: 0x24564b, scarfColor: 0xd99b43 },
+    { id: 'r-center-2', island: 'center', name: 'Tom',    role: '廣場市集管理員',   hairStyle: 'beanie',  voice: 'quirky', cloth: 0xa66332, scarfColor: 0xf5ebd6 }
   ];
 
   residentConfigs.forEach(cfg => {
     const island = islands.find(isl => isl.id === cfg.island) || islands[0];
     const angle = Math.random() * Math.PI * 2;
     const dist = 2.0 + Math.random() * (island.r - 2.3);
-    const mesh = createCharacterMesh({ cloth: cfg.cloth });
+    const mesh = createCharacterMesh(cfg);
     mesh.position.set(island.x + Math.cos(angle) * dist, island.y || 1.88, island.z + Math.sin(angle) * dist);
     
     mesh.userData.info = cfg;
@@ -476,14 +682,24 @@ export function tick(dt, timeMode, hour) {
   // 1. 居民更新
   residents.forEach(res => {
     const ud = res.userData;
+    // 互動揮手＋跳躍轉向面向訪客
     if (ud.isWaving) {
       ud.waveTimer -= dt;
-      ud.rightArm.rotation.z = Math.sin(Date.now() * 0.01) * 0.8 + 1.2;
+      ud.rightArm.rotation.z = Math.sin(Date.now() * 0.014) * 0.65 + 1.9;
+      if (ud.head) ud.head.rotation.z = Math.sin(Date.now() * 0.009) * 0.12;
+      res.position.y = (ud.island.y || 1.88) + Math.abs(Math.sin(Date.now() * 0.01)) * 0.14;
       if (ud.waveTimer <= 0) {
         ud.isWaving = false;
         ud.rightArm.rotation.z = 0;
+        if (ud.head) ud.head.rotation.z = 0;
+        res.position.y = ud.island.y || 1.88;
       }
       return;
+    }
+
+    // Nova-Bot 懸浮呼吸感
+    if (ud.isHoverBot) {
+      res.position.y = (ud.island.y || 1.88) + 0.06 + Math.sin(Date.now() * 0.004 + res.id) * 0.05;
     }
 
     if (ud.pauseTimer > 0) {
@@ -492,6 +708,7 @@ export function tick(dt, timeMode, hour) {
       ud.rightLeg.rotation.x = 0;
       ud.leftArm.rotation.x = 0;
       ud.rightArm.rotation.x = 0;
+      if (ud.head) ud.head.rotation.y = Math.sin(Date.now() * 0.0018 + res.id) * 0.25;
       return;
     }
 
@@ -651,7 +868,12 @@ export function checkClick(raycaster) {
     }
     if (target.userData.info) {
       target.userData.isWaving = true;
-      target.userData.waveTimer = 2.5;
+      target.userData.waveTimer = 2.6;
+      if (camera) {
+        const dx = camera.position.x - target.position.x;
+        const dz = camera.position.z - target.position.z;
+        target.rotation.y = Math.atan2(dx, dz);
+      }
       if (residentClickCallback) residentClickCallback(target.userData.info, target.position);
       return { type: 'resident', info: target.userData.info };
     }

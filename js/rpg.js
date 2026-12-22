@@ -32,64 +32,67 @@ export function init(pScene, pCamera, pContentData, pOnIslandSelect) {
   setupUI();
 }
 
-// 建立 3D 冒險者模型
+// 建立 3D 冒險者模型（圓潤 2.5 頭身微縮公仔，與 NPC 同級平滑曲面）
 function createPlayerMesh() {
   if (playerMesh && scene) scene.remove(playerMesh);
 
   const group = new THREE.Group();
   const style = currentAdventurer ? currentAdventurer.style : 'explorer';
-  
-  // 造型顏色 (探險家:綠, 學者:藍, 創作者:橘)
-  const clothColor = style === 'scholar' ? 0x2980b9 : (style === 'creator' ? 0xe67e22 : 0x27ae60);
-  const hatColor = style === 'scholar' ? 0x34495e : (style === 'creator' ? 0xd35400 : 0xf39c12);
 
-  const skinMat = new THREE.MeshLambertMaterial({ color: 0xffd1b3 });
-  const clothMat = new THREE.MeshLambertMaterial({ color: clothColor });
-  const hatMat = new THREE.MeshLambertMaterial({ color: hatColor });
-  const darkMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+  const clothColor = style === 'scholar' ? 0x2d6491 : (style === 'creator' ? 0xc98a3e : 0x1e5f53);
+  const accentColor = style === 'scholar' ? 0xd9cbb4 : (style === 'creator' ? 0x3b586e : 0xb55d2b);
 
-  // 身體稍微比NPC大一些，突顯主角地位
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), skinMat);
-  head.position.y = 0.95;
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7d2b5, roughness: 0.68 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: clothColor, roughness: 0.72 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.75 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x3d2e24, roughness: 0.75 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x2c3640, roughness: 0.78 });
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), skinMat);
+  head.position.y = 0.96;
   head.castShadow = true;
   group.add(head);
 
-  // 帽子
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.16, 8), hatMat);
-  hat.position.y = 1.12;
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.272, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+  hair.position.set(0, 0.99, -0.015);
+  group.add(hair);
+
+  const hat = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 18), accentMat);
+  hat.rotation.x = Math.PI / 2;
+  hat.position.y = 1.07;
   group.add(hat);
 
-  // 身體
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.45, 8), clothMat);
-  body.position.y = 0.55;
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.25, 8, 16), clothMat);
+  body.position.y = 0.54;
   body.castShadow = true;
   group.add(body);
 
-  // 手臂
-  const armGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.32, 6);
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.11), accentMat);
+  pack.position.set(0, 0.54, -0.18);
+  group.add(pack);
+
+  const armGeo = new THREE.CapsuleGeometry(0.05, 0.18, 6, 10);
   const leftArm = new THREE.Mesh(armGeo, clothMat);
-  leftArm.position.set(-0.26, 0.55, 0);
+  leftArm.position.set(-0.23, 0.55, 0);
   const rightArm = new THREE.Mesh(armGeo, clothMat);
-  rightArm.position.set(0.26, 0.55, 0);
+  rightArm.position.set(0.23, 0.55, 0);
   group.add(leftArm, rightArm);
 
-  // 雙腿
-  const legGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.36, 6);
+  const legGeo = new THREE.CapsuleGeometry(0.06, 0.16, 6, 10);
   const leftLeg = new THREE.Mesh(legGeo, darkMat);
-  leftLeg.position.set(-0.1, 0.2, 0);
+  leftLeg.position.set(-0.085, 0.22, 0);
   const rightLeg = new THREE.Mesh(legGeo, darkMat);
-  rightLeg.position.set(0.1, 0.2, 0);
+  rightLeg.position.set(0.085, 0.22, 0);
   group.add(leftLeg, rightLeg);
 
-  // 腳底光環提示
-  const ringGeo = new THREE.RingGeometry(0.35, 0.45, 16);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffea00, side: THREE.DoubleSide });
+  const ringGeo = new THREE.RingGeometry(0.36, 0.44, 24);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xe8b856, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.05;
   group.add(ring);
 
-  group.position.set(0, 1.88, 2.5); // 預設在中央島雪地表面
+  group.position.set(-2.0, 2.33, 3.6);
   group.visible = !!currentAdventurer;
 
   group.userData = { leftLeg, rightLeg, leftArm, rightArm, ring, walkCycle: 0 };
