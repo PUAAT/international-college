@@ -646,6 +646,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 8px;
 }
 
+.music-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.music-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.music-pill.playing {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fcf8ee;
+}
+
 .camera-preset-bar {
   display: inline-flex;
   align-items: center;
@@ -682,6 +712,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 720px) {
   .top-right-stack { align-items: stretch; }
+  .music-pill { min-width: 38px; padding: 0 9px; justify-content: center; }
+  .music-pill span { display: none; }
   .camera-preset-bar { justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
   .cam-preset-btn { padding: 4px 8px; font-size: 0.7rem; white-space: nowrap; }
 }

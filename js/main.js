@@ -10,9 +10,8 @@ import * as featuresMod from './features.js';
 
 let contentData = null;
 let lastTime = performance.now();
-let audioCtx = null;
 let musicPlaying = false;
-let musicGain = null;
+let musicFadeTimer = null;
 let currentResidentChat = { info: null, lines: [], idx: 0 };
 
 function el(tag, cls, text) {
@@ -639,6 +638,8 @@ function openVideoModal(targetVideoId) {
 
   renderList();
   selectVideo(currentVid);
+  // 開啟 YouTube 影片看板時自動暫停背景鋼琴音樂，避免重疊
+  if (musicPlaying) toggleBackgroundMusic(false);
   modal.hidden = false;
 }
 
@@ -1069,50 +1070,67 @@ function setResolvedTheme(dataTheme, sceneTime) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 環境音樂（Web Audio 合成，預設關閉）
+// 背景鋼琴音樂（assets/audio/bgm.mp3，循環播放＋平滑淡入淡出）
 // ─────────────────────────────────────────────────────────────────────────────
-function setupBackgroundMusic() {
-  const btn = document.getElementById('btn-toggle-music');
-  const lbl = document.getElementById('music-status-label');
-  if (!btn) return;
-  btn.onclick = () => {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (musicPlaying) {
-      if (musicGain) musicGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
-      musicPlaying = false;
-      if (lbl) lbl.textContent = '關';
-    } else {
-      startSynthesizedMusic();
-      musicPlaying = true;
-      if (lbl) lbl.textContent = '開';
+function fadeAudioTo(audio, targetVol, onDone) {
+  if (musicFadeTimer) clearInterval(musicFadeTimer);
+  const startVol = audio.volume;
+  const steps = 15;
+  let step = 0;
+  musicFadeTimer = setInterval(() => {
+    step++;
+    const t = step / steps;
+    audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+    if (step >= steps) {
+      clearInterval(musicFadeTimer);
+      musicFadeTimer = null;
+      if (onDone) onDone();
     }
-  };
+  }, 30);
 }
 
-function startSynthesizedMusic() {
-  musicGain = audioCtx.createGain();
-  musicGain.gain.setValueAtTime(0.045, audioCtx.currentTime);
-  musicGain.connect(audioCtx.destination);
-  const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 659.25];
-  let step = 0;
-  const playNote = () => {
-    if (!musicPlaying) return;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-    g.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.14);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
-    osc.connect(g);
-    g.connect(musicGain);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 2.3);
-    step = (step + 1) % notes.length;
-    setTimeout(playNote, 1450);
-  };
-  playNote();
+function toggleBackgroundMusic(forceState) {
+  const audio = document.getElementById('bgm-audio');
+  const lbl = document.getElementById('music-status-label');
+  const pill = document.getElementById('btn-music-pill');
+  const pillLbl = document.getElementById('music-pill-label');
+  if (!audio) return;
+
+  const nextState = typeof forceState === 'boolean' ? forceState : !musicPlaying;
+  if (nextState) {
+    audio.volume = 0.02;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(() => {
+        musicPlaying = true;
+        fadeAudioTo(audio, 0.45);
+        if (lbl) lbl.textContent = '開';
+        if (pill) { pill.classList.add('playing'); pill.setAttribute('aria-pressed', 'true'); }
+        if (pillLbl) pillLbl.textContent = '播放中';
+      }).catch(() => {
+        musicPlaying = false;
+      });
+    } else {
+      musicPlaying = true;
+      fadeAudioTo(audio, 0.45);
+      if (lbl) lbl.textContent = '開';
+      if (pill) { pill.classList.add('playing'); pill.setAttribute('aria-pressed', 'true'); }
+      if (pillLbl) pillLbl.textContent = '播放中';
+    }
+  } else {
+    musicPlaying = false;
+    if (lbl) lbl.textContent = '關';
+    if (pill) { pill.classList.remove('playing'); pill.setAttribute('aria-pressed', 'false'); }
+    if (pillLbl) pillLbl.textContent = '音樂';
+    fadeAudioTo(audio, 0, () => {
+      if (!musicPlaying) audio.pause();
+    });
+  }
+}
+
+function setupBackgroundMusic() {
+  document.getElementById('btn-toggle-music')?.addEventListener('click', () => toggleBackgroundMusic());
+  document.getElementById('btn-music-pill')?.addEventListener('click', () => toggleBackgroundMusic());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
