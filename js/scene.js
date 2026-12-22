@@ -1,0 +1,1643 @@
+/**
+ * scene.js — 靜宜國際學院島・冰雪群島 3D 場景核心模組
+ * Three.js r160, ES Module
+ * 建築感微縮群島：漸層天空、無邊界海面、覆雪松林、方濟樓主塔、
+ * 特色副建築、遠山剪影、日夜光影（晨光／暮霞／極光藍夜）與電影史詩運鏡。
+ */
+
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS2DRenderer.js';
+
+let scene, camera, renderer, labelRenderer, controls;
+let _canvas;
+let _lowQuality = false;
+let _reducedMotion = false;
+let _timeMode = 'day';
+let _resolvedTime = 'day';
+let _autoTimer = 0;
+let _transitionProgress = 1;
+let _transitionFrom = null;
+let _transitionTo = null;
+let _currentVisuals = null;
+let _islandClickCb = null;
+
+// Camera cinematics
+let _introActive = false;
+let _introOnComplete = null;
+let _introElapsed = 0;
+let _cinematicLocked = false;
+let _flyActive = false;
+let _flyElapsed = 0;
+let _flyDuration = 1.8;
+let _flyFromPos = new THREE.Vector3();
+let _flyFromTarget = new THREE.Vector3();
+let _flyToPos = new THREE.Vector3();
+let _flyToTarget = new THREE.Vector3();
+let _flyOnComplete = null;
+let _currentIslandId = null;
+
+const OVERVIEW_POS = new THREE.Vector3(0, 22, 42);
+const OVERVIEW_TARGET = new THREE.Vector3(0, 1.0, 1.0);
+
+const ISLAND_IDS = ['center', 'island-01', 'island-02', 'island-03', 'weather'];
+
+const ISLAND_CONFIG = {
+  'center':    { x: 0,     z: 0,    radius: 6.4, name: '靜宜國際學院島',                     short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  labelY: 7.4 },
+  'island-01': { x: 15.5,  z: -10,  radius: 4.9, name: '寰宇管理學士學位學島',               short: '寰宇管理學島',     nameEn: 'Global Management',     num: '01',  labelY: 6.2 },
+  'island-02': { x: -14.8, z: -8.5, radius: 4.7, name: '寰宇外語教育學士學位學程島',         short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  labelY: 6.2 },
+  'island-03': { x: 13.5,  z: 11.5, radius: 4.8, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島', nameEn: 'IMITA',                 num: '03',  labelY: 6.2 },
+  'weather':   { x: -14.5, z: 11.0, radius: 3.1, name: '天氣看板小島',                       short: '氣象看板',         nameEn: 'Weather Station',       num: 'MET', labelY: 5.8 },
+};
+
+const islandMeshes = {};
+const islandPositions = {};
+const islandGroups = {};
+const bridgeMeshes = [];
+
+let dirLight, hemiLight, ambientLight, centralPointLight;
+let skyDome, skyUniforms, sunMesh, moonMesh;
+let starParticles, snowParticles;
+let oceanMesh;
+let icebergMeshes = [];
+let waveRings = [];
+let lampBulbs = [];
+let lampHalos = [];
+let windowMeshes = [];
+let rainbowMesh = null;
+let windmillBlades = [];
+let flagMesh = null;
+let fountainParticles = null;
+let waterfallParticles = null;
+let marketLanterns = [];
+let glowTexture = null;
+let softDotTexture = null;
+
+// 精緻冰雪群島光影色系（白天清新、黃昏淡粉暮霞、夜晚清透藍月）
+const TIME_SETTINGS = {
+  day: {
+    dirColor: 0xfff7ea, dirIntensity: 1.85, dirPos: [22, 32, 18],
+    hemiSky: 0xd0e6fa, hemiGnd: 0x8ea6b8, hemiIntensity: 0.95,
+    ambientColor: 0xdcebf4, ambientIntensity: 0.32,
+    skyTop: 0x5da0d6, skyBot: 0xe6f0f7,
+    fogColor: 0xdceaf2, oceanColor: 0x62a8be,
+    sunOpacity: 1, moonOpacity: 0, starsOpacity: 0, nightFactor: 0,
+  },
+  dusk: {
+    dirColor: 0xffc09c, dirIntensity: 1.25, dirPos: [28, 12, -10],
+    hemiSky: 0xd8b2c4, hemiGnd: 0x5d6478, hemiIntensity: 0.72,
+    ambientColor: 0xb896a8, ambientIntensity: 0.36,
+    skyTop: 0x4c5882, skyBot: 0xf2bfb0,
+    fogColor: 0xd4b4c0, oceanColor: 0x4a6f8c,
+    sunOpacity: 0.7, moonOpacity: 0.15, starsOpacity: 0.25, nightFactor: 0.45,
+  },
+  night: {
+    dirColor: 0x9ec4f0, dirIntensity: 0.92, dirPos: [-16, 26, -12],
+    hemiSky: 0x3b5c8a, hemiGnd: 0x1e2c40, hemiIntensity: 0.62,
+    ambientColor: 0x2a405c, ambientIntensity: 0.40,
+    skyTop: 0x0d1b30, skyBot: 0x243e61,
+    fogColor: 0x182b44, oceanColor: 0x16314a,
+    sunOpacity: 0, moonOpacity: 1, starsOpacity: 0.95, nightFactor: 1.0,
+  },
+};
+
+const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function makeSoftCircleTexture(size = 64, inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.45, inner.replace(/[\d.]+\)$/, '0.6)'));
+  g.addColorStop(1, outer);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+
+function init(canvas) {
+  _canvas = canvas;
+  let gl;
+  try {
+    gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) throw new Error('WebGL not supported');
+  } catch (e) {
+    window.dispatchEvent(new CustomEvent('webgl-failed', { detail: e }));
+    throw e;
+  }
+
+  softDotTexture = makeSoftCircleTexture(64, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');
+  glowTexture = makeSoftCircleTexture(64, 'rgba(255,220,145,0.95)', 'rgba(255,180,80,0)');
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const w = canvas.clientWidth || window.innerWidth;
+  const h = canvas.clientHeight || window.innerHeight;
+  renderer.setSize(w, h);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  labelRenderer = new CSS2DRenderer();
+  labelRenderer.setSize(w, h);
+  labelRenderer.domElement.style.position = 'absolute';
+  labelRenderer.domElement.style.top = '0';
+  labelRenderer.domElement.style.left = '0';
+  labelRenderer.domElement.style.pointerEvents = 'none';
+  if (canvas.parentElement) canvas.parentElement.appendChild(labelRenderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(TIME_SETTINGS.day.fogColor, 58, 150);
+
+  camera = new THREE.PerspectiveCamera(44, w / h, 0.2, 420);
+  camera.position.copy(OVERVIEW_POS);
+  camera.lookAt(OVERVIEW_TARGET);
+
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 8;
+  controls.maxDistance = 85;
+  controls.maxPolarAngle = Math.PI / 2.15;
+  controls.minPolarAngle = 0.2;
+  controls.target.copy(OVERVIEW_TARGET);
+  controls.enabled = true;
+
+  _buildLights();
+  _buildSky();
+  _buildOcean();
+  _buildDistantMountains();
+  _buildIcebergs();
+  _buildSnow();
+  _buildIslands();
+  _buildBridges();
+
+  window.addEventListener('resize', _onResize);
+  canvas.addEventListener('click', _onCanvasClick);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') skipIntro();
+  });
+
+  _applyTimeImmediate('day');
+}
+
+function _buildLights() {
+  dirLight = new THREE.DirectionalLight(0xfff7ea, 1.85);
+  dirLight.position.set(22, 32, 18);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.camera.near = 2;
+  dirLight.shadow.camera.far = 110;
+  dirLight.shadow.camera.left = -36;
+  dirLight.shadow.camera.right = 36;
+  dirLight.shadow.camera.top = 36;
+  dirLight.shadow.camera.bottom = -36;
+  dirLight.shadow.bias = -0.0008;
+  scene.add(dirLight);
+
+  hemiLight = new THREE.HemisphereLight(0xd0e6fa, 0x8ea6b8, 0.95);
+  scene.add(hemiLight);
+
+  ambientLight = new THREE.AmbientLight(0xdcebf4, 0.32);
+  scene.add(ambientLight);
+
+  // 中央島夜間暖黃氛圍點光（最多 1 盞，避免手機卡頓）
+  centralPointLight = new THREE.PointLight(0xffcf86, 0, 18, 1.6);
+  centralPointLight.position.set(0, 4.2, 2.2);
+  scene.add(centralPointLight);
+}
+
+function _buildSky() {
+  skyUniforms = {
+    topColor: { value: new THREE.Color(TIME_SETTINGS.day.skyTop) },
+    bottomColor: { value: new THREE.Color(TIME_SETTINGS.day.skyBot) },
+  };
+  const skyGeo = new THREE.SphereGeometry(240, 32, 20);
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: skyUniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 bottomColor;
+      varying vec3 vWorldPos;
+      void main() {
+        float h = normalize(vWorldPos).y;
+        float t = clamp(pow(max(h, 0.0), 0.65), 0.0, 1.0);
+        gl_FragColor = vec4(mix(bottomColor, topColor, t), 1.0);
+      }
+    `,
+  });
+  skyDome = new THREE.Mesh(skyGeo, skyMat);
+  scene.add(skyDome);
+
+  // 太陽 + 柔光暈
+  sunMesh = new THREE.Group();
+  const sunCore = new THREE.Mesh(
+    new THREE.SphereGeometry(3.2, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false })
+  );
+  const sunHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTexture, color: 0xffe4a8, transparent: true, opacity: 0.65, depthWrite: false, fog: false })
+  );
+  sunHalo.scale.set(16, 16, 1);
+  sunMesh.add(sunCore, sunHalo);
+  sunMesh.position.set(70, 58, -110);
+  scene.add(sunMesh);
+
+  // 月亮 + 柔光暈
+  moonMesh = new THREE.Group();
+  const moonCore = new THREE.Mesh(
+    new THREE.SphereGeometry(2.3, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xf0f5ff, fog: false })
+  );
+  const moonHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: softDotTexture, color: 0xb4d0f7, transparent: true, opacity: 0.45, depthWrite: false, fog: false })
+  );
+  moonHalo.scale.set(11, 11, 1);
+  moonMesh.add(moonCore, moonHalo);
+  moonMesh.position.set(-62, 52, -108);
+  moonMesh.visible = false;
+  scene.add(moonMesh);
+
+  // 夜晚星空（圓點貼圖）
+  const starCount = 1100;
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(starCount * 3);
+  const rng = mulberry32(42);
+  for (let i = 0; i < starCount; i++) {
+    const theta = rng() * Math.PI * 2;
+    const phi = Math.acos(rng() * 0.85);
+    const r = 210;
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi) + 12;
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    map: softDotTexture,
+    size: 1.5,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+  });
+  starParticles = new THREE.Points(starGeo, starMat);
+  scene.add(starParticles);
+}
+
+function _buildOcean() {
+  // 大範圍無邊界海面，邊緣完全融入地平線霧氣
+  const segs = _lowQuality ? 16 : 56;
+  const oceanGeo = new THREE.PlaneGeometry(460, 460, segs, segs);
+  oceanGeo.rotateX(-Math.PI / 2);
+  const posAttr = oceanGeo.attributes.position;
+  const origY = new Float32Array(posAttr.count);
+  for (let i = 0; i < posAttr.count; i++) origY[i] = posAttr.getY(i);
+  oceanGeo.userData.origY = origY;
+
+  const oceanMat = new THREE.MeshStandardMaterial({
+    color: TIME_SETTINGS.day.oceanColor,
+    roughness: 0.34,
+    metalness: 0.08,
+    flatShading: true,
+  });
+  oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+  oceanMesh.position.y = -0.15;
+  oceanMesh.receiveShadow = true;
+  scene.add(oceanMesh);
+
+  // 海岸白色浪花圈
+  for (const [, cfg] of Object.entries(ISLAND_CONFIG)) {
+    const rGeo = new THREE.RingGeometry(cfg.radius + 0.5, cfg.radius + 1.15, 32);
+    const rMat = new THREE.MeshBasicMaterial({
+      color: 0xf4f9fc,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const ring = new THREE.Mesh(rGeo, rMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(cfg.x, 0.03, cfg.z);
+    ring.userData.phase = Math.random() * Math.PI * 2;
+    ring.userData.baseScale = 1;
+    scene.add(ring);
+    waveRings.push(ring);
+  }
+}
+
+function _buildDistantMountains() {
+  const rng = mulberry32(2026);
+  const group = new THREE.Group();
+  const count = 24;
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+    const dist = 84 + rng() * 20;
+    const h = 8 + rng() * 14;
+    const r = 9 + rng() * 7;
+
+    const peakGroup = new THREE.Group();
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0x8ea4b8 : 0x7e96ac,
+      roughness: 0.92,
+      flatShading: true,
+    });
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), rockMat);
+    peak.position.y = h * 0.42;
+    peakGroup.add(peak);
+
+    // 雪頂山冠
+    const capH = h * 0.42;
+    const cap = new THREE.Mesh(
+      new THREE.ConeGeometry(r * 0.43, capH, 7),
+      new THREE.MeshStandardMaterial({ color: 0xf2f7fc, roughness: 0.85, flatShading: true })
+    );
+    cap.position.y = h * 0.64;
+    peakGroup.add(cap);
+
+    peakGroup.position.set(Math.cos(angle) * dist, -0.5, Math.sin(angle) * dist);
+    peakGroup.rotation.y = rng() * Math.PI * 2;
+    group.add(peakGroup);
+  }
+  scene.add(group);
+}
+
+function _buildIcebergs() {
+  const rng = mulberry32(99);
+  const positions = [
+    [-26, 2], [26, -24], [-25, -22], [29, 4],
+    [0, -29], [28, 22], [-27, 22], [-2, 26], [14, -30],
+  ];
+  for (const [px, pz] of positions) {
+    const g = new THREE.Group();
+    const scale = 0.9 + rng() * 1.1;
+    const baseGeo = new THREE.DodecahedronGeometry(scale * 1.2, 0);
+    baseGeo.scale(1.25, 0.52, 1.0);
+    const mat = new THREE.MeshStandardMaterial({
+      color: rng() > 0.45 ? 0xe8f3fa : 0xd0e7f5,
+      roughness: 0.55,
+      metalness: 0.04,
+      flatShading: true,
+    });
+    const main = new THREE.Mesh(baseGeo, mat);
+    main.position.y = 0.28;
+    main.receiveShadow = true;
+    main.castShadow = true;
+    g.add(main);
+
+    const spire = new THREE.Mesh(
+      new THREE.ConeGeometry(scale * 0.65, scale * 1.15, 5),
+      new THREE.MeshStandardMaterial({ color: 0xf5faff, roughness: 0.5, flatShading: true })
+    );
+    spire.position.set(scale * 0.25, scale * 0.55, -scale * 0.15);
+    spire.rotation.z = (rng() - 0.5) * 0.25;
+    g.add(spire);
+
+    g.position.set(px + (rng() - 0.5) * 3, 0, pz + (rng() - 0.5) * 3);
+    g.rotation.y = rng() * Math.PI * 2;
+    g.userData.baseY = 0;
+    g.userData.floatPhase = rng() * Math.PI * 2;
+    scene.add(g);
+    icebergMeshes.push(g);
+  }
+}
+
+function _buildSnow() {
+  const count = _lowQuality ? 300 : 750;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const rng = mulberry32(123);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (rng() - 0.5) * 76;
+    positions[i * 3 + 1] = rng() * 28 + 2.2;
+    positions[i * 3 + 2] = (rng() - 0.5) * 76;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    map: softDotTexture,
+    size: 0.28,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  });
+  snowParticles = new THREE.Points(geo, mat);
+  snowParticles.userData.count = count;
+  scene.add(snowParticles);
+}
+
+function _buildIslands() {
+  for (const [id, cfg] of Object.entries(ISLAND_CONFIG)) {
+    const group = new THREE.Group();
+    group.position.set(cfg.x, 0, cfg.z);
+    group.userData.islandId = id;
+
+    _buildIslandTerrain(id, cfg, group);
+    _buildPlazaAndPath(id, cfg, group);
+    _buildBuilding(id, cfg, group);
+    _buildTrees(id, cfg, group);
+    _buildDock(id, cfg, group);
+    _buildFlowerPatch(id, cfg, group);
+    _buildRocks(id, cfg, group);
+
+    if (id === 'center') {
+      _buildFountain(group, cfg);
+      _buildLamps(group, cfg);
+      _buildMarketStalls(group, cfg);
+    }
+    if (id === 'island-01') {
+      _buildWindmill(group, cfg);
+      _buildIslandLanterns(group, cfg, 2);
+    }
+    if (id === 'island-02') {
+      _buildWaterfall(group, cfg);
+      _buildRainbow(group, cfg);
+      _buildIslandLanterns(group, cfg, 2);
+    }
+    if (id === 'island-03') {
+      _buildFlag(group, cfg);
+      _buildIslandLanterns(group, cfg, 2);
+    }
+
+    _buildLabel(id, cfg, group);
+
+    scene.add(group);
+    islandGroups[id] = group;
+    islandPositions[id] = new THREE.Vector3(cfg.x, 0, cfg.z);
+    islandMeshes[id] = group.userData.topMesh;
+  }
+}
+
+function _perturbRadius(geo, seed, amount) {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < 0.01) continue;
+    const ang = Math.atan2(z, x);
+    const noise = Math.sin(ang * 3 + seed) * 0.5 + Math.cos(ang * 5 - seed * 1.7) * 0.3 + Math.sin(ang * 7 + seed * 0.6) * 0.2;
+    const factor = 1 + noise * amount;
+    pos.setX(i, x * factor);
+    pos.setZ(i, z * factor);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+function _buildIslandTerrain(id, cfg, group) {
+  const seed = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 0.37;
+  const r = cfg.radius;
+
+  // 1. 深灰藍岩層基座
+  const baseGeo = new THREE.CylinderGeometry(r + 0.65, r - 0.1, 0.9, 20, 1);
+  _perturbRadius(baseGeo, seed, 0.075);
+  const baseMesh = new THREE.Mesh(
+    baseGeo,
+    new THREE.MeshStandardMaterial({ color: 0x556777, roughness: 0.95, flatShading: true })
+  );
+  baseMesh.position.y = -0.6;
+  group.add(baseMesh);
+
+  // 2. 淺冰岸邊緣
+  const shoreGeo = new THREE.CylinderGeometry(r + 0.32, r + 0.72, 0.45, 20, 1);
+  _perturbRadius(shoreGeo, seed, 0.075);
+  const shoreMesh = new THREE.Mesh(
+    shoreGeo,
+    new THREE.MeshStandardMaterial({ color: 0xd3e3ef, roughness: 0.78, flatShading: true })
+  );
+  shoreMesh.position.y = 0.05;
+  shoreMesh.receiveShadow = true;
+  group.add(shoreMesh);
+
+  // 3. 灰藍岩壁
+  const wallGeo = new THREE.CylinderGeometry(r * 0.95, r + 0.28, 1.15, 20, 1);
+  _perturbRadius(wallGeo, seed, 0.075);
+  const wallMesh = new THREE.Mesh(
+    wallGeo,
+    new THREE.MeshStandardMaterial({ color: 0x7c8f9e, roughness: 0.9, flatShading: true })
+  );
+  wallMesh.position.y = 0.8;
+  wallMesh.receiveShadow = true;
+  wallMesh.castShadow = true;
+  group.add(wallMesh);
+
+  // 4. 頂層雪白草地
+  const topGeo = new THREE.CylinderGeometry(r * 0.91, r * 0.97, 0.52, 20, 1);
+  _perturbRadius(topGeo, seed, 0.075);
+  const topMesh = new THREE.Mesh(
+    topGeo,
+    new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.88, metalness: 0.0, flatShading: true })
+  );
+  topMesh.position.y = 1.62;
+  topMesh.receiveShadow = true;
+  topMesh.castShadow = true;
+  topMesh.userData.islandId = id;
+  group.add(topMesh);
+  group.userData.topMesh = topMesh;
+
+  // 5. 微縮雪丘起伏與色塊拼貼
+  const rng = mulberry32(id.charCodeAt(0) * 91);
+  for (let i = 0; i < 4; i++) {
+    const patchR = 0.65 + rng() * 0.9;
+    const pGeo = new THREE.CylinderGeometry(patchR * 0.88, patchR, 0.08, 10);
+    const col = i % 2 === 0 ? 0xe3ecf4 : 0xeaf2f8;
+    const pMesh = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, flatShading: true }));
+    const ang = rng() * Math.PI * 2;
+    const dist = r * (0.28 + rng() * 0.4);
+    pMesh.position.set(Math.cos(ang) * dist, 1.88, Math.sin(ang) * dist);
+    pMesh.receiveShadow = true;
+    group.add(pMesh);
+  }
+}
+
+function _buildPlazaAndPath(id, cfg, group) {
+  if (id === 'weather') return;
+  const r = cfg.radius * (id === 'center' ? 0.52 : 0.42);
+  const plaza = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r + 0.08, 0.07, 16),
+    new THREE.MeshStandardMaterial({ color: 0xd9cfc0, roughness: 0.92, flatShading: true })
+  );
+  plaza.position.set(0, 1.89, id === 'center' ? 0.4 : 0.5);
+  plaza.receiveShadow = true;
+  group.add(plaza);
+
+  if (id === 'center') {
+    const innerRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.55, 20),
+      new THREE.MeshStandardMaterial({ color: 0xc5b8a5, roughness: 0.9, side: THREE.DoubleSide })
+    );
+    innerRing.rotation.x = -Math.PI / 2;
+    innerRing.position.set(0, 1.935, 0.4);
+    group.add(innerRing);
+  }
+}
+
+// 真正的層次覆雪松樹（緊貼枝幹與圓潤雪冠，告別飛碟帽！）
+function _createSnowPine(scale = 1, seed = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06 * scale, 0.10 * scale, 0.65 * scale, 6),
+    new THREE.MeshStandardMaterial({ color: 0x5c3e2a, roughness: 0.95, flatShading: true })
+  );
+  trunk.position.y = 0.32 * scale;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  const greens = [0x265c44, 0x2c6b4f, 0x337858];
+  const tiers = [
+    { y: 0.92, r: 0.62, h: 0.95 },
+    { y: 1.48, r: 0.48, h: 0.85 },
+    { y: 1.98, r: 0.33, h: 0.72 },
+  ];
+  tiers.forEach((tier, i) => {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(tier.r * scale, tier.h * scale, 7),
+      new THREE.MeshStandardMaterial({ color: greens[i], roughness: 0.88, flatShading: true })
+    );
+    cone.position.y = tier.y * scale;
+    cone.rotation.y = seed * 0.7 + i * 0.4;
+    cone.castShadow = true;
+    cone.receiveShadow = true;
+    g.add(cone);
+
+    // 貼合上緣的小比例積雪帽（不會比樹冠寬）
+    const capH = tier.h * 0.44 * scale;
+    const cap = new THREE.Mesh(
+      new THREE.ConeGeometry(tier.r * 0.46 * scale, capH, 7),
+      new THREE.MeshStandardMaterial({ color: 0xf6f9fc, roughness: 0.85, flatShading: true })
+    );
+    cap.position.y = (tier.y + tier.h * 0.29) * scale;
+    cap.rotation.y = cone.rotation.y;
+    cap.castShadow = true;
+    g.add(cap);
+  });
+  return g;
+}
+
+function _buildTrees(id, cfg, group) {
+  // 預留明確位置避免擋住建築、碼頭、橋樑或天氣看板
+  const layouts = {
+    'center': [[-4.2, -2.5, 1.05], [-4.5, 1.4, 0.88], [4.3, -2.4, 0.98], [4.4, 1.9, 0.82], [-2.5, -4.3, 0.92], [2.4, -4.1, 0.78]],
+    'island-01': [[-3.1, -1.6, 0.95], [-2.8, 1.9, 0.82], [2.9, -2.2, 1.0], [1.4, -3.2, 0.75]],
+    'island-02': [[-2.9, 1.6, 0.92], [2.7, -1.8, 0.98], [2.5, 1.9, 0.78], [-1.3, -3.1, 0.85]],
+    'island-03': [[-2.9, -1.5, 0.95], [-2.7, 1.8, 0.85], [3.0, -1.5, 0.82], [2.6, 2.2, 0.92]],
+    'weather': [[-1.6, -1.3, 0.72], [1.5, -1.4, 0.65]], // 放在看板後方，絕不擋住看板
+  };
+  const spots = layouts[id] || [];
+  spots.forEach(([x, z, s], idx) => {
+    const tree = _createSnowPine(s, idx + id.length);
+    tree.position.set(x, 1.88, z);
+    group.add(tree);
+  });
+}
+
+function _createPitchedRoof(w, d, h, color = 0x9b5138) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, 0);
+  shape.lineTo(0, h);
+  shape.lineTo(w / 2, 0);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
+  geo.translate(0, 0, -d / 2);
+  const roof = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.82, flatShading: true }));
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  g.add(roof);
+
+  // 屋頂薄積雪
+  const snowShape = new THREE.Shape();
+  snowShape.moveTo(-w / 2 - 0.08, 0.04);
+  snowShape.lineTo(0, h + 0.12);
+  snowShape.lineTo(w / 2 + 0.08, 0.04);
+  snowShape.lineTo(w / 2 - 0.12, -0.02);
+  snowShape.lineTo(0, h - 0.08);
+  snowShape.lineTo(-w / 2 + 0.12, -0.02);
+  snowShape.closePath();
+  const snowGeo = new THREE.ExtrudeGeometry(snowShape, { depth: d + 0.14, bevelEnabled: false });
+  snowGeo.translate(0, 0, -(d + 0.14) / 2);
+  const snow = new THREE.Mesh(snowGeo, new THREE.MeshStandardMaterial({ color: 0xf4f8fc, roughness: 0.86, flatShading: true }));
+  g.add(snow);
+  return g;
+}
+
+function _addWindowRow(parent, xCoords, y, z, rotY = 0, w = 0.34, h = 0.44) {
+  xCoords.forEach(x => {
+    const winMat = new THREE.MeshBasicMaterial({ color: 0x3b4d5e });
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(w, h), winMat);
+    win.position.set(x, y, z);
+    win.rotation.y = rotY;
+    win.userData.isWindow = true;
+    parent.add(win);
+    windowMeshes.push(win);
+  });
+}
+
+function _buildBuilding(id, cfg, group) {
+  if (id === 'weather') {
+    // 小氣象觀測屋（放在看板側後方，不遮看板）
+    const hut = new THREE.Group();
+    hut.position.set(0.3, 1.88, -1.35);
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.85, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0xeee6d8, roughness: 0.86, flatShading: true })
+    );
+    body.position.y = 0.425;
+    body.castShadow = true;
+    hut.add(body);
+    const roof = _createPitchedRoof(1.3, 1.1, 0.48, 0x3b6e6c);
+    roof.position.y = 0.85;
+    hut.add(roof);
+    group.add(hut);
+    return;
+  }
+
+  const bGroup = new THREE.Group();
+  const limestone = new THREE.MeshStandardMaterial({ color: 0xeee5d5, roughness: 0.84, flatShading: true });
+  const warmStone = new THREE.MeshStandardMaterial({ color: 0xd9cbb4, roughness: 0.88, flatShading: true });
+  const trimGreen = new THREE.MeshStandardMaterial({ color: 0x1e5f53, roughness: 0.8, flatShading: true });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x6b452d, roughness: 0.9 });
+
+  if (id === 'center') {
+    // 方濟樓主體 + 鐘樓尖塔
+    bGroup.position.set(0, 1.88, -1.25);
+
+    // 基座台階
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.24, 2.5), warmStone);
+    plinth.position.y = 0.12;
+    plinth.receiveShadow = true;
+    bGroup.add(plinth);
+
+    // 主樓量體
+    const mainBody = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.85, 2.1), limestone);
+    mainBody.position.y = 1.16;
+    mainBody.castShadow = true;
+    mainBody.receiveShadow = true;
+    bGroup.add(mainBody);
+
+    // 雙側屋頂
+    const mainRoof = _createPitchedRoof(4.4, 2.4, 0.92, 0x9b5138);
+    mainRoof.position.y = 2.08;
+    bGroup.add(mainRoof);
+
+    // 中央鐘樓
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(1.35, 3.3, 1.35), limestone);
+    tower.position.set(0, 1.88, 0.05);
+    tower.castShadow = true;
+    bGroup.add(tower);
+
+    // 鐘樓邊框飾帶
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.16, 1.48), trimGreen);
+    band.position.set(0, 3.45, 0.05);
+    bGroup.add(band);
+
+    // 尖塔屋頂 + 十字/尖針
+    const spire = new THREE.Mesh(
+      new THREE.ConeGeometry(1.06, 1.35, 4),
+      new THREE.MeshStandardMaterial({ color: 0x2f5a53, roughness: 0.72, flatShading: true })
+    );
+    spire.position.set(0, 4.2, 0.05);
+    spire.rotation.y = Math.PI / 4;
+    spire.castShadow = true;
+    bGroup.add(spire);
+
+    // 大門
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, 0.1), doorMat);
+    door.position.set(0, 0.72, 1.06);
+    bGroup.add(door);
+
+    // 門簷
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 0.45), trimGreen);
+    awning.position.set(0, 1.24, 1.2);
+    bGroup.add(awning);
+
+    // 前後窗戶
+    _addWindowRow(bGroup, [-1.4, -0.82, 0.82, 1.4], 1.45, 1.06, 0);
+    _addWindowRow(bGroup, [-1.4, -0.82, 0.82, 1.4], 1.45, -1.06, Math.PI);
+    _addWindowRow(bGroup, [0], 2.95, 0.735, 0, 0.48, 0.56);
+    // 鐘面圓盤
+    const clockFace = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfffaf0 })
+    );
+    clockFace.position.set(0, 3.05, 0.745);
+    bGroup.add(clockFace);
+
+  } else if (id === 'island-01') {
+    // 寰宇管理島：方濟樓側翼 + 玻璃帷幕跨國會議廳
+    bGroup.position.set(0.2, 1.88, -0.8);
+
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.65, 1.8), limestone);
+    wing.position.set(-0.4, 0.825, 0);
+    wing.castShadow = true;
+    wing.receiveShadow = true;
+    bGroup.add(wing);
+    const roof = _createPitchedRoof(2.95, 2.05, 0.72, 0x9b5138);
+    roof.position.set(-0.4, 1.65, 0);
+    bGroup.add(roof);
+
+    // 跨國會議廳（玻璃圓弧感量體）
+    const hall = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.82, 0.88, 1.15, 8),
+      new THREE.MeshStandardMaterial({ color: 0x6ba0b8, roughness: 0.25, metalness: 0.2, flatShading: true })
+    );
+    hall.position.set(1.3, 0.58, 0.35);
+    hall.castShadow = true;
+    bGroup.add(hall);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.84, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0xeef4f8, roughness: 0.6, flatShading: true })
+    );
+    dome.position.set(1.3, 1.14, 0.35);
+    bGroup.add(dome);
+
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.08), doorMat);
+    door.position.set(-0.4, 0.4, 0.91);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-1.15, 0.35], 1.12, 0.91, 0);
+    _addWindowRow(bGroup, [-1.15, -0.4, 0.35], 1.12, -0.91, Math.PI);
+
+  } else if (id === 'island-02') {
+    // 寰宇外語教育島：方濟樓側翼 + 語言教育館（斜頂雙語書院）
+    bGroup.position.set(-0.2, 1.88, -0.85);
+
+    const main = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.75, 1.75), limestone);
+    main.position.y = 0.875;
+    main.castShadow = true;
+    bGroup.add(main);
+    const roof = _createPitchedRoof(2.85, 2.05, 0.82, 0x3b6e6c);
+    roof.position.y = 1.75;
+    bGroup.add(roof);
+
+    // 語言實驗室副翼
+    const annex = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.1, 1.3), warmStone);
+    annex.position.set(-1.6, 0.55, 0.35);
+    annex.castShadow = true;
+    bGroup.add(annex);
+    const aRoof = _createPitchedRoof(1.58, 1.52, 0.52, 0x9b5138);
+    aRoof.position.set(-1.6, 1.1, 0.35);
+    bGroup.add(aRoof);
+
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.78, 0.08), doorMat);
+    door.position.set(0, 0.39, 0.885);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-0.75, 0.75], 1.15, 0.885, 0);
+    _addWindowRow(bGroup, [-0.75, 0, 0.75], 1.15, -0.885, Math.PI);
+
+  } else if (id === 'island-03') {
+    // 智慧媒體島：方濟樓 + 現代感媒體創作工作室與訊號塔
+    bGroup.position.set(0.1, 1.88, -0.8);
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.45, 1.85), limestone);
+    base.position.y = 0.725;
+    base.castShadow = true;
+    bGroup.add(base);
+
+    // 現代斜切科技屋頂
+    const studioRoof = new THREE.Mesh(
+      new THREE.BoxGeometry(3.0, 0.24, 2.15),
+      new THREE.MeshStandardMaterial({ color: 0x355068, roughness: 0.45, metalness: 0.25, flatShading: true })
+    );
+    studioRoof.position.y = 1.55;
+    studioRoof.rotation.z = -0.11;
+    studioRoof.castShadow = true;
+    bGroup.add(studioRoof);
+
+    // 天窗玻璃帶
+    const skylight = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.16, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x7cb8d4, roughness: 0.2, metalness: 0.3 })
+    );
+    skylight.position.set(-0.2, 1.72, 0);
+    skylight.rotation.z = -0.11;
+    bGroup.add(skylight);
+
+    // 訊號天線（低調細緻）
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.6, 6), warmStone);
+    mast.position.set(1.1, 2.35, -0.4);
+    bGroup.add(mast);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xe07a3d }));
+    beacon.position.set(1.1, 3.18, -0.4);
+    bGroup.add(beacon);
+
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.82, 0.08), doorMat);
+    door.position.set(0.55, 0.41, 0.935);
+    bGroup.add(door);
+    _addWindowRow(bGroup, [-0.85, -0.25], 0.92, 0.935, 0, 0.46, 0.56);
+    _addWindowRow(bGroup, [-0.75, 0, 0.75], 0.95, -0.935, Math.PI);
+  }
+
+  group.add(bGroup);
+}
+
+function _buildDock(id, cfg, group) {
+  const dock = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8f6b47, roughness: 0.92, flatShading: true });
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 2.4), wood);
+  plank.position.set(0, 0.24, cfg.radius + 0.5);
+  plank.castShadow = true;
+  plank.receiveShadow = true;
+  dock.add(plank);
+  for (const sx of [-0.62, 0.62]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.95, 6), wood);
+    post.position.set(sx, 0.35, cfg.radius + 1.55);
+    dock.add(post);
+  }
+  group.add(dock);
+}
+
+function _buildFlowerPatch(id, cfg, group) {
+  if (id === 'weather') return;
+  const rng = mulberry32(id.charCodeAt(2) * 13 + 3);
+  const colors = [0xd96b70, 0xe8b658, 0x7b9cc9, 0x88b38b];
+  const baseX = id === 'center' ? -2.9 : -1.8;
+  const baseZ = id === 'center' ? 2.5 : 2.0;
+
+  const bed = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 1.02, 0.12, 8),
+    new THREE.MeshStandardMaterial({ color: 0x7d6552, roughness: 0.95, flatShading: true })
+  );
+  bed.position.set(baseX, 1.9, baseZ);
+  group.add(bed);
+
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2 + rng() * 0.4;
+    const d = 0.22 + rng() * 0.55;
+    const f = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.11, 0),
+      new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.8, flatShading: true })
+    );
+    f.position.set(baseX + Math.cos(ang) * d, 2.02, baseZ + Math.sin(ang) * d);
+    group.add(f);
+  }
+}
+
+function _buildRocks(id, cfg, group) {
+  const rng = mulberry32(id.length * 41 + 9);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x7d8f9c, roughness: 0.94, flatShading: true });
+  for (let i = 0; i < 4; i++) {
+    const s = 0.22 + rng() * 0.26;
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), mat);
+    const ang = rng() * Math.PI * 2;
+    const d = cfg.radius * 0.78;
+    rock.position.set(Math.cos(ang) * d, 1.88 + s * 0.35, Math.sin(ang) * d);
+    rock.scale.set(1.2, 0.72, 1.0);
+    rock.castShadow = true;
+    group.add(rock);
+  }
+}
+
+function _buildMarketStalls(group) {
+  const spots = [
+    { x: 3.1, z: 2.3, rot: -0.5, awning: 0xb55d2b },
+    { x: 1.9, z: 3.4, rot: -0.25, awning: 0x1e5f53 },
+  ];
+  spots.forEach(s => {
+    const g = new THREE.Group();
+    g.position.set(s.x, 1.88, s.z);
+    g.rotation.y = s.rot;
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.58, 0.65), new THREE.MeshStandardMaterial({ color: 0x9c7853, roughness: 0.9, flatShading: true }));
+    base.position.y = 0.29;
+    base.castShadow = true;
+    g.add(base);
+
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 0.9 });
+    for (const px of [-0.52, 0.52]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.25, 5), poleMat);
+      p.position.set(px, 0.62, -0.24);
+      g.add(p);
+    }
+
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.08, 0.88), new THREE.MeshStandardMaterial({ color: s.awning, roughness: 0.8, flatShading: true }));
+    awning.position.set(0, 1.24, 0.04);
+    awning.rotation.x = 0.22;
+    awning.castShadow = true;
+    g.add(awning);
+
+    // 夜間燈籠光點
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }));
+    bulb.position.set(0, 1.12, 0.34);
+    g.add(bulb);
+    marketLanterns.push(bulb);
+
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: 0xffd285, transparent: true, opacity: 0, depthWrite: false }));
+    halo.scale.set(1.1, 1.1, 1);
+    halo.position.copy(bulb.position);
+    g.add(halo);
+    lampHalos.push(halo);
+
+    group.add(g);
+  });
+}
+
+function _buildFountain(group) {
+  const fGroup = new THREE.Group();
+  fGroup.position.set(0, 1.9, 1.85);
+  const stone = new THREE.MeshStandardMaterial({ color: 0xc9d2d8, roughness: 0.8, flatShading: true });
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.85, 0.26, 12), stone);
+  basin.position.y = 0.13;
+  fGroup.add(basin);
+  const water = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.65, 0.65, 0.06, 12),
+    new THREE.MeshStandardMaterial({ color: 0x5ab2c9, roughness: 0.25 })
+  );
+  water.position.y = 0.26;
+  fGroup.add(water);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 0.55, 8), stone);
+  pillar.position.y = 0.45;
+  fGroup.add(pillar);
+
+  const count = 42;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const vel = [];
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = 0;
+    pos[i * 3 + 1] = 0.72;
+    pos[i * 3 + 2] = 0;
+    vel.push({ a: (i / count) * Math.PI * 2, sp: 0.35 + (i % 5) * 0.08, ph: Math.random() });
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xdff5ff, map: softDotTexture, size: 0.18, transparent: true, opacity: 0.9, depthWrite: false }));
+  pts.userData.vel = vel;
+  fGroup.add(pts);
+  fountainParticles = pts;
+  group.add(fGroup);
+}
+
+function _buildLamps(group) {
+  const positions = [[-2.0, 1.3], [2.0, 1.3], [-2.0, -3.3], [2.0, -3.3]];
+  positions.forEach(([x, z]) => _addLampPost(group, x, z));
+}
+
+function _buildIslandLanterns(group, cfg, count) {
+  const coords = [[cfg.radius * 0.42, cfg.radius * 0.35], [-cfg.radius * 0.42, cfg.radius * 0.35]];
+  for (let i = 0; i < count; i++) _addLampPost(group, coords[i][0], coords[i][1]);
+}
+
+function _addLampPost(group, x, z) {
+  const lg = new THREE.Group();
+  lg.position.set(x, 1.88, z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 1.75, 6), new THREE.MeshStandardMaterial({ color: 0x2f3b44, roughness: 0.65, metalness: 0.4 }));
+  pole.position.y = 0.875;
+  pole.castShadow = true;
+  lg.add(pole);
+
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff5d6 }));
+  bulb.position.y = 1.82;
+  lg.add(bulb);
+  lampBulbs.push(bulb);
+
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: 0xffd285, transparent: true, opacity: 0, depthWrite: false }));
+  halo.scale.set(1.9, 1.9, 1);
+  halo.position.y = 1.82;
+  lg.add(halo);
+  lampHalos.push(halo);
+
+  group.add(lg);
+}
+
+function _buildWindmill(group) {
+  const wg = new THREE.Group();
+  wg.position.set(-2.95, 1.88, 0.55);
+
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.56, 2.25, 8),
+    new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.88, flatShading: true })
+  );
+  body.position.y = 1.125;
+  body.castShadow = true;
+  wg.add(body);
+
+  const cap = new THREE.Mesh(
+    new THREE.ConeGeometry(0.42, 0.55, 8),
+    new THREE.MeshStandardMaterial({ color: 0x9b5138, roughness: 0.8, flatShading: true })
+  );
+  cap.position.y = 2.48;
+  wg.add(cap);
+
+  const hub = new THREE.Group();
+  hub.position.set(0, 1.95, 0.42);
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.82, side: THREE.DoubleSide });
+  const armMat = new THREE.MeshStandardMaterial({ color: 0x6b472b, roughness: 0.9 });
+  for (let i = 0; i < 4; i++) {
+    const blade = new THREE.Group();
+    blade.rotation.z = (i * Math.PI) / 2;
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.35, 0.05), armMat);
+    arm.position.y = 0.68;
+    const sail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.0, 0.02), sailMat);
+    sail.position.set(0.16, 0.82, 0.02);
+    blade.add(arm, sail);
+    hub.add(blade);
+  }
+  wg.add(hub);
+  windmillBlades.push(hub);
+  group.add(wg);
+}
+
+function _buildWaterfall(group, cfg) {
+  const count = 48;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 0.85;
+    pos[i * 3 + 1] = Math.random() * 1.85;
+    pos[i * 3 + 2] = cfg.radius * 0.93 + Math.random() * 0.35;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  waterfallParticles = new THREE.Points(
+    pGeo,
+    new THREE.PointsMaterial({ color: 0xbde8f8, map: softDotTexture, size: 0.3, transparent: true, opacity: 0.85, depthWrite: false })
+  );
+  group.add(waterfallParticles);
+}
+
+function _buildRainbow(group) {
+  const rGroup = new THREE.Group();
+  const cols = [0xd97373, 0xe8a468, 0xe8d572, 0x7cb88b, 0x6ba5d1, 0x9b86c7];
+  cols.forEach((c, i) => {
+    const t = new THREE.Mesh(
+      new THREE.TorusGeometry(4.4 - i * 0.17, 0.08, 6, 36, Math.PI),
+      new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.38, depthWrite: false })
+    );
+    rGroup.add(t);
+  });
+  rGroup.position.set(0, 1.8, -1.8);
+  rGroup.rotation.y = 0.25;
+  group.add(rGroup);
+  rainbowMesh = rGroup;
+}
+
+function _buildFlag(group) {
+  const fg = new THREE.Group();
+  fg.position.set(-2.0, 1.88, 0.8);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.5, 6), new THREE.MeshStandardMaterial({ color: 0x3b4954, metalness: 0.4 }));
+  pole.position.y = 1.25;
+  fg.add(pole);
+  const fGeo = new THREE.PlaneGeometry(1.15, 0.68, 8, 2);
+  flagMesh = new THREE.Mesh(fGeo, new THREE.MeshStandardMaterial({ color: 0x1e5f53, side: THREE.DoubleSide, roughness: 0.8 }));
+  flagMesh.position.set(0.6, 2.15, 0);
+  fg.add(flagMesh);
+  group.add(fg);
+}
+
+function _buildBridges() {
+  const center = ISLAND_CONFIG.center;
+  const targets = ['island-01', 'island-02', 'island-03', 'weather'];
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x9e7b56, roughness: 0.9, flatShading: true });
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x6e5135, roughness: 0.92 });
+
+  targets.forEach(id => {
+    const cfg = ISLAND_CONFIG[id];
+    const start = new THREE.Vector3(center.x, 0.42, center.z);
+    const end = new THREE.Vector3(cfg.x, 0.42, cfg.z);
+    const dir = end.clone().sub(start);
+    const len = dir.length() - center.radius * 0.82 - cfg.radius * 0.82;
+    const mid = start.clone().addScaledVector(dir.clone().normalize(), center.radius * 0.82 + len / 2);
+
+    const bGroup = new THREE.Group();
+    bGroup.position.copy(mid);
+    bGroup.lookAt(end);
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, len), woodMat);
+    deck.receiveShadow = true;
+    deck.castShadow = true;
+    bGroup.add(deck);
+
+    // 兩側低調護欄
+    for (const sx of [-0.63, 0.63]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), railMat);
+      rail.position.set(sx, 0.42, 0);
+      bGroup.add(rail);
+      const postCount = Math.max(2, Math.floor(len / 2.2));
+      for (let i = 0; i <= postCount; i++) {
+        const pz = -len / 2 + (i / postCount) * len;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.08), railMat);
+        post.position.set(sx, 0.24, pz);
+        bGroup.add(post);
+      }
+    }
+
+    scene.add(bGroup);
+    bridgeMeshes.push(bGroup);
+  });
+}
+
+function _buildLabel(id, cfg, group) {
+  const div = document.createElement('div');
+  div.className = 'island-label';
+  div.setAttribute('data-island', id);
+  div.setAttribute('role', 'button');
+  div.setAttribute('tabindex', '0');
+
+  const numSpan = document.createElement('span');
+  numSpan.className = 'label-num';
+  numSpan.textContent = cfg.num;
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'label-name';
+  nameSpan.textContent = cfg.short || cfg.name;
+  div.append(numSpan, nameSpan);
+
+  const trigger = (e) => {
+    e.stopPropagation();
+    if (_islandClickCb) _islandClickCb(id);
+    flyToIsland(id);
+  };
+  div.addEventListener('click', trigger);
+  div.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      trigger(e);
+    }
+  });
+
+  const label = new CSS2DObject(div);
+  label.position.set(0, cfg.labelY || 6.0, 0);
+  group.add(label);
+}
+
+function _applyTimeImmediate(mode) {
+  _resolvedTime = mode;
+  const s = TIME_SETTINGS[mode] || TIME_SETTINGS.day;
+  _currentVisuals = {
+    dirColor: new THREE.Color(s.dirColor),
+    dirIntensity: s.dirIntensity,
+    dirPos: new THREE.Vector3(...s.dirPos),
+    hemiSky: new THREE.Color(s.hemiSky),
+    hemiGnd: new THREE.Color(s.hemiGnd),
+    hemiIntensity: s.hemiIntensity,
+    ambientColor: new THREE.Color(s.ambientColor),
+    ambientIntensity: s.ambientIntensity,
+    skyTop: new THREE.Color(s.skyTop),
+    skyBot: new THREE.Color(s.skyBot),
+    fogColor: new THREE.Color(s.fogColor),
+    oceanColor: new THREE.Color(s.oceanColor),
+    nightFactor: s.nightFactor,
+    starsOpacity: s.starsOpacity,
+  };
+  _syncVisuals(_currentVisuals);
+}
+
+function _syncVisuals(v) {
+  dirLight.color.copy(v.dirColor);
+  dirLight.intensity = v.dirIntensity;
+  dirLight.position.copy(v.dirPos);
+  hemiLight.color.copy(v.hemiSky);
+  hemiLight.groundColor.copy(v.hemiGnd);
+  hemiLight.intensity = v.hemiIntensity;
+  ambientLight.color.copy(v.ambientColor);
+  ambientLight.intensity = v.ambientIntensity;
+  skyUniforms.topColor.value.copy(v.skyTop);
+  skyUniforms.bottomColor.value.copy(v.skyBot);
+  scene.fog.color.copy(v.fogColor);
+  oceanMesh.material.color.copy(v.oceanColor);
+
+  const nf = v.nightFactor;
+  starParticles.material.opacity = v.starsOpacity;
+  starParticles.visible = v.starsOpacity > 0.02;
+  sunMesh.visible = nf < 0.7;
+  moonMesh.visible = nf > 0.25;
+  centralPointLight.intensity = nf > 0.3 ? (nf - 0.3) * 6.5 : 0;
+
+  if (rainbowMesh) {
+    rainbowMesh.visible = nf < 0.65;
+    rainbowMesh.children.forEach(c => {
+      c.material.opacity = Math.max(0, 0.38 * (1 - nf * 1.4));
+    });
+  }
+
+  const lit = nf > 0.32;
+  windowMeshes.forEach(w => w.material.color.setHex(lit ? 0xffd584 : 0x3b4d5e));
+  lampBulbs.forEach(b => b.material.color.setHex(lit ? 0xffe49e : 0xdfe4e8));
+  marketLanterns.forEach(b => b.material.color.setHex(lit ? 0xffcf78 : 0xede3d2));
+  lampHalos.forEach(h => {
+    h.material.opacity = lit ? Math.min(0.85, (nf - 0.2) * 1.1) : 0;
+  });
+}
+
+function setTimeOfDay(mode) {
+  _timeMode = mode;
+  let targetKey = mode;
+  if (mode === 'realtime') {
+    const hr = new Date().getHours();
+    targetKey = (hr >= 6 && hr < 16) ? 'day' : (hr >= 16 && hr < 19) ? 'dusk' : 'night';
+  } else if (mode === 'auto') {
+    targetKey = _resolvedTime;
+  }
+  const s = TIME_SETTINGS[targetKey] || TIME_SETTINGS.day;
+  _resolvedTime = targetKey;
+  _transitionFrom = {
+    dirColor: _currentVisuals.dirColor.clone(),
+    dirIntensity: _currentVisuals.dirIntensity,
+    dirPos: _currentVisuals.dirPos.clone(),
+    hemiSky: _currentVisuals.hemiSky.clone(),
+    hemiGnd: _currentVisuals.hemiGnd.clone(),
+    hemiIntensity: _currentVisuals.hemiIntensity,
+    ambientColor: _currentVisuals.ambientColor.clone(),
+    ambientIntensity: _currentVisuals.ambientIntensity,
+    skyTop: _currentVisuals.skyTop.clone(),
+    skyBot: _currentVisuals.skyBot.clone(),
+    fogColor: _currentVisuals.fogColor.clone(),
+    oceanColor: _currentVisuals.oceanColor.clone(),
+    nightFactor: _currentVisuals.nightFactor,
+    starsOpacity: _currentVisuals.starsOpacity,
+  };
+  _transitionTo = {
+    dirColor: new THREE.Color(s.dirColor),
+    dirIntensity: s.dirIntensity,
+    dirPos: new THREE.Vector3(...s.dirPos),
+    hemiSky: new THREE.Color(s.hemiSky),
+    hemiGnd: new THREE.Color(s.hemiGnd),
+    hemiIntensity: s.hemiIntensity,
+    ambientColor: new THREE.Color(s.ambientColor),
+    ambientIntensity: s.ambientIntensity,
+    skyTop: new THREE.Color(s.skyTop),
+    skyBot: new THREE.Color(s.skyBot),
+    fogColor: new THREE.Color(s.fogColor),
+    oceanColor: new THREE.Color(s.oceanColor),
+    nightFactor: s.nightFactor,
+    starsOpacity: s.starsOpacity,
+  };
+  _transitionProgress = _reducedMotion ? 1 : 0;
+  if (_reducedMotion) {
+    _currentVisuals = _transitionTo;
+    _syncVisuals(_currentVisuals);
+  }
+}
+
+function getTimeMode() { return _timeMode; }
+function getResolvedTime() { return _resolvedTime; }
+function getScene() { return scene; }
+function getCamera() { return camera; }
+function getRenderer() { return renderer; }
+function getIslandIds() { return [...ISLAND_IDS]; }
+function getIslandConfig() { return ISLAND_CONFIG; }
+function getIslandMesh(id) { return islandMeshes[id] || null; }
+function getIslandPosition(id) { return islandPositions[id] ? islandPositions[id].clone() : new THREE.Vector3(); }
+function onIslandClick(cb) { _islandClickCb = cb; }
+
+function flyToIsland(id, onComplete) {
+  const cfg = ISLAND_CONFIG[id];
+  if (!cfg) return;
+  _introActive = false;
+  _cinematicLocked = true;
+  _currentIslandId = id;
+  const dist = id === 'center' ? 14 : id === 'weather' ? 10 : 12.5;
+  const target = new THREE.Vector3(cfg.x, 2.2, cfg.z);
+  const pos = new THREE.Vector3(cfg.x + (id === 'weather' ? 4 : -2.5), 9.0, cfg.z + dist);
+
+  if (_reducedMotion) {
+    camera.position.copy(pos);
+    controls.target.copy(target);
+    controls.update();
+    _cinematicLocked = false;
+    if (onComplete) onComplete();
+    return;
+  }
+
+  _flyActive = true;
+  _flyElapsed = 0;
+  _flyDuration = window.innerWidth < 720 ? 1.15 : 1.65;
+  _flyFromPos.copy(camera.position);
+  _flyFromTarget.copy(controls.target);
+  _flyToPos.copy(pos);
+  _flyToTarget.copy(target);
+  _flyOnComplete = onComplete || null;
+  controls.enabled = false;
+}
+
+function returnToOverview() {
+  _currentIslandId = null;
+  if (_reducedMotion) {
+    camera.position.copy(OVERVIEW_POS);
+    controls.target.copy(OVERVIEW_TARGET);
+    controls.update();
+    controls.enabled = true;
+    return;
+  }
+  _flyActive = true;
+  _flyElapsed = 0;
+  _flyDuration = 1.25;
+  _flyFromPos.copy(camera.position);
+  _flyFromTarget.copy(controls.target);
+  _flyToPos.copy(OVERVIEW_POS);
+  _flyToTarget.copy(OVERVIEW_TARGET);
+  _flyOnComplete = null;
+  controls.enabled = false;
+}
+
+function startCinematicIntro(onComplete) {
+  if (_reducedMotion) {
+    camera.position.copy(OVERVIEW_POS);
+    controls.target.copy(OVERVIEW_TARGET);
+    controls.update();
+    if (onComplete) onComplete();
+    return;
+  }
+  _introActive = true;
+  _introElapsed = 0;
+  _introOnComplete = onComplete || null;
+  _cinematicLocked = true;
+  controls.enabled = false;
+}
+
+function skipIntro() {
+  if (!_introActive && !_flyActive) return;
+  _introActive = false;
+  _flyActive = false;
+  _cinematicLocked = false;
+  camera.position.copy(OVERVIEW_POS);
+  controls.target.copy(OVERVIEW_TARGET);
+  controls.enabled = true;
+  controls.update();
+  if (_introOnComplete) { const cb = _introOnComplete; _introOnComplete = null; cb(); }
+}
+
+function enableLowQuality(low) {
+  _lowQuality = !!low;
+  if (renderer) {
+    renderer.shadowMap.enabled = !_lowQuality;
+    renderer.setPixelRatio(_lowQuality ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  }
+  if (snowParticles) snowParticles.visible = !_lowQuality && !_reducedMotion;
+}
+
+function setReducedMotion(val) {
+  _reducedMotion = !!val;
+  if (snowParticles) snowParticles.visible = !_reducedMotion && !_lowQuality;
+}
+
+function _onResize() {
+  if (!renderer || !camera) return;
+  const w = _canvas.clientWidth || window.innerWidth;
+  const h = _canvas.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+}
+
+const _raycaster = new THREE.Raycaster();
+const _pointer = new THREE.Vector2();
+function _onCanvasClick(e) {
+  if (_introActive) { skipIntro(); return; }
+  const rect = _canvas.getBoundingClientRect();
+  _pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  _pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  _raycaster.setFromCamera(_pointer, camera);
+  const tops = Object.values(islandMeshes).filter(Boolean);
+  const hits = _raycaster.intersectObjects(tops, false);
+  if (hits.length > 0) {
+    const id = hits[0].object.userData.islandId;
+    if (id) {
+      if (_islandClickCb) _islandClickCb(id);
+      flyToIsland(id);
+    }
+  }
+}
+
+let _elapsedTime = 0;
+function tick(dt) {
+  _elapsedTime += dt;
+
+  // 時間自動循環
+  if (_timeMode === 'auto' && !_reducedMotion) {
+    _autoTimer += dt;
+    const cycle = (_autoTimer % 150) / 150;
+    const next = cycle < 0.48 ? 'day' : cycle < 0.68 ? 'dusk' : 'night';
+    if (next !== _resolvedTime) setTimeOfDay('auto'), (_resolvedTime = next);
+  }
+
+  // 光影平滑插值
+  if (_transitionProgress < 1 && _transitionFrom && _transitionTo) {
+    _transitionProgress = Math.min(1, _transitionProgress + dt * 0.55);
+    const e = easeInOutCubic(_transitionProgress);
+    _currentVisuals.dirColor.copy(_transitionFrom.dirColor).lerp(_transitionTo.dirColor, e);
+    _currentVisuals.dirIntensity = THREE.MathUtils.lerp(_transitionFrom.dirIntensity, _transitionTo.dirIntensity, e);
+    _currentVisuals.dirPos.lerpVectors(_transitionFrom.dirPos, _transitionTo.dirPos, e);
+    _currentVisuals.hemiSky.copy(_transitionFrom.hemiSky).lerp(_transitionTo.hemiSky, e);
+    _currentVisuals.hemiGnd.copy(_transitionFrom.hemiGnd).lerp(_transitionTo.hemiGnd, e);
+    _currentVisuals.hemiIntensity = THREE.MathUtils.lerp(_transitionFrom.hemiIntensity, _transitionTo.hemiIntensity, e);
+    _currentVisuals.ambientColor.copy(_transitionFrom.ambientColor).lerp(_transitionTo.ambientColor, e);
+    _currentVisuals.ambientIntensity = THREE.MathUtils.lerp(_transitionFrom.ambientIntensity, _transitionTo.ambientIntensity, e);
+    _currentVisuals.skyTop.copy(_transitionFrom.skyTop).lerp(_transitionTo.skyTop, e);
+    _currentVisuals.skyBot.copy(_transitionFrom.skyBot).lerp(_transitionTo.skyBot, e);
+    _currentVisuals.fogColor.copy(_transitionFrom.fogColor).lerp(_transitionTo.fogColor, e);
+    _currentVisuals.oceanColor.copy(_transitionFrom.oceanColor).lerp(_transitionTo.oceanColor, e);
+    _currentVisuals.nightFactor = THREE.MathUtils.lerp(_transitionFrom.nightFactor, _transitionTo.nightFactor, e);
+    _currentVisuals.starsOpacity = THREE.MathUtils.lerp(_transitionFrom.starsOpacity, _transitionTo.starsOpacity, e);
+    _syncVisuals(_currentVisuals);
+  }
+
+  // 電影史詩開場運鏡（4.6 秒）
+  if (_introActive) {
+    const dur = window.innerWidth < 720 ? 3.2 : 4.6;
+    _introElapsed += dt;
+    const t = Math.min(1, _introElapsed / dur);
+    const e = easeInOutCubic(t);
+    const ang = THREE.MathUtils.lerp(Math.PI * 0.82, 0, e);
+    const rad = THREE.MathUtils.lerp(66, OVERVIEW_POS.z, e);
+    const y = THREE.MathUtils.lerp(36, OVERVIEW_POS.y, e) + Math.sin(t * Math.PI) * 4;
+    camera.position.set(Math.sin(ang) * rad, y, Math.cos(ang) * rad);
+    camera.lookAt(OVERVIEW_TARGET);
+    if (t >= 1) {
+      _introActive = false;
+      _cinematicLocked = false;
+      controls.target.copy(OVERVIEW_TARGET);
+      controls.enabled = true;
+      controls.update();
+      if (_introOnComplete) { const cb = _introOnComplete; _introOnComplete = null; cb(); }
+    }
+  } else if (_flyActive) {
+    _flyElapsed += dt;
+    const t = Math.min(1, _flyElapsed / _flyDuration);
+    const e = easeInOutCubic(t);
+    camera.position.lerpVectors(_flyFromPos, _flyToPos, e);
+    camera.position.y += Math.sin(t * Math.PI) * 4.2;
+    controls.target.lerpVectors(_flyFromTarget, _flyToTarget, e);
+    camera.lookAt(controls.target);
+    if (t >= 1) {
+      _flyActive = false;
+      _cinematicLocked = false;
+      controls.enabled = true;
+      controls.update();
+      if (_flyOnComplete) { const cb = _flyOnComplete; _flyOnComplete = null; cb(); }
+    }
+  } else if (controls.enabled) {
+    controls.update();
+  }
+
+  if (!_reducedMotion) {
+    // 海浪柔緩起伏
+    if (oceanMesh) {
+      const pos = oceanMesh.geometry.attributes.position;
+      const origY = oceanMesh.geometry.userData.origY;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, origY[i] + Math.sin(x * 0.08 + _elapsedTime * 0.9) * 0.14 + Math.cos(z * 0.07 + _elapsedTime * 0.7) * 0.12);
+      }
+      pos.needsUpdate = true;
+    }
+
+    // 浪花圈脈動
+    waveRings.forEach(r => {
+      const s = 1 + (Math.sin(_elapsedTime * 1.4 + r.userData.phase) * 0.5 + 0.5) * 0.12;
+      r.scale.set(s, s, 1);
+      r.material.opacity = 0.42 - (s - 1) * 1.8;
+    });
+
+    // 冰山輕浮
+    icebergMeshes.forEach(m => {
+      m.position.y = m.userData.baseY + Math.sin(_elapsedTime * 0.8 + m.userData.floatPhase) * 0.12;
+    });
+
+    // 飄雪（避開緊貼鏡頭造成大白塊）
+    if (snowParticles && snowParticles.visible) {
+      const arr = snowParticles.geometry.attributes.position.array;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i + 1] -= dt * 1.1;
+        arr[i] += Math.sin(_elapsedTime * 0.6 + i) * dt * 0.2;
+        if (arr[i + 1] < 0.5) {
+          arr[i + 1] = 28;
+          arr[i] = (Math.random() - 0.5) * 74;
+          arr[i + 2] = (Math.random() - 0.5) * 74;
+        }
+      }
+      snowParticles.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // 風車轉動
+    windmillBlades.forEach(b => { b.rotation.z -= dt * 1.15; });
+
+    // 旗子飄揚
+    if (flagMesh) {
+      const fp = flagMesh.geometry.attributes.position;
+      for (let i = 0; i < fp.count; i++) {
+        const x = fp.getX(i);
+        fp.setZ(i, Math.sin(x * 3.8 - _elapsedTime * 4.5) * (x + 0.57) * 0.14);
+      }
+      fp.needsUpdate = true;
+    }
+
+    // 噴泉粒子
+    if (fountainParticles) {
+      const pos = fountainParticles.geometry.attributes.position.array;
+      const vel = fountainParticles.userData.vel;
+      vel.forEach((v, i) => {
+        v.ph = (v.ph + dt * 0.85) % 1;
+        const r = v.ph * 0.55;
+        pos[i * 3] = Math.cos(v.a) * r;
+        pos[i * 3 + 1] = 0.72 + Math.sin(v.ph * Math.PI) * 0.85 - v.ph * 0.42;
+        pos[i * 3 + 2] = Math.sin(v.a) * r;
+      });
+      fountainParticles.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // 瀑布粒子
+    if (waterfallParticles) {
+      const pos = waterfallParticles.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i + 1] -= dt * 2.2;
+        if (pos[i + 1] < 0) pos[i + 1] = 1.85;
+      }
+      waterfallParticles.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+function dispose() {
+  window.removeEventListener('resize', _onResize);
+  if (renderer) renderer.dispose();
+}
+
+export {
+  init,
+  getScene, getCamera, getRenderer,
+  flyToIsland,
+  returnToOverview,
+  setTimeOfDay,
+  getTimeMode,
+  getResolvedTime,
+  getIslandMesh,
+  getIslandPosition,
+  getIslandConfig,
+  startCinematicIntro,
+  skipIntro,
+  onIslandClick,
+  enableLowQuality,
+  setReducedMotion,
+  getIslandIds,
+  tick,
+  dispose,
+};

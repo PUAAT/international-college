@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dawn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="generator" content="IsleForge">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231e5f53'/><path d='M32 14L14 28h6v18h24V28h6L32 14zm0 10a4 4 0 110 8 4 4 0 010-8z' fill='%23f4efe6'/></svg>">
+  <meta name="description" content="靜宜大學國際學院 3D 互動導覽島嶼：彙整國際學院、寰宇管理、寰宇外語教育與智慧媒體與創新科技應用學士學位學程之官方公開資訊，並結合生活感場景與互動測驗。">
+  <title>靜宜國際學院島｜Providence University International College</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="guestbook.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas 容器 -->
+  <main id="canvas-container" role="main" aria-label="靜宜國際學院 3D 群島互動地圖">
+    <canvas id="webgl-canvas"></canvas>
+  </main>
+
+  <!-- 頂部品牌與環境控制列 -->
+  <header class="top-header" role="banner">
+    <div class="brand-card">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4L5 11.5v1.5h22v-1.5L16 4z"/>
+          <path d="M8 13v11M13.3 13v11M18.7 13v11M24 13v11"/>
+          <path d="M4 26h24"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="site-title">
+          <span>靜宜國際學院島</span>
+          <span class="site-title-en">PU International College</span>
+        </h1>
+        <p class="site-tagline">方濟樓・全英語學士學程導覽<span class="tagline-sep">｜</span><span id="live-clock" aria-live="polite">白天 12:00</span></p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <!-- 天色與底色控制 -->
+      <div class="theme-switch-group" role="group" aria-label="天色與底色主題切換">
+        <button class="theme-opt-btn" data-theme-btn="auto" title="依當地時間自動切換">自動</button>
+        <button class="theme-opt-btn active" data-theme-btn="dawn" title="晨光（白天）">晨光</button>
+        <button class="theme-opt-btn" data-theme-btn="mist" title="海霧（黃昏）">海霧</button>
+        <button class="theme-opt-btn" data-theme-btn="night" title="夜海（夜晚）">夜海</button>
+      </div>
+
+      <!-- 尼莫小嚮導入口 -->
+      <button class="mascot-pill" id="mascot-guide-pill" aria-label="開啟尼莫導覽問答">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s4-6 10-6c4.5 0 7.5 3.5 9.5 6-2 2.5-5 6-9.5 6-6 0-10-6-10-6z"/>
+          <circle cx="15.5" cy="11" r="1.2" fill="currentColor" stroke="none"/>
+          <path d="M11 6.2c-.8 3.6-.8 8 0 11.6"/>
+        </svg>
+        <span>導覽問答</span>
+      </button>
+
+      <!-- 背包狀態徽章 -->
+      <button class="bag-pill" id="btn-open-bag" aria-label="查看隨身背包">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+        </svg>
+        <span id="bag-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 底部精簡操作列 -->
+  <nav class="toolbar-container" role="navigation" aria-label="地圖操作工具列">
+    <button class="tool-btn primary" id="btn-tour" aria-label="開始自動導覽路線">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+      <span>導覽</span>
+    </button>
+    <button class="tool-btn" id="btn-walk" aria-label="切換地面第一人稱漫遊">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 21l2-6 2 6M8 12l4-2 4 2M12 10v5"/></svg>
+      <span>漫遊</span>
+    </button>
+    <button class="tool-btn" id="btn-open-list" aria-label="開啟地點清單">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      <span>清單</span>
+    </button>
+    <button class="tool-btn" id="btn-open-search" aria-label="搜尋學程與內容">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <span>搜尋</span>
+    </button>
+    <button class="tool-btn" id="btn-open-passport" aria-label="開啟冒險護照與島章">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>
+      <span>護照</span>
+    </button>
+    <button class="tool-btn" id="btn-reset-view" aria-label="回到群島全景">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 102.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>
+      <span>全景</span>
+    </button>
+    <span class="toolbar-divider" aria-hidden="true"></span>
+    <button class="tool-btn" id="btn-more" aria-label="更多視覺與聲音設定" aria-expanded="false" aria-controls="more-menu">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      <span>更多</span>
+    </button>
+  </nav>
+
+  <!-- 更多功能浮出面板（收納次要設定，保持主畫面簡潔） -->
+  <div class="more-menu" id="more-menu" hidden role="menu" aria-label="更多設定與互動">
+    <div class="menu-section-label">視覺與氛圍</div>
+    <button class="menu-item-btn" id="btn-style" role="menuitem">畫風切換 <span class="menu-val" id="style-current-label">手繪</span></button>
+    <button class="menu-item-btn" id="btn-palette" role="menuitem">24 組配色主題</button>
+    <button class="menu-item-btn" id="btn-wish" role="menuitem">夜晚流星雨許願</button>
+    <button class="menu-item-btn" id="btn-replay-intro" role="menuitem">重播開場運鏡</button>
+    <div class="menu-divider"></div>
+    <div class="menu-section-label">聲音與效能</div>
+    <button class="menu-item-btn" id="btn-toggle-music" role="menuitem">環境音樂 <span class="menu-val" id="music-status-label">關</span></button>
+    <button class="menu-item-btn" id="btn-toggle-motion" role="menuitem">減少動態 <span class="menu-val" id="motion-status-label">關</span></button>
+    <button class="menu-item-btn" id="btn-toggle-quality" role="menuitem">低畫質模式 <span class="menu-val" id="quality-status-label">關</span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item-btn" id="btn-open-sources" role="menuitem">資料來源與說明</button>
+  </div>
+
+  <!-- 畫風選擇選單 -->
+  <div class="style-menu" id="style-menu" hidden role="menu" aria-label="畫風切換選單">
+    <div class="style-menu-head">
+      <span>選擇場景畫風</span>
+      <button class="icon-close-sm" id="btn-close-style" aria-label="關閉畫風選單">×</button>
+    </div>
+    <div class="style-menu-grid">
+      <button class="style-item-btn" data-style="style-original">溫暖手繪插畫</button>
+      <button class="style-item-btn" data-style="style-clay">微縮黏土模型</button>
+      <button class="style-item-btn" data-style="style-pixel">方塊像素世界</button>
+      <button class="style-item-btn" data-style="style-white">白模建築模型</button>
+      <button class="style-item-btn" data-style="style-blueprint">藍圖線稿設計</button>
+      <button class="style-item-btn" data-style="style-watercolor">水彩暈染筆觸</button>
+    </div>
+  </div>
+
+  <!-- 島嶼詳細內容抽屜面板 -->
+  <aside class="island-panel" id="island-panel" hidden role="dialog" aria-labelledby="island-panel-title">
+    <div class="panel-header">
+      <div>
+        <span class="panel-eyebrow" id="island-eyebrow">國際學院</span>
+        <h2 class="island-title" id="island-panel-title">島嶼名稱</h2>
+        <div class="island-subtitle">Island English Name</div>
+      </div>
+      <button class="btn-close-panel" aria-label="關閉面板">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="island-intro">一句精華介紹</p>
+    <p class="island-desc">完整詳細說明內容</p>
+
+    <!-- 結構化官方基本資訊格 -->
+    <dl class="fact-grid" id="island-facts"></dl>
+
+    <!-- 核心亮點 -->
+    <section class="panel-section">
+      <h3 class="section-heading">學習重點</h3>
+      <ul class="island-points"></ul>
+    </section>
+
+    <!-- 模組 / 課程架構 / 旗下單位 -->
+    <section class="panel-section" id="island-tracks-section" hidden>
+      <h3 class="section-heading" id="island-tracks-heading">課程模組與學分學程</h3>
+      <ul class="compact-list" id="island-tracks"></ul>
+    </section>
+
+    <!-- 雙聯合作 / 實習管道 -->
+    <section class="panel-section" id="island-partners-section" hidden>
+      <h3 class="section-heading">國際交流與合作方向</h3>
+      <ul class="compact-list" id="island-partners"></ul>
+    </section>
+
+    <!-- 畢業門檻與職涯 -->
+    <section class="panel-section" id="island-grad-section" hidden>
+      <h3 class="section-heading">畢業門檻與規定</h3>
+      <p class="section-prose" id="island-graduation"></p>
+    </section>
+
+    <section class="panel-section" id="island-career-section" hidden>
+      <h3 class="section-heading">職涯發展方向</h3>
+      <p class="section-prose" id="island-careers"></p>
+    </section>
+
+    <div class="island-extra" id="island-extra">代表建築：方濟樓</div>
+
+    <div class="panel-source-note" id="island-source-note"></div>
+
+    <div class="panel-actions">
+      <button class="btn-island-challenge">接受學程小測驗</button>
+      <a class="island-link-btn" href="#" target="_blank" rel="noopener noreferrer">前往官方網站</a>
+      <a class="island-sublink-btn" id="island-college-link" href="https://b011.pu.edu.tw/app/index.php" target="_blank" rel="noopener noreferrer" hidden>靜宜國際學院總覽</a>
+    </div>
+  </aside>
+
+  <!-- 自動導覽浮動卡 -->
+  <section class="tour-card" id="tour-card" hidden aria-label="導覽資訊卡">
+    <div class="tour-meta">
+      <span class="tour-progress">第 1 站 / 共 5 站</span>
+      <div class="tour-bar-track"><div class="tour-bar-fill" id="tour-bar-fill"></div></div>
+    </div>
+    <div class="tour-name">島名</div>
+    <div class="tour-intro">導覽文字介紹</div>
+    <div class="tour-controls">
+      <button class="tour-ctrl-btn" id="tour-prev" aria-label="上一站">上一站</button>
+      <button class="tour-ctrl-btn" id="tour-pause" aria-label="暫停或繼續導覽">暫停</button>
+      <button class="tour-ctrl-btn" id="tour-next" aria-label="下一站">下一站</button>
+      <button class="tour-ctrl-btn end" id="tour-end" aria-label="結束導覽">結束</button>
+    </div>
+  </section>
+
+  <!-- 居民、動物與海龜對話泡泡 -->
+  <div class="dialog-bubble" id="dialog-bubble" hidden role="dialog" aria-label="對話泡泡">
+    <div class="bubble-header">
+      <span class="bubble-name">名字</span>
+      <button class="bubble-close" aria-label="關閉對話">×</button>
+    </div>
+    <p class="bubble-text">對話內容</p>
+    <div class="bubble-actions">
+      <button class="bubble-btn" id="bubble-chat-btn" hidden>再聊聊</button>
+      <button class="bubble-btn bubble-trade-btn" hidden>交易</button>
+      <button class="bubble-btn primary bubble-challenge-btn" hidden>接受測驗</button>
+    </div>
+  </div>
+
+  <!-- 地面漫遊 HUD 與手機方向鍵 -->
+  <div class="walk-hud" id="walk-hud" hidden>
+    <button class="tool-btn primary" id="btn-exit-walk">結束漫遊（回到全景）</button>
+  </div>
+  <div class="walk-tip" id="walk-tip" hidden>
+    使用 WASD 或方向鍵移動，拖曳畫面環顧四周，Esc 退出漫遊
+  </div>
+  <div class="walk-dpad" id="walk-dpad" hidden aria-label="手機漫遊方向鍵">
+    <button class="dpad-btn up" data-dir="forward" aria-label="前進">▲</button>
+    <button class="dpad-btn left" data-dir="left" aria-label="左移">◀</button>
+    <button class="dpad-btn down" data-dir="backward" aria-label="後退">▼</button>
+    <button class="dpad-btn right" data-dir="right" aria-label="右移">▶</button>
+  </div>
+
+  <!-- 隨身背包彈窗 -->
+  <div class="modal-overlay" id="bag-modal" hidden role="dialog" aria-label="隨身背包與交換鏈">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">隨身背包</h2>
+        <button class="btn-close-modal" id="btn-close-bag" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc">拾取沙灘貝殼，可與各島居民依序交換紀念小物（純前端小遊戲，非真實貨幣）。</p>
+      <div class="bag-items" id="bag-items"></div>
+      <div class="trade-chain">
+        <h3 class="section-heading">交換路線</h3>
+        <div id="trade-chain-list"></div>
+      </div>
+      <button class="tool-btn ghost full-width" id="btn-clear-bag">重設背包</button>
+    </div>
+  </div>
+
+  <!-- 訪客配色面板 Modal -->
+  <div class="modal-overlay" id="palette-panel" hidden role="dialog" aria-label="24 組配色主題">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">配色主題（24 組亮暗色票）</h2>
+        <button class="btn-close-modal btn-close-panel" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc">僅調整背景、海面與介面色系，島嶼形狀與視角保持不變；選擇會自動記住。</p>
+      <div class="palette-group-label">亮色系</div>
+      <div class="palette-grid" id="palette-grid-light"></div>
+      <div class="palette-group-label">暗色系</div>
+      <div class="palette-grid" id="palette-grid-dark"></div>
+      <button class="tool-btn ghost full-width" id="btn-reset-palette">恢復預設配色</button>
+    </div>
+  </div>
+
+  <!-- 天氣看板小島 Modal -->
+  <div class="modal-overlay" id="weather-panel" hidden role="dialog" aria-label="即時氣象看板">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">臺灣 22 縣市即時氣象</h2>
+        <button class="btn-close-modal btn-close-panel" aria-label="關閉">×</button>
+      </div>
+      <div class="weather-city-row">
+        <label for="city-select">觀測縣市</label>
+        <select id="city-select">
+          <option value="臺中市" selected>臺中市（靜宜大學所在）</option>
+          <option value="臺北市">臺北市</option>
+          <option value="新北市">新北市</option>
+          <option value="基隆市">基隆市</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新竹市">新竹市</option>
+          <option value="新竹縣">新竹縣</option>
+          <option value="苗栗縣">苗栗縣</option>
+          <option value="彰化縣">彰化縣</option>
+          <option value="南投縣">南投縣</option>
+          <option value="雲林縣">雲林縣</option>
+          <option value="嘉義市">嘉義市</option>
+          <option value="嘉義縣">嘉義縣</option>
+          <option value="臺南市">臺南市</option>
+          <option value="高雄市">高雄市</option>
+          <option value="屏東縣">屏東縣</option>
+          <option value="宜蘭縣">宜蘭縣</option>
+          <option value="花蓮縣">花蓮縣</option>
+          <option value="臺東縣">臺東縣</option>
+          <option value="澎湖縣">澎湖縣</option>
+          <option value="金門縣">金門縣</option>
+          <option value="連江縣">連江縣</option>
+        </select>
+      </div>
+      <div class="weather-current-summary" id="weather-current-summary"></div>
+      <h3 class="section-heading">未來 5 日預報</h3>
+      <div class="weather-forecast-cards"></div>
+      <p class="source-footnote">
+        模式數值預報僅供參考，官方預警請至
+        <a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer">中央氣象署</a>
+        查詢｜資料來源：Open-Meteo（CC BY 4.0）
+      </p>
+    </div>
+  </div>
+
+  <!-- 冒險者護照與接關碼 Panel -->
+  <div class="modal-overlay" id="rpg-passport-panel" hidden role="dialog" aria-label="冒險者護照與進度">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">探索護照</h2>
+        <button class="btn-close-modal btn-close-panel" aria-label="關閉">×</button>
+      </div>
+      <div class="passport-summary">
+        <div>
+          <span class="passport-label">探索者代號</span>
+          <strong class="passport-name">訪客</strong>
+        </div>
+        <div>
+          <span class="passport-label">目前等級</span>
+          <strong class="passport-level">Lv.1（0 EXP）</strong>
+        </div>
+      </div>
+      <div class="exp-bar-wrap" aria-hidden="true"><div class="exp-bar-fill" id="exp-bar-fill"></div></div>
+      <h3 class="section-heading">學程島章（集滿 2 枚解鎖中央島綜合測驗）</h3>
+      <div class="passport-stamps-grid">
+        <div class="stamp-card stamp-slot-1">
+          <div class="stamp-circle">01</div>
+          <span>寰宇管理</span>
+        </div>
+        <div class="stamp-card stamp-slot-2">
+          <div class="stamp-circle">02</div>
+          <span>寰宇外語教育</span>
+        </div>
+        <div class="stamp-card stamp-slot-3">
+          <div class="stamp-circle">03</div>
+          <span>智慧媒體科技</span>
+        </div>
+      </div>
+      <div class="save-code-box">
+        <label for="save-code-input">跨裝置接關碼（僅供換裝置接續進度，清除瀏覽器資料會移除本機存檔）</label>
+        <div class="save-code-row">
+          <input id="save-code-input" type="text" placeholder="在此複製或貼上接關碼" aria-label="接關碼">
+          <button class="tool-btn primary" id="btn-copy-save">複製</button>
+          <button class="tool-btn ghost" id="btn-restore-save">還原</button>
+        </div>
+        <p class="save-code-msg" id="save-code-msg" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 非遮罩式初次進入卡片（保留 3D 群島清晰可見） -->
+  <section class="welcome-card" id="rpg-setup-modal" hidden role="dialog" aria-label="建立冒險者角色">
+    <div class="welcome-head">
+      <h2>歡迎探索靜宜國際學院島</h2>
+      <p>輸入代號即可記錄探索進度與島章，也可以先自由瀏覽 3D 地圖。</p>
+    </div>
+    <input id="setup-nickname" type="text" maxlength="12" placeholder="輸入代號（2–12 字，無需真名）" value="方濟旅人">
+    <div class="avatar-picker" role="radiogroup" aria-label="選擇角色造型">
+      <label class="avatar-option">
+        <input type="radio" name="setup-style" value="explorer" checked>
+        <span class="avatar-swatch explorer"></span>
+        <span>探險家</span>
+      </label>
+      <label class="avatar-option">
+        <input type="radio" name="setup-style" value="scholar">
+        <span class="avatar-swatch scholar"></span>
+        <span>學者</span>
+      </label>
+      <label class="avatar-option">
+        <input type="radio" name="setup-style" value="creator">
+        <span class="avatar-swatch creator"></span>
+        <span>創作者</span>
+      </label>
+    </div>
+    <div class="welcome-actions">
+      <button class="tool-btn ghost" id="btn-browse-only">先自由逛逛</button>
+      <button class="tool-btn primary" id="btn-start-rpg">開始探索</button>
+    </div>
+  </section>
+
+  <!-- 測驗挑戰 Modal -->
+  <div class="modal-overlay" id="rpg-quiz-modal" hidden role="dialog" aria-label="學程認識測驗">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title quiz-title">學程小測驗</h2>
+        <button class="btn-close-modal" id="btn-close-quiz" aria-label="關閉">×</button>
+      </div>
+      <div class="quiz-progress">第 1 題 / 共 3 題</div>
+      <div class="quiz-question">題目文字</div>
+      <div class="quiz-options"></div>
+      <div class="quiz-explanation" hidden></div>
+      <button class="quiz-next-btn" hidden>下一題</button>
+    </div>
+  </div>
+
+  <!-- 證書 Modal -->
+  <div class="modal-overlay" id="rpg-cert-modal" hidden role="dialog" aria-label="學習紀錄證書">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title">探索紀錄證書</h2>
+        <button class="btn-close-modal" id="btn-close-cert" aria-label="關閉">×</button>
+      </div>
+      <canvas id="cert-canvas" width="800" height="560"></canvas>
+      <div class="cert-name-row">
+        <label for="cert-name-input">證書署名</label>
+        <input id="cert-name-input" type="text" maxlength="20">
+      </div>
+      <div class="cert-actions">
+        <button class="tool-btn primary" id="btn-cert-download">下載 PNG 圖檔</button>
+        <button class="tool-btn ghost" id="btn-cert-print">列印</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 尼莫導覽問答 Modal -->
+  <div class="modal-overlay" id="guide-qa-modal" hidden role="dialog" aria-label="校園導覽問答">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">尼莫導覽問答</h2>
+        <button class="btn-close-modal" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc">輸入關鍵字，從站內公開整理資料中尋找答案與出處（不需 API 金鑰）：</p>
+      <div class="qa-chips">
+        <button class="qa-chip" data-q="雙聯學制">雙聯學制</button>
+        <button class="qa-chip" data-q="CEFR B2">CEFR B2</button>
+        <button class="qa-chip" data-q="物聯網">物聯網</button>
+        <button class="qa-chip" data-q="方濟樓">方濟樓</button>
+      </div>
+      <div class="qa-row">
+        <input id="qa-input" type="text" placeholder="例如：辦公室、電話、管理、雙語、AI…">
+        <button class="tool-btn primary" id="qa-submit">查詢</button>
+      </div>
+      <div id="qa-answer" class="qa-answer">請輸入關鍵字或點選上方快速問題。</div>
+    </div>
+  </div>
+
+  <!-- 地點清單 Modal -->
+  <div class="modal-overlay" id="island-list-modal" hidden role="dialog" aria-label="地點清單">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">群島地點總覽</h2>
+        <button class="btn-close-modal" aria-label="關閉">×</button>
+      </div>
+      <div class="filter-tabs" id="list-filter-tabs" role="tablist" aria-label="分類篩選"></div>
+      <div class="list-items"></div>
+    </div>
+  </div>
+
+  <!-- 搜尋 Modal -->
+  <div class="modal-overlay" id="search-modal" hidden role="dialog" aria-label="搜尋群島">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">搜尋島嶼與課程內容</h2>
+        <button class="btn-close-modal" aria-label="關閉">×</button>
+      </div>
+      <input id="search-input" type="text" placeholder="輸入關鍵字（例如：方濟樓、行銷、SDGs、大數據…）">
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- 資料來源與非官方聲明 Modal -->
+  <div class="modal-overlay" id="sources-modal" hidden role="dialog" aria-label="資料來源與聲明">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">資料來源與網站聲明</h2>
+        <button class="btn-close-modal" id="btn-close-sources" aria-label="關閉">×</button>
+      </div>
+      <p class="modal-desc">本站為非官方整理之 3D 互動導覽網站，所有學程資訊、辦公室室號與聯絡方式均整理自靜宜大學以下公開官方網站，正確與最新規定請以原網站為準。</p>
+      <ul class="sources-list" id="sources-list"></ul>
+      <p class="source-footnote">查詢日期：2026-12-20｜RPG 角色、對話、交換小物、背景音樂與測驗題為自編示意內容。氣象資料來源：Open-Meteo（CC BY 4.0）。</p>
+    </div>
+  </div>
+
+  <!-- WebGL 失敗時完整文字瀏覽版 -->
+  <div id="webgl-error-fallback" hidden>
+    <h2>靜宜國際學院島（文字瀏覽版）</h2>
+    <p>您的瀏覽器目前未啟用 WebGL 3D 顯示。以下為本站完整公開整理內容，亦可透過上方清單按鈕閱讀：</p>
+    <div id="fallback-content"></div>
+  </div>
+
+  <!-- 訪客計數器與訪客留名套件 -->
+  <script src="visit-counter.js"></script>
+  <script src="guestbook.js"></script>
+
+  <!-- 主邏輯 ES Module -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
