@@ -283,17 +283,17 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
   loadBackpack();
 
   const islands = [
-    { id: 'center',    x: 0,     z: 0,     r: 5.2 },
-    { id: 'island-01', x: 21.5,  z: -12.5, r: 3.5 },
-    { id: 'island-02', x: -21.5, z: -12.5, r: 3.5 },
-    { id: 'island-03', x: 25.5,  z: 1.5,   r: 3.5 },
-    { id: 'island-04', x: -8.0,  z: -19.5, r: 3.4 },
-    { id: 'island-05', x: 8.0,   z: -19.5, r: 3.4 },
-    { id: 'island-06', x: -25.5, z: 1.5,   r: 3.5 },
-    { id: 'island-07', x: -18.5, z: 15.5,  r: 3.4 },
-    { id: 'island-08', x: -6.2,  z: 19.5,  r: 3.4 },
-    { id: 'island-09', x: 6.2,   z: 19.5,  r: 3.4 },
-    { id: 'island-10', x: 18.5,  z: 15.5,  r: 3.5 }
+    { id: 'center',    x: -2.0,  y: 2.33, z: 1.5,   r: 5.2 },
+    { id: 'island-01', x: 18.0,  y: 2.08, z: -11.5, r: 3.5 },
+    { id: 'island-02', x: 24.5,  y: 1.93, z: 3.5,   r: 3.5 },
+    { id: 'island-03', x: 16.0,  y: 2.13, z: 16.5,  r: 3.4 },
+    { id: 'island-04', x: -12.5, y: 2.83, z: -18.5, r: 3.3 },
+    { id: 'island-05', x: 3.5,   y: 3.03, z: -22.0, r: 3.3 },
+    { id: 'island-06', x: -24.5, y: 2.28, z: -8.5,  r: 3.4 },
+    { id: 'island-07', x: -22.5, y: 1.83, z: 5.5,   r: 3.2 },
+    { id: 'island-08', x: -4.0,  y: 2.03, z: 17.5,  r: 3.3 },
+    { id: 'island-09', x: 6.5,   y: 2.18, z: 21.0,  r: 3.3 },
+    { id: 'island-10', x: -16.5, y: 1.93, z: 18.5,  r: 3.4 }
   ];
 
   // 1. 生成各島居民（涵蓋全部 10 座主題島與中央島）
@@ -320,7 +320,7 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 2.0 + Math.random() * (island.r - 2.3);
     const mesh = createCharacterMesh({ cloth: cfg.cloth });
-    mesh.position.set(island.x + Math.cos(angle) * dist, 1.88, island.z + Math.sin(angle) * dist);
+    mesh.position.set(island.x + Math.cos(angle) * dist, island.y || 1.88, island.z + Math.sin(angle) * dist);
     
     mesh.userData.info = cfg;
     mesh.userData.island = island;
@@ -372,7 +372,8 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
       const isl = islands.find(i => i.id === a.islandId) || islands[0];
       const ang = Math.random() * Math.PI * 2;
       const d = (a.type === 'penguin' || a.type === 'duck' || a.type === 'seal') ? (isl.r - 0.55) : (2.1 + Math.random() * 1.4);
-      mesh.position.set(isl.x + Math.cos(ang) * d, 1.88, isl.z + Math.sin(ang) * d);
+      mesh.position.set(isl.x + Math.cos(ang) * d, isl.y || 1.88, isl.z + Math.sin(ang) * d);
+      mesh.userData.baseY = isl.y || 1.88;
     }
     scene.add(mesh);
     animals.push(mesh);
@@ -425,7 +426,7 @@ export function init(pScene, pCamera, pRenderer, pContentData) {
     const shell = new THREE.Mesh(shellGeo, shellMat);
     shell.scale.set(1.2, 0.55, 1.0);
     const ang = Math.random() * Math.PI * 2;
-    shell.position.set(isl.x + Math.cos(ang) * (isl.r - 0.5), 1.92, isl.z + Math.sin(ang) * (isl.r - 0.5));
+    shell.position.set(isl.x + Math.cos(ang) * (isl.r - 0.5), (isl.y || 1.88) + 0.04, isl.z + Math.sin(ang) * (isl.r - 0.5));
     shell.userData.isShell = true;
     shell.userData.respawnTimer = 0;
     scene.add(shell);
@@ -501,7 +502,7 @@ export function tick(dt, timeMode, hour) {
       const isl = ud.island;
       const a = Math.random() * Math.PI * 2;
       const d = 1.0 + Math.random() * (isl.r - 2.0);
-      ud.target.set(isl.x + Math.cos(a) * d, 1.88, isl.z + Math.sin(a) * d);
+      ud.target.set(isl.x + Math.cos(a) * d, isl.y || 1.88, isl.z + Math.sin(a) * d);
     } else {
       const dir = ud.target.clone().sub(res.position).normalize();
       res.position.addScaledVector(dir, ud.speed * dt);
@@ -521,11 +522,11 @@ export function tick(dt, timeMode, hour) {
   deliveryPeople.forEach(dp => {
     const ud = dp.userData;
     const islTargets = {
-      'island-01': new THREE.Vector3(21.5, 0.52, -12.5),
-      'island-02': new THREE.Vector3(-21.5, 0.52, -12.5)
+      'island-01': new THREE.Vector3(18.0, 0.72, -11.5),
+      'island-02': new THREE.Vector3(-12.5, 1.15, -18.5)
     };
-    const target = islTargets[ud.targetIslandId] || new THREE.Vector3(0, 0.52, 0);
-    const center = new THREE.Vector3(0, 0.52, 0);
+    const target = islTargets[ud.targetIslandId] || new THREE.Vector3(-2.0, 0.85, 1.5);
+    const center = new THREE.Vector3(-2.0, 0.85, 1.5);
 
     ud.progress += (ud.forward ? 1 : -1) * dt * 0.08;
     if (ud.progress >= 1.0) {
@@ -564,7 +565,7 @@ export function tick(dt, timeMode, hour) {
       a.position.y = Math.sin(a.userData.angle * 3) * 0.42 - 0.12;
       a.rotation.y = -a.userData.angle + Math.PI / 2;
     } else {
-      a.position.y = 1.88 + Math.abs(Math.sin(Date.now() * 0.004 + a.id)) * 0.07;
+      a.position.y = (a.userData.baseY || 1.88) + Math.abs(Math.sin(Date.now() * 0.004 + a.id)) * 0.07;
     }
   });
 
@@ -637,7 +638,7 @@ export function checkClick(raycaster) {
     s.userData.respawnTimer = 20; // 20秒重生
     backpack['🐚'] = (backpack['🐚'] || 0) + 1;
     saveBackpack();
-    showToast('🐚 撿到了 1 顆貝殼！背包現在有 ' + backpack['🐚'] + ' 顆');
+    showToast('拾獲 1 顆貝殼，背包目前共有 ' + backpack['🐚'] + ' 顆');
     return { type: 'shell' };
   }
 

@@ -37,8 +37,8 @@ let _flyToTarget = new THREE.Vector3();
 let _flyOnComplete = null;
 let _currentIslandId = null;
 
-const OVERVIEW_POS = new THREE.Vector3(0, 33, 60);
-const OVERVIEW_TARGET = new THREE.Vector3(0, 0.8, 0.5);
+const OVERVIEW_POS = new THREE.Vector3(2, 34, 62);
+const OVERVIEW_TARGET = new THREE.Vector3(-1.5, 1.2, 1.0);
 
 const ISLAND_IDS = [
   'center',
@@ -47,19 +47,20 @@ const ISLAND_IDS = [
   'weather'
 ];
 
+// 非對稱有機群島佈局：中央方濟主島＋北嶺雙碩士高地＋東翼三學士彎月海灣＋西岸燈塔角＋南岸高中探索港
 const ISLAND_CONFIG = {
-  'center':    { x: 0,     z: 0,     radius: 6.4, name: '靜宜國際學院島',                       short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  code: 'PUIC',  color: '#1e5f53', labelY: 7.8 },
-  'island-04': { x: -8.0,  z: -19.5, radius: 4.4, name: '寰宇管理碩士學位學程島（GMBA）',       short: '寰宇管理碩士島',   nameEn: 'GMBA',                  num: '04',  code: 'GMBA',  color: '#274363', labelY: 6.3 },
-  'island-05': { x: 8.0,   z: -19.5, radius: 4.4, name: '教育科技碩士學位學程島（GMET）',       short: '教育科技碩士島',   nameEn: 'GMET',                  num: '05',  code: 'GMET',  color: '#3b5d85', labelY: 6.3 },
-  'island-01': { x: 21.5,  z: -12.5, radius: 4.5, name: '寰宇管理學士學位學島',                 short: '寰宇管理學島',     nameEn: 'IBAP',                  num: '01',  code: 'IBAP',  color: '#1e5f53', labelY: 6.2 },
-  'island-02': { x: -21.5, z: -12.5, radius: 4.5, name: '寰宇外語教育學士學位學程島',           short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  code: 'GFLEP', color: '#2d6491', labelY: 6.2 },
-  'island-03': { x: 25.5,  z: 1.5,   radius: 4.5, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島',   nameEn: 'IMITA',                 num: '03',  code: 'IMITA', color: '#9c453c', labelY: 6.2 },
-  'island-06': { x: -25.5, z: 1.5,   radius: 4.5, name: '國際交流島',                           short: '國際交流島',       nameEn: 'Global Mobility',       num: '06',  code: '411',   color: '#b55d2b', labelY: 6.6 },
-  'island-07': { x: -18.5, z: 15.5,  radius: 4.4, name: '社會服務島',                           short: '社會服務島',       nameEn: 'Service Learning',      num: '07',  code: 'USL',   color: '#7c5a3c', labelY: 6.1 },
-  'island-08': { x: -6.2,  z: 19.5,  radius: 4.4, name: '專業訓練島',                           short: '專業訓練島',       nameEn: 'Language Training',     num: '08',  code: 'FLC',   color: '#1e5f53', labelY: 6.2 },
-  'island-09': { x: 6.2,   z: 19.5,  radius: 4.4, name: '科技支持島',                           short: '科技支持島',       nameEn: 'EdTech & Robotics',     num: '09',  code: 'TECH',  color: '#3d7b8c', labelY: 6.3 },
-  'island-10': { x: 18.5,  z: 15.5,  radius: 4.5, name: '高中生解惑島',                         short: '高中生解惑島',     nameEn: 'High School FAQ',       num: '10',  code: 'FAQ',   color: '#8f4b3a', labelY: 6.3 },
-  'weather':   { x: -30.0, z: 15.5,  radius: 3.1, name: '天氣看板小島',                         short: '氣象看板',         nameEn: 'Weather Station',       num: 'MET', code: 'MET',   color: '#b55d2b', labelY: 5.8 },
+  'center':    { x: -2.0,  z: 1.5,   elev: 0.45, radius: 6.4, name: '靜宜國際學院島',                       short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  code: 'PUIC',  color: '#1e5f53', labelY: 7.9 },
+  'island-04': { x: -12.5, z: -18.5, elev: 0.95, radius: 4.3, name: '寰宇管理碩士學位學程島（GMBA）',       short: '寰宇管理碩士島',   nameEn: 'GMBA',                  num: '04',  code: 'GMBA',  color: '#274363', labelY: 6.3 },
+  'island-05': { x: 3.5,   z: -22.0, elev: 1.15, radius: 4.3, name: '教育科技碩士學位學程島（GMET）',       short: '教育科技碩士島',   nameEn: 'GMET',                  num: '05',  code: 'GMET',  color: '#3b5d85', labelY: 6.3 },
+  'island-01': { x: 18.0,  z: -11.5, elev: 0.20, radius: 4.5, name: '寰宇管理學士學位學島',                 short: '寰宇管理學島',     nameEn: 'IBAP',                  num: '01',  code: 'IBAP',  color: '#1e5f53', labelY: 6.2 },
+  'island-02': { x: 24.5,  z: 3.5,   elev: 0.05, radius: 4.6, name: '寰宇外語教育學士學位學程島',           short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  code: 'GFLEP', color: '#2d6491', labelY: 6.2 },
+  'island-03': { x: 16.0,  z: 16.5,  elev: 0.25, radius: 4.4, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島',   nameEn: 'IMITA',                 num: '03',  code: 'IMITA', color: '#9c453c', labelY: 6.2 },
+  'island-06': { x: -24.5, z: -8.5,  elev: 0.40, radius: 4.4, name: '國際交流島',                           short: '國際交流島',       nameEn: 'Global Mobility',       num: '06',  code: '411',   color: '#b55d2b', labelY: 6.6 },
+  'island-07': { x: -22.5, z: 5.5,   elev: -0.05, radius: 4.1, name: '社會服務島',                          short: '社會服務島',       nameEn: 'Service Learning',      num: '07',  code: 'USL',   color: '#7c5a3c', labelY: 6.1 },
+  'island-08': { x: -4.0,  z: 17.5,  elev: 0.15, radius: 4.2, name: '專業訓練島',                           short: '專業訓練島',       nameEn: 'Language Training',     num: '08',  code: 'FLC',   color: '#1e5f53', labelY: 6.2 },
+  'island-09': { x: 6.5,   z: 21.0,  elev: 0.30, radius: 4.3, name: '科技支持島',                           short: '科技支持島',       nameEn: 'EdTech & Robotics',     num: '09',  code: 'TECH',  color: '#3d7b8c', labelY: 6.3 },
+  'island-10': { x: -16.5, z: 18.5,  elev: 0.05, radius: 4.4, name: '高中生解惑島',                         short: '高中生解惑島',     nameEn: 'High School FAQ',       num: '10',  code: 'FAQ',   color: '#8f4b3a', labelY: 6.3 },
+  'weather':   { x: -32.0, z: 14.5,  elev: -0.20, radius: 2.9, name: '天氣看板小島',                        short: '氣象礁',           nameEn: 'Weather Station',       num: 'MET', code: 'MET',   color: '#b55d2b', labelY: 5.8 },
 };
 
 const islandMeshes = {};
@@ -474,7 +475,8 @@ function _buildSnow() {
 function _buildIslands() {
   for (const [id, cfg] of Object.entries(ISLAND_CONFIG)) {
     const group = new THREE.Group();
-    group.position.set(cfg.x, 0, cfg.z);
+    const elev = cfg.elev || 0;
+    group.position.set(cfg.x, elev, cfg.z);
     group.userData.islandId = id;
 
     _buildIslandTerrain(id, cfg, group);
@@ -542,14 +544,16 @@ function _buildIslandTerrain(id, cfg, group) {
   const seed = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 0.37;
   const r = cfg.radius;
 
-  // 1. 深灰藍岩層基座
-  const baseGeo = new THREE.CylinderGeometry(r + 0.65, r - 0.1, 0.9, 20, 1);
-  _perturbRadius(baseGeo, seed, 0.075);
+  // 1. 深灰藍岩層基座（隨高低落差延伸至海床，營造真實立體礁岩）
+  const elev = cfg.elev || 0;
+  const baseH = 1.15 + Math.max(0, elev);
+  const baseGeo = new THREE.CylinderGeometry(r + 0.68, r + 0.08, baseH, 20, 1);
+  _perturbRadius(baseGeo, seed, 0.085);
   const baseMesh = new THREE.Mesh(
     baseGeo,
     new THREE.MeshStandardMaterial({ color: 0x556777, roughness: 0.95, flatShading: true })
   );
-  baseMesh.position.y = -0.6;
+  baseMesh.position.y = -0.55 - Math.max(0, elev) * 0.5;
   group.add(baseMesh);
 
   // 2. 淺冰岸邊緣
@@ -1720,23 +1724,21 @@ function updateDriftBottles(entries = []) {
 }
 
 function _buildBridges() {
-  // 中央放射橋 + 外環串聯橋，讓 10 座主題島與氣象島自然相連
+  // 依「S 型海峽航道」串聯各聚落：北嶺高架雙碩士橋、東翼三學士彎月海灣橋、西岸燈塔角與南岸高中探索港
   const pairs = [
-    ['center', 'island-01'],
-    ['center', 'island-02'],
     ['center', 'island-04'],
     ['center', 'island-05'],
-    ['center', 'island-08'],
-    ['center', 'island-09'],
     ['island-04', 'island-05'],
-    ['island-05', 'island-01'],
-    ['island-01', 'island-03'],
-    ['island-03', 'island-10'],
-    ['island-10', 'island-09'],
-    ['island-04', 'island-02'],
-    ['island-02', 'island-06'],
-    ['island-06', 'island-07'],
-    ['island-07', 'island-08'],
+    ['center', 'island-01'],
+    ['island-01', 'island-02'],
+    ['island-02', 'island-03'],
+    ['island-03', 'island-09'],
+    ['center', 'island-08'],
+    ['island-08', 'island-09'],
+    ['island-08', 'island-10'],
+    ['island-10', 'island-07'],
+    ['island-07', 'island-06'],
+    ['island-06', 'island-04'],
     ['island-07', 'weather'],
   ];
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x9e7b56, roughness: 0.9, flatShading: true });
@@ -1746,8 +1748,10 @@ function _buildBridges() {
     const a = ISLAND_CONFIG[aId];
     const b = ISLAND_CONFIG[bId];
     if (!a || !b) return;
-    const start = new THREE.Vector3(a.x, 0.42, a.z);
-    const end = new THREE.Vector3(b.x, 0.42, b.z);
+    const ay = 0.5 + (a.elev || 0) * 0.72;
+    const by = 0.5 + (b.elev || 0) * 0.72;
+    const start = new THREE.Vector3(a.x, ay, a.z);
+    const end = new THREE.Vector3(b.x, by, b.z);
     const dir = end.clone().sub(start);
     const len = Math.max(1.2, dir.length() - a.radius * 0.84 - b.radius * 0.84);
     const mid = start.clone().addScaledVector(dir.clone().normalize(), a.radius * 0.84 + len / 2);
@@ -1939,8 +1943,9 @@ function flyToIsland(id, onComplete) {
   _cinematicLocked = true;
   _currentIslandId = id;
   const dist = id === 'center' ? 14 : id === 'weather' ? 10 : 12.5;
-  const target = new THREE.Vector3(cfg.x, 2.2, cfg.z);
-  const pos = new THREE.Vector3(cfg.x + (id === 'weather' ? 4 : -2.5), 9.0, cfg.z + dist);
+  const elev = cfg.elev || 0;
+  const target = new THREE.Vector3(cfg.x, 2.2 + elev, cfg.z);
+  const pos = new THREE.Vector3(cfg.x + (id === 'weather' ? 4 : -2.5), 9.0 + elev, cfg.z + dist);
 
   if (_reducedMotion) {
     camera.position.copy(pos);

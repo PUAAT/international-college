@@ -267,8 +267,8 @@ function setupWeatherBoard() {
   weatherTexture = new THREE.CanvasTexture(weatherCanvas);
 
   const boardGroup = new THREE.Group();
-  boardGroup.position.set(-30.0, 1.88, 15.9);
-  boardGroup.rotation.y = 0.35;
+  boardGroup.position.set(-32.0, 1.68, 14.9);
+  boardGroup.rotation.y = 0.42;
 
   // 木造支架
   const postMat = new THREE.MeshStandardMaterial({ color: 0x6b4c32, roughness: 0.9 });
@@ -479,7 +479,7 @@ export function triggerMeteorShower() {
     }, i * 300);
   }
 
-  showToast('🌠 流星雨來了！許個願吧～');
+  showToast('夜晚流星雨已開啟');
 }
 
 function createMeteor() {

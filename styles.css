@@ -584,27 +584,69 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #faf8f3;
 }
 
-/* 3D 島嶼標籤（克制建築導覽牌樣式） */
+/* 3D 島嶼標籤（建築展場極簡指示牌，底部細針指向島嶼） */
 .island-label {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
-  background: rgba(251, 249, 245, 0.92);
-  color: #1d2a2f;
-  border: 1px solid rgba(29, 42, 47, 0.18);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(17, 29, 34, 0.16);
+  padding: 5px 10px 5px 7px;
+  background: rgba(252, 250, 246, 0.94);
+  color: #1c282d;
+  border: 1px solid rgba(28, 40, 45, 0.14);
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(17, 29, 34, 0.12);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   user-select: none;
   transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.island-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 1px;
+  height: 9px;
+  background: rgba(28, 40, 45, 0.38);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* 抽屜頂部官方識別 Logo（外部嵌入官網原檔，載入失敗自動隱藏） */
+.panel-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.island-official-logo {
+  max-height: 30px;
+  max-width: 138px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 2px 5px;
+  border: 1px solid rgba(28, 40, 45, 0.08);
+}
+
+.gb-sheet-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .island-label:hover {

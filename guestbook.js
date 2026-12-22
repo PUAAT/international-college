@@ -15,11 +15,64 @@
       listBox.append(row);
     });
   }
+  function parseGviz(rawText) {
+    const start = rawText.indexOf('{');
+    const end = rawText.lastIndexOf('}');
+    if (start === -1 || end === -1) return [];
+    const data = JSON.parse(rawText.slice(start, end + 1));
+    const rows = (data && data.table && data.table.rows) || [];
+    const out = [];
+    rows.forEach((r, idx) => {
+      const c = (r.c || []).map(cell => (cell && cell.v != null ? String(cell.v).trim() : ''));
+      if (!c.some(Boolean)) return;
+      // 跳過標題列
+      if (idx === 0 && /^(id|暱稱|name|姓名)$/i.test(c[0] || '')) return;
+      // 支援 6 欄 Apps Script 格式 [id, at, name, message, island, status]
+      if (c.length >= 6 && c[2]) {
+        if (c[5] && c[5].toLowerCase() !== 'public') return;
+        out.push({ id: c[0], at: c[1] || new Date().toISOString(), name: c[2], message: c[3] || '', island: c[4] || '' });
+      } else if (c[0]) {
+        // 支援使用者直接在試算表手填簡易欄位 [暱稱, 想說的話, 島嶼, 日期]
+        out.push({ id: `row-${idx}`, at: c[3] || new Date().toISOString(), name: c[0], message: c[1] || '', island: c[2] || '' });
+      }
+    });
+    return out.reverse().slice(0, 60);
+  }
+
   async function load() {
+    if (!o.endpoint && o.sheetId) {
+      try {
+        const gvizUrl = `https://docs.google.com/spreadsheets/d/${o.sheetId}/gviz/tq?tqx=out:json`;
+        const r = await fetch(gvizUrl, { cache: 'no-store' });
+        const txt = await r.text();
+        entries = parseGviz(txt);
+        total = entries.length;
+        panel.querySelector('.gb-count').textContent = total > 0
+          ? `已連線 Google 試算表・目前有 ${total} 封永久漂流信`
+          : '已連線 Google 試算表・尚無漂流信紀錄';
+        draw();
+        if (!total) {
+          listBox.textContent = '';
+          const p = el('p', 'gb-empty', '已成功連線至專屬 Google 試算表！目前表內尚未有留言。只要在試算表填入「暱稱、留言、島嶼」，或部署 Apps Script 啟用站內即時送出，漂流瓶就會永久浮現在海面上。');
+          listBox.append(p);
+          if (o.sheetUrl) {
+            const a = el('a', 'gb-sheet-link', '開啟海面漂流信 Google 試算表 →');
+            a.href = o.sheetUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            listBox.append(a);
+          }
+        }
+        if (o.onEntries) o.onEntries(entries, total);
+        return entries;
+      } catch (e) {
+        panel.querySelector('.gb-count').textContent = '無法讀取 Google 試算表，請確認共享權限為「知道連結的任何人皆可檢視」';
+        if (o.onEntries) o.onEntries([], 0);
+        return [];
+      }
+    }
     if (!o.endpoint) {
       panel.querySelector('.gb-count').textContent = '尚未連接 Google 試算表後端（免費永久保存）';
       listBox.textContent = '';
-      listBox.append(el('p', 'gb-empty', '島主將專案中的 google-sheets-guestbook.gs 部署為 Google Apps Script 網址並貼入 content.json 後，大家的漂流信就會永久保存在試算表並浮現在海面上。'));
+      listBox.append(el('p', 'gb-empty', '將專案中的 google-sheets-guestbook.gs 部署為 Google Apps Script 網址並貼入 content.json 後，大家的漂流信就會永久保存在試算表並浮現在海面上。'));
       if (o.onEntries) o.onEntries([], 0);
       return [];
     }
@@ -41,7 +94,7 @@
   async function submit(ev) {
     ev.preventDefault();
     if (!o.endpoint) {
-      say('尚未連接 Google 試算表網址，請先依 google-sheets-guestbook.gs 步驟完成免費部署。', true);
+      say('目前已即時同步讀取 Google 試算表；若要直接在網頁上寫入試算表，請在該試算表的「擴充功能 → Apps Script」貼上 google-sheets-guestbook.gs 並部署網址即可。', true);
       return;
     }
     const btn = form.querySelector('button[type=submit]'), f = form.elements;

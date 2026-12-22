@@ -169,18 +169,18 @@ export function movePlayerTo(islandId) {
   if (!playerMesh || !currentAdventurer) return;
 
   const islandCoords = {
-    'center':    new THREE.Vector3(0, 1.88, 2.2),
-    'island-01': new THREE.Vector3(21.5, 1.88, -12.5),
-    'island-02': new THREE.Vector3(-21.5, 1.88, -12.5),
-    'island-03': new THREE.Vector3(25.5, 1.88, 1.5),
-    'island-04': new THREE.Vector3(-8.0, 1.88, -19.5),
-    'island-05': new THREE.Vector3(8.0, 1.88, -19.5),
-    'island-06': new THREE.Vector3(-25.5, 1.88, 1.5),
-    'island-07': new THREE.Vector3(-18.5, 1.88, 15.5),
-    'island-08': new THREE.Vector3(-6.2, 1.88, 19.5),
-    'island-09': new THREE.Vector3(6.2, 1.88, 19.5),
-    'island-10': new THREE.Vector3(18.5, 1.88, 15.5),
-    'weather':   new THREE.Vector3(-30.0, 1.88, 15.5)
+    'center':    new THREE.Vector3(-2.0, 2.33, 3.6),
+    'island-01': new THREE.Vector3(18.0, 2.08, -11.5),
+    'island-02': new THREE.Vector3(24.5, 1.93, 3.5),
+    'island-03': new THREE.Vector3(16.0, 2.13, 16.5),
+    'island-04': new THREE.Vector3(-12.5, 2.83, -18.5),
+    'island-05': new THREE.Vector3(3.5, 3.03, -22.0),
+    'island-06': new THREE.Vector3(-24.5, 2.28, -8.5),
+    'island-07': new THREE.Vector3(-22.5, 1.83, 5.5),
+    'island-08': new THREE.Vector3(-4.0, 2.03, 17.5),
+    'island-09': new THREE.Vector3(6.5, 2.18, 21.0),
+    'island-10': new THREE.Vector3(-16.5, 1.93, 18.5),
+    'weather':   new THREE.Vector3(-32.0, 1.68, 14.5)
   };
 
   const target = islandCoords[islandId] || islandCoords['center'];
@@ -304,7 +304,7 @@ function checkLevelUp() {
   const lv = getLevel(exp);
   if (lv > previousLevel) {
     previousLevel = lv;
-    showToast(`🎉 恭喜升級！達到等級 Lv.${lv}！`);
+    showToast(`探索等級提升至 Lv.${lv}`);
   }
 }
 
@@ -350,7 +350,7 @@ function startQuizSession(questions, islandId, isCenterFinal) {
 
   function renderQuestion() {
     const q = questions[currentIdx];
-    modal.querySelector('.quiz-title').textContent = isCenterFinal ? '🏛️ 中央島最終試煉' : `⚔️ ${getIslandName(islandId)} 挑戰`;
+    modal.querySelector('.quiz-title').textContent = isCenterFinal ? '中央島綜合試煉' : `${getIslandName(islandId)}・學程測驗`;
     modal.querySelector('.quiz-progress').textContent = `第 ${currentIdx + 1} 題 / 共 ${questions.length} 題`;
     modal.querySelector('.quiz-question').textContent = q.q;
 
@@ -384,11 +384,11 @@ function startQuizSession(questions, islandId, isCenterFinal) {
             saveProgress();
             checkLevelUp();
           }
-          expBox.textContent = '✅ 答對了！' + q.explanation;
+          expBox.textContent = '答對了。' + q.explanation;
           expBox.className = 'quiz-explanation success';
         } else {
           btn.classList.add('wrong');
-          expBox.textContent = '❌ 答錯了。正確答案是【' + q.options.find(o => o.id === q.answer).text + '】。' + q.explanation;
+          expBox.textContent = '答案為「' + q.options.find(o => o.id === q.answer).text + '」。' + q.explanation;
           expBox.className = 'quiz-explanation fail';
         }
         expBox.hidden = false;
@@ -655,7 +655,7 @@ export function updatePassportUI() {
       const found = stats.foundAnimals.includes(a.id);
       const chip = document.createElement('div');
       chip.className = `animal-stamp${found ? ' found' : ''}`;
-      chip.textContent = found ? `${a.icon} ${a.name}` : '？ 未發現';
+      chip.textContent = found ? a.name : '未發現';
       animalGrid.appendChild(chip);
     });
   }

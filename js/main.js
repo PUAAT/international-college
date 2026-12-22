@@ -188,6 +188,18 @@ export function openIslandPanel(islandId) {
   if (!data) return;
 
   document.getElementById('island-eyebrow').textContent = data.group || '國際學院';
+  const logoEl = document.getElementById('island-official-logo');
+  if (logoEl) {
+    if (data.logoUrl) {
+      logoEl.hidden = false;
+      logoEl.alt = `${data.officialName || data.name} 官方標誌`;
+      logoEl.onerror = () => { logoEl.hidden = true; };
+      logoEl.src = data.logoUrl;
+    } else {
+      logoEl.hidden = true;
+      logoEl.removeAttribute('src');
+    }
+  }
   panel.querySelector('.island-title').textContent = data.name;
   panel.querySelector('.island-subtitle').textContent = data.nameEn || '';
   panel.querySelector('.island-intro').textContent = data.intro || '';
@@ -501,17 +513,28 @@ function closeBubbles() {
 // 工具列與次要浮出選單
 // ─────────────────────────────────────────────────────────────────────────────
 function setupToolbarEvents() {
+  document.getElementById('btn-goto-hs')?.addEventListener('click', () => {
+    sceneMod.flyToIsland('island-10');
+    openIslandPanel('island-10');
+    rpgMod.movePlayerTo('island-10');
+  });
+
   document.getElementById('btn-reset-view')?.addEventListener('click', () => {
+    document.getElementById('more-menu').hidden = true;
     document.getElementById('island-panel').hidden = true;
     sceneMod.returnToOverview();
   });
 
   const modalList = document.getElementById('island-list-modal');
-  document.getElementById('btn-open-list')?.addEventListener('click', () => { modalList.hidden = false; });
+  document.getElementById('btn-open-list')?.addEventListener('click', () => {
+    document.getElementById('more-menu').hidden = true;
+    modalList.hidden = false;
+  });
   modalList?.querySelector('.btn-close-modal')?.addEventListener('click', () => { modalList.hidden = true; });
 
   const modalSearch = document.getElementById('search-modal');
   document.getElementById('btn-open-search')?.addEventListener('click', () => {
+    document.getElementById('more-menu').hidden = true;
     modalSearch.hidden = false;
     document.getElementById('search-input')?.focus();
   });
@@ -545,6 +568,8 @@ function setupVideoModal() {
   if (!modal) return;
 
   document.getElementById('btn-open-videos')?.addEventListener('click', () => openVideoModal());
+  const vBadge = document.getElementById('video-count-badge');
+  if (vBadge && contentData?.videos) vBadge.textContent = String(contentData.videos.length);
   closeBtn?.addEventListener('click', () => {
     modal.hidden = true;
     if (iframe) iframe.src = 'about:blank';
@@ -628,17 +653,19 @@ function setupLangToggle() {
   const dict = {
     zh: {
       siteTitle: '靜宜國際學院島',
-      siteTagline: '方濟樓・三學士二碩士、高中解惑與五大特色',
+      siteTagline: '臺中沙鹿・方濟樓・三學士二碩士與國際移動',
       qaBtn: '導覽問答',
       videosBtn: '影音',
+      hsBtn: '高中專區',
       passportBtn: '護照',
       rewardsBtn: '獎勵'
     },
     en: {
       siteTitle: 'PU International College Isle',
-      siteTagline: "Francis Hall · 3 BA, 2 MA, High School FAQ & Global Hubs",
+      siteTagline: 'St. Francis Hall · 3 BA, 2 MA & Global Mobility',
       qaBtn: 'Guide QA',
       videosBtn: 'Videos',
+      hsBtn: 'High School',
       passportBtn: 'Passport',
       rewardsBtn: 'Rewards'
     }
@@ -1116,10 +1143,12 @@ function setupVisitCounterAndGuestbook() {
     window.IslandVisits.mount({ endpoint: '/api/visits' });
   }
   if (window.IslandGuestbook && typeof window.IslandGuestbook.mount === 'function') {
-    const gasUrl = (contentData?.site?.guestbook?.gasUrl || '').trim();
+    const gbCfg = contentData?.site?.guestbook || {};
     window.IslandGuestbook.mount({
-      endpoint: gasUrl,
-      title: '海面漂流信（永久留名）',
+      endpoint: (gbCfg.gasUrl || '').trim(),
+      sheetId: (gbCfg.sheetId || '').trim(),
+      sheetUrl: (gbCfg.sheetUrl || '').trim(),
+      title: '海面漂流信（Google 試算表永久紀錄）',
       buttonLabel: '漂流信',
       islands: ['靜宜國際學院島', ...(contentData.islands || []).map(i => i.name)],
       button: true,
