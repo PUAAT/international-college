@@ -2662,10 +2662,120 @@ function tick(dt) {
       }
       waterfallParticles.geometry.attributes.position.needsUpdate = true;
     }
+
+    // #13 互動爆發粒子動畫
+    for (let i = _burstSystems.length - 1; i >= 0; i--) {
+      const b = _burstSystems[i];
+      b.age += dt;
+      const pos = b.points.geometry.attributes.position.array;
+      for (let k = 0; k < b.vels.length; k++) {
+        pos[k * 3] += b.vels[k].x * dt;
+        pos[k * 3 + 1] += b.vels[k].y * dt;
+        pos[k * 3 + 2] += b.vels[k].z * dt;
+        b.vels[k].y -= dt * 3.8;
+      }
+      b.points.geometry.attributes.position.needsUpdate = true;
+      b.points.material.opacity = Math.max(0, 1 - b.age / 1.4);
+      if (b.age >= 1.4) {
+        scene.remove(b.points);
+        b.points.geometry.dispose();
+        b.points.material.dispose();
+        _burstSystems.splice(i, 1);
+      }
+    }
   }
 
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
+}
+
+// #13 互動彩紙星光爆發粒子
+const _burstSystems = [];
+function spawnBurstParticles(islandId) {
+  if (!scene || isReducedMotion) return;
+  const cfg = ISLAND_CONFIG[islandId];
+  if (!cfg) return;
+  const count = 28;
+  const positions = new Float32Array(count * 3);
+  const vels = [];
+  const baseY = 2.6 + (cfg.elev || 0);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = cfg.x;
+    positions[i * 3 + 1] = baseY;
+    positions[i * 3 + 2] = cfg.z;
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1.4 + Math.random() * 2.2;
+    vels.push({ x: Math.cos(ang) * spd, y: 2.8 + Math.random() * 2.5, z: Math.sin(ang) * spd });
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xffd166, size: 0.34, transparent: true, opacity: 1, depthWrite: false });
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+  _burstSystems.push({ points: pts, vels, age: 0 });
+}
+
+// #14 季節與節慶氛圍切換（snow / sakura / festive）
+let _currentSeason = 'snow';
+function setSeasonMode(mode = 'snow') {
+  _currentSeason = mode;
+  if (snowParticles && snowParticles.material) {
+    if (mode === 'sakura') {
+      snowParticles.material.color.setHex(0xffb7d5);
+      snowParticles.material.size = 0.28;
+    } else if (mode === 'festive') {
+      snowParticles.material.color.setHex(0xffd76b);
+      snowParticles.material.size = 0.30;
+    } else {
+      snowParticles.material.color.setHex(0xffffff);
+      snowParticles.material.size = 0.20;
+    }
+  }
+  if (scene && scene.fog) {
+    if (mode === 'sakura') scene.fog.color.setHex(0xf2dce6);
+    else if (mode === 'festive') scene.fog.color.setHex(0xf2e4cc);
+    else setTimeOfDay(timeMode);
+  }
+  return _currentSeason;
+}
+
+// #12 01–03 學程專屬辨識地標裝飾（於場景建立後掛載）
+function addDepartmentSignatureProps() {
+  if (!scene) return;
+  const isl1 = islandMeshes['island-01'];
+  if (isl1) {
+    // BIBA 貿易羅盤地球儀
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.7 }));
+    ped.position.set(1.55, 2.15, 1.35);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2b7a69, roughness: 0.4 }));
+    globe.position.set(1.55, 2.75, 1.35);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.03, 8, 20), new THREE.MeshStandardMaterial({ color: 0xd9a848, metalness: 0.5, roughness: 0.3 }));
+    ring.position.set(1.55, 2.75, 1.35); ring.rotation.x = 1.1;
+    isl1.add(ped, globe, ring);
+  }
+  const isl2 = islandMeshes['island-02'];
+  if (isl2) {
+    // GFLEP 雙語書塔雕塑
+    const colors = [0x2d6491, 0xc95a42, 0x2a7a5c];
+    colors.forEach((c, idx) => {
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.72 - idx * 0.08, 0.18, 0.52 - idx * 0.06), new THREE.MeshStandardMaterial({ color: c, roughness: 0.65 }));
+      bk.position.set(-1.45, 2.02 + idx * 0.19, 1.25);
+      bk.rotation.y = idx * 0.32;
+      isl2.add(bk);
+    });
+  }
+  const isl3 = islandMeshes['island-03'];
+  if (isl3) {
+    // IMITA 攝影棚三腳架電影機
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: 0.45 });
+    const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.30, 0.54), dark);
+    camBody.position.set(1.45, 2.65, 1.15);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.13, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0x7aa9c4, metalness: 0.5, roughness: 0.25 }));
+    lens.rotation.x = Math.PI / 2; lens.position.set(1.45, 2.65, 1.50);
+    const tripod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.34, 0.72, 3), dark);
+    tripod.position.set(1.45, 2.24, 1.15);
+    isl3.add(camBody, lens, tripod);
+  }
 }
 
 function dispose() {
@@ -2692,6 +2802,9 @@ export {
   setReducedMotion,
   getIslandIds,
   updateDriftBottles,
+  spawnBurstParticles,
+  setSeasonMode,
+  addDepartmentSignatureProps,
   tick,
   dispose,
 };

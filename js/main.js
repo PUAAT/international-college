@@ -3,14 +3,17 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js?v=24';
-import * as livingMod from './living.js?v=24';
-import * as rpgMod from './rpg.js?v=24';
-import * as featuresMod from './features.js?v=24';
-import { getLang, setLang, t, applyTranslations } from './i18n.js?v=24';
-import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=24';
-import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=24';
-import { initAuthPortal } from './auth-portal.js?v=24';
+import * as sceneMod from './scene.js?v=25';
+import * as livingMod from './living.js?v=25';
+import * as rpgMod from './rpg.js?v=25';
+import * as featuresMod from './features.js?v=25';
+import { getLang, setLang, t, applyTranslations } from './i18n.js?v=25';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=25';
+import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=25';
+import { initAuthPortal, fetchCustomQuizzes, openLeaderboardModal, trackAnalyticsEvent } from './auth-portal.js?v=25';
+import { initAdmissionsSuite, renderIslandGallery } from './admissions-suite.js?v=25';
+import { playSfx, setupHoverPreviewCard, setupPhotoMode, setupAccessibilityControls } from './polish-fx.js?v=25';
+import { ISLAND_CONTENT_I18N } from './island-content-i18n.js?v=25';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -229,6 +232,7 @@ async function bootstrap() {
   const renderer = sceneMod.getRenderer();
 
   livingMod.init(scene, camera, renderer, contentData);
+  sceneMod.addDepartmentSignatureProps();
   rpgMod.init(scene, camera, contentData, (islandId) => openIslandPanel(islandId));
   featuresMod.init(scene, camera, renderer, contentData, {
     flyToIsland: (id) => sceneMod.flyToIsland(id),
@@ -261,6 +265,7 @@ async function bootstrap() {
 
   livingMod.onResidentClick((info, pos) => showResidentBubble(info, pos));
   livingMod.onAnimalClick((type) => {
+    playSfx('animal');
     rpgMod.markAnimalFound(type);
     showAnimalBubble(type);
   });
@@ -271,6 +276,41 @@ async function bootstrap() {
   setupCampusHubModal();
   initAuthPortal(contentData, rpgMod);
   setupRewardsModal();
+  const admSuite = initAdmissionsSuite({
+    openIsland: (id) => { sceneMod.flyToIsland(id); openIslandPanel(id); rpgMod.movePlayerTo(id); }
+  });
+  const photoCtrl = setupPhotoMode();
+  const a11yCtrl = setupAccessibilityControls();
+  setupHoverPreviewCard(contentData, () => rpgMod.getStampStats());
+
+  const closeMenu = () => { const m = document.getElementById('more-menu'); if (m) m.hidden = true; };
+  const bindMenu = (id, fn) => { const elB = document.getElementById(id); if (elB) elB.onclick = () => { closeMenu(); fn(); }; };
+  bindMenu('btn-open-major-quiz', () => admSuite.openMajorQuiz());
+  bindMenu('btn-open-compare', () => admSuite.openCompareTable());
+  bindMenu('btn-open-worldmap', () => admSuite.openWorldMap());
+  bindMenu('btn-open-leaderboard', () => openLeaderboardModal(''));
+  bindMenu('btn-photo-mode', () => photoCtrl.enterPhoto());
+  let seasonIdx = 0;
+  const seasonModes = [['snow', '極地雪景'], ['sakura', '春季櫻花'], ['festive', '校慶慶典']];
+  bindMenu('btn-season', () => {
+    seasonIdx = (seasonIdx + 1) % seasonModes.length;
+    sceneMod.setSeasonMode(seasonModes[seasonIdx][0]);
+    const sl = document.getElementById('season-label');
+    if (sl) sl.textContent = seasonModes[seasonIdx][1];
+  });
+  bindMenu('btn-toggle-hc', () => {
+    const on = a11yCtrl.toggleHighContrast();
+    const l = document.getElementById('hc-status-label'); if (l) l.textContent = on ? '開' : '關';
+  });
+  bindMenu('btn-toggle-lgfont', () => {
+    const on = a11yCtrl.toggleLargeFont();
+    const l = document.getElementById('lgfont-status-label'); if (l) l.textContent = on ? '開' : '關';
+  });
+
+  // #17 註冊 PWA Service Worker
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
   setupLangToggle();
   setupMoreMenu();
   setupIslandPanel();
@@ -416,11 +456,16 @@ export function openIslandPanel(islandId) {
       logoEl.removeAttribute('src');
     }
   }
-  panel.querySelector('.island-title').textContent = (getLang() !== 'zh' && data.nameEn) ? data.nameEn : data.name;
-  panel.querySelector('.island-subtitle').textContent = (getLang() !== 'zh') ? data.name : (data.nameEn || '');
-  panel.querySelector('.island-intro').textContent = (getLang() !== 'zh' && data.introEn) ? data.introEn : (data.intro || '');
-  panel.querySelector('.island-desc').textContent = data.desc || '';
+  const curLang = getLang();
+  const loc = (curLang !== 'zh' && ISLAND_CONTENT_I18N[islandId]) ? (ISLAND_CONTENT_I18N[islandId][curLang] || ISLAND_CONTENT_I18N[islandId].en) : null;
+  panel.querySelector('.island-title').textContent = (curLang !== 'zh' && data.nameEn) ? data.nameEn : data.name;
+  panel.querySelector('.island-subtitle').textContent = (curLang !== 'zh') ? data.name : (data.nameEn || '');
+  panel.querySelector('.island-intro').textContent = (curLang !== 'zh' && data.introEn) ? data.introEn : (data.intro || '');
+  panel.querySelector('.island-desc').textContent = (loc && loc.desc) ? loc.desc : (data.desc || '');
   document.getElementById('island-extra').textContent = `代表建築：${data.landmark || '方濟樓'}`;
+
+  // #3 實景校園照片牆
+  renderIslandGallery(islandId);
 
   // 結構化基本資訊格
   const factsGrid = document.getElementById('island-facts');
@@ -431,10 +476,10 @@ export function openIslandPanel(islandId) {
     factsGrid.appendChild(cell);
   });
 
-  // 學習重點
+  // 學習重點（支援 6 語系 #16）
   const pointsList = panel.querySelector('.island-points');
   pointsList.textContent = '';
-  (data.points || []).forEach(pt => pointsList.appendChild(el('li', null, pt)));
+  ((loc && loc.points) || data.points || []).forEach(pt => pointsList.appendChild(el('li', null, pt)));
 
   // 本島師資・公告・法規直達按鈕（參考靜宜觀光島設計，點擊直達該學程真實官網）
   const hubSec = document.getElementById('island-hub-section');
@@ -632,14 +677,18 @@ export function openIslandPanel(islandId) {
   if (challengeBtn) {
     const need = contentData?.rpgRules?.centerUnlockStamps || 5;
     challengeBtn.textContent = islandId === 'center' ? `綜合測驗（需 ${need} 枚島章）` : '接受主題小測驗';
-    challengeBtn.onclick = () => {
+    challengeBtn.onclick = async () => {
       panel.hidden = true;
-      rpgMod.openChallenge(islandId);
+      const customQs = await fetchCustomQuizzes(islandId);
+      rpgMod.openChallenge(islandId, customQs);
     };
   }
 
-  // 打開面板即記錄探索集章（方便新生／高中生逛完就能蓋章）
+  // 打開面板即記錄探索集章、觸發粒子音效與匿名熱區統計
   rpgMod.markVisited(islandId);
+  playSfx('stamp');
+  sceneMod.spawnBurstParticles(islandId);
+  trackAnalyticsEvent('island_open', islandId, getLang());
 
   panel.hidden = false;
   panel.setAttribute('aria-hidden', 'false');
@@ -665,7 +714,7 @@ function setupIslandPanel() {
     if (styleM && !styleM.hidden) { styleM.hidden = true; return; }
     if (!panel.hidden) { panel.hidden = true; sceneMod.returnToOverview(); }
     closeBubbles();
-    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'campus-hub-modal', 'account-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
+    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'campus-hub-modal', 'account-modal', 'admissions-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
       const m = document.getElementById(id);
       if (m) m.hidden = true;
     });

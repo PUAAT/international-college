@@ -1,0 +1,17 @@
+{
+  "name": "靜宜國際學院島｜PU International College",
+  "short_name": "靜宜國際島",
+  "description": "靜宜大學國際學院 3D 互動導覽島嶼：三學士、二碩士、411 遊留學、高中生適性選系與雲端護照。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1e5f53",
+  "theme_color": "#1e5f53",
+  "icons": [
+    {
+      "src": "og-cover.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

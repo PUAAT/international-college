@@ -148,7 +148,7 @@ function loadSavedPlayer() {
   currentAdventurer = null;
 }
 
-// 儲存進度
+// 儲存進度並通知雲端自動同步
 function saveProgress() {
   if (!currentAdventurer || !currentAdventurer.name) return;
   try {
@@ -156,6 +156,19 @@ function saveProgress() {
     localStorage.setItem(LAST_PLAYER_KEY, currentAdventurer.name);
   } catch (e) {}
   updatePassportUI();
+  window.dispatchEvent(new CustomEvent('rpg-progress-changed'));
+}
+
+// #10 讓個人頁面可直接切換玩家名稱與 3D 主角造型
+export function setAdventurerAppearance(name, style) {
+  if (!currentAdventurer) {
+    currentAdventurer = { name: name || '方濟旅人', style: style || 'explorer', visitedIslands: ['center'], answeredQuestions: {}, stamps: [], foundAnimals: [] };
+  } else {
+    if (name) currentAdventurer.name = name;
+    if (style) currentAdventurer.style = style;
+  }
+  saveProgress();
+  createPlayerMesh();
 }
 
 // 計算總 EXP 與等級
@@ -387,8 +400,8 @@ function checkLevelUp() {
   }
 }
 
-// 開啟挑戰面板
-export function openChallenge(islandId) {
+// 開啟挑戰面板（支援合併教師端於 Supabase 建立的自訂題庫）
+export function openChallenge(islandId, extraQuestions = []) {
   let questions = [];
   let isCenterFinal = false;
 
@@ -400,20 +413,20 @@ export function openChallenge(islandId) {
       alert(`中央島綜合挑戰需先收集至少 ${unlockNeed} 枚主題島章（目前 ${stats.islandStampCount}/${stats.totalIslands} 枚）！請先探索外圈各主題島。`);
       return;
     }
-    // 從各島抽 5 題
     const allQuiz = [];
     contentData.islands.forEach(isl => {
       if (isl.quiz) allQuiz.push(...isl.quiz);
     });
-    // 洗牌取 5 題
     questions = [...allQuiz].sort(() => 0.5 - Math.random()).slice(0, 5);
   } else {
     const isl = contentData.islands.find(i => i.id === islandId);
-    if (!isl || !isl.quiz) {
+    const baseQs = (isl && isl.quiz) ? [...isl.quiz] : [];
+    const merged = [...baseQs, ...(Array.isArray(extraQuestions) ? extraQuestions : [])];
+    if (!merged.length) {
       alert('這座島目前沒有挑戰。');
       return;
     }
-    questions = [...isl.quiz];
+    questions = merged;
   }
 
   startQuizSession(questions, islandId, isCenterFinal);
