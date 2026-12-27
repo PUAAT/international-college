@@ -28,7 +28,7 @@ export const UI_DICT = {
     mSecAudio: '聲音與效能', mMusic: '環境音樂', mMotion: '減少動態', mQuality: '低畫質模式', mSources: '資料來源與說明',
     on: '開', off: '關',
     secPoints: '學習重點', secTracks: '課程模組與學分學程', secUnits: '學院旗下單位', secPartners: '國際交流與合作方向',
-    secGrad: '畢業門檻與規定', secCareers: '職涯發展方向', secHsFaq: '高中生最常問（ColleGo! 018073 參考）', secRelated: '相關主題子島',
+    secGrad: '畢業門檻與規定', secCareers: '職涯發展方向', secHsFaq: '高中生常見問題', secRelated: '相關主題子島',
     btnTalkNpc: '對話', btnWatchVid: '觀看學程官方宣傳影片', btnQuiz: '接受主題小測驗', btnCenterQuiz: '綜合測驗', btnOfficialSite: '前往官方網站', btnCollegeSite: '靜宜國際學院總覽',
     welcomeTitle: '歡迎探索靜宜國際學院島', welcomeDesc: '輸入代號即可記錄探索進度與島章，也可以先自由瀏覽 3D 地圖。',
     avatarExplorer: '探險家', avatarScholar: '學者', avatarCreator: '創作者', btnBrowse: '先自由逛逛', btnStartRpg: '開始探索',

@@ -3,14 +3,14 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js?v=21';
-import * as livingMod from './living.js?v=21';
-import * as rpgMod from './rpg.js?v=21';
-import * as featuresMod from './features.js?v=21';
-import { getLang, setLang, t, applyTranslations } from './i18n.js?v=21';
-import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=21';
-import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=21';
-import { initAuthPortal } from './auth-portal.js?v=23';
+import * as sceneMod from './scene.js?v=24';
+import * as livingMod from './living.js?v=24';
+import * as rpgMod from './rpg.js?v=24';
+import * as featuresMod from './features.js?v=24';
+import { getLang, setLang, t, applyTranslations } from './i18n.js?v=24';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=24';
+import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=24';
+import { initAuthPortal } from './auth-portal.js?v=24';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -1533,7 +1533,7 @@ function setupVisitCounterAndGuestbook() {
       endpoint: (gbCfg.gasUrl || '').trim(),
       sheetId: (gbCfg.sheetId || '').trim(),
       sheetUrl: (gbCfg.sheetUrl || '').trim(),
-      title: '海面漂流信（Google 試算表永久紀錄）',
+      title: '海面漂流信',
       buttonLabel: '漂流信',
       islands: ['靜宜國際學院島', ...(contentData.islands || []).map(i => i.name)],
       button: true,

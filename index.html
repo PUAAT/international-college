@@ -278,7 +278,7 @@
 
     <!-- 高中生解惑互動 FAQ（僅於高中生解惑島顯示） -->
     <section class="panel-section" id="island-hs-faq-section" hidden>
-      <h3 class="section-heading" data-i18n="secHsFaq">高中生最常問（ColleGo! 018073 參考）</h3>
+      <h3 class="section-heading" data-i18n="secHsFaq">高中生常見問題</h3>
       <div class="hs-faq-list" id="island-hs-faq-list"></div>
     </section>
 
@@ -344,7 +344,7 @@
 
   <!-- 地面漫遊 HUD 與手機方向鍵 -->
   <div class="walk-hud" id="walk-hud" hidden>
-    <button class="tool-btn primary" id="btn-exit-walk">結束漫遊（回到全景）</button>
+    <button class="tool-btn primary" id="btn-exit-walk">結束漫遊</button>
   </div>
   <div class="walk-tip" id="walk-tip" hidden>
     使用 WASD 或方向鍵移動，拖曳畫面環顧四周，Esc 退出漫遊
@@ -363,7 +363,7 @@
         <h2 class="modal-title">隨身背包</h2>
         <button class="btn-close-modal" id="btn-close-bag" aria-label="關閉">×</button>
       </div>
-      <p class="modal-desc">拾取沙灘貝殼，可與各島居民依序交換紀念小物（純前端小遊戲，非真實貨幣）。</p>
+      <p class="modal-desc">拾取沙灘貝殼，可與各島居民依序交換紀念小物。</p>
       <div class="bag-items" id="bag-items"></div>
       <div class="trade-chain">
         <h3 class="section-heading">交換路線</h3>
@@ -377,7 +377,7 @@
   <div class="modal-overlay" id="palette-panel" hidden role="dialog" aria-label="24 組配色主題">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title">配色主題（24 組亮暗色票）</h2>
+        <h2 class="modal-title">配色主題</h2>
         <button class="btn-close-modal btn-close-panel" aria-label="關閉">×</button>
       </div>
       <p class="modal-desc">僅調整背景、海面與介面色系，島嶼形狀與視角保持不變；選擇會自動記住。</p>
@@ -452,15 +452,15 @@
         </div>
       </div>
       <div class="exp-bar-wrap" aria-hidden="true"><div class="exp-bar-fill" id="exp-bar-fill"></div></div>
-      <h3 class="section-heading">十大主題島章（集滿 5 枚解鎖中央島綜合測驗）</h3>
+      <h3 class="section-heading">十大主題島章</h3>
       <div class="passport-stamps-grid passport-stamps-10" id="passport-stamps-grid"></div>
-      <h3 class="section-heading">極地動物尋寶圖鑑（點擊島上或海面小動物收集）</h3>
+      <h3 class="section-heading">極地動物尋寶圖鑑</h3>
       <div class="animal-stamps-grid" id="passport-animals-grid"></div>
       <div style="margin: 14px 0;">
-        <button class="tool-btn primary full-width" id="btn-passport-to-rewards">前往獎勵兌換室（下載紀念卡／核對序號）</button>
+        <button class="tool-btn primary full-width" id="btn-passport-to-rewards">前往獎勵兌換室</button>
       </div>
       <div class="save-code-box">
-        <label for="save-code-input">跨裝置接關碼（僅供換裝置接續進度，清除瀏覽器資料會移除本機存檔）</label>
+        <label for="save-code-input">跨裝置接關碼</label>
         <div class="save-code-row">
           <input id="save-code-input" type="text" placeholder="在此複製或貼上接關碼" aria-label="接關碼">
           <button class="tool-btn primary" id="btn-copy-save">複製</button>
@@ -477,7 +477,7 @@
       <h2 data-i18n="welcomeTitle">歡迎探索靜宜國際學院島</h2>
       <p data-i18n="welcomeDesc">輸入代號即可記錄探索進度與島章，也可以先自由瀏覽 3D 地圖。</p>
     </div>
-    <input id="setup-nickname" type="text" maxlength="12" placeholder="輸入代號（2–12 字，無需真名）" value="方濟旅人">
+    <input id="setup-nickname" type="text" maxlength="12" placeholder="輸入探索代號" value="方濟旅人">
     <div class="avatar-picker" role="radiogroup" aria-label="選擇角色造型">
       <label class="avatar-option">
         <input type="radio" name="setup-style" value="explorer" checked>
@@ -584,7 +584,7 @@
         <h2 class="modal-title">尼莫導覽問答</h2>
         <button class="btn-close-modal" aria-label="關閉">×</button>
       </div>
-      <p class="modal-desc">輸入關鍵字，從站內公開整理資料中尋找答案與出處（不需 API 金鑰）：</p>
+      <p class="modal-desc">輸入關鍵字，快速查找學院與各學程資料：</p>
       <div class="qa-chips">
         <button class="qa-chip" data-q="GMET">GMET 教育科技碩士</button>
         <button class="qa-chip" data-q="學習歷程">高中學習歷程</button>
@@ -681,6 +681,6 @@
   <script src="guestbook.js"></script>
 
   <!-- 主邏輯 ES Module -->
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

@@ -150,16 +150,16 @@ function renderAuthForm(bodyEl) {
   bodyEl.innerHTML = `
     <div class="auth-tabs">
       <button type="button" class="hub-tab-btn ${authTabMode === 'login' ? 'active' : ''}" data-auth-tab="login">帳號登入</button>
-      <button type="button" class="hub-tab-btn ${authTabMode === 'register' ? 'active' : ''}" data-auth-tab="register">建立雲端帳號（學生／教師）</button>
+      <button type="button" class="hub-tab-btn ${authTabMode === 'register' ? 'active' : ''}" data-auth-tab="register">建立雲端帳號</button>
     </div>
     <form id="auth-form" class="auth-form">
       <div class="auth-field">
-        <label for="auth-email">電子郵件 Email</label>
+        <label for="auth-email">電子郵件</label>
         <input id="auth-email" type="email" required placeholder="例如 name@example.com">
       </div>
       <div class="auth-field">
-        <label for="auth-password">密碼（至少 6 碼）</label>
-        <input id="auth-password" type="password" required minlength="6" placeholder="請輸入至少 6 碼密碼">
+        <label for="auth-password">密碼</label>
+        <input id="auth-password" type="password" required minlength="6" placeholder="至少 6 碼">
       </div>
       ${authTabMode === 'register' ? `
         <div class="auth-field">
@@ -200,7 +200,7 @@ function renderAuthForm(bodyEl) {
       <button type="button" class="tool-btn ghost" id="btn-demo-student">一鍵體驗學生端</button>
       <button type="button" class="tool-btn ghost" id="btn-demo-teacher">一鍵體驗教師端</button>
     </div>
-    <p class="source-footnote">後端由 <strong>Supabase Cloud PostgreSQL（東京節點）</strong> 提供即時認證、列級安全保護（RLS）與跨裝置同步。</p>
+    <p class="source-footnote">由 Supabase 雲端資料庫提供帳號驗證與跨裝置進度同步。</p>
   `;
 
   bodyEl.querySelectorAll('[data-auth-tab]').forEach(btn => {
@@ -421,7 +421,7 @@ async function renderTeacherPortal(bodyEl) {
     </div>
 
     <div class="profile-actions">
-      <button type="button" class="tool-btn primary" id="btn-export-csv">匯出 CSV 報表（Excel）</button>
+      <button type="button" class="tool-btn primary" id="btn-export-csv">匯出 CSV 報表</button>
       <button type="button" class="tool-btn ghost" id="btn-refresh-teacher">重新整理雲端數據</button>
       ${sheetUrl ? `<a class="tool-btn ghost" href="${sheetUrl}" target="_blank" rel="noopener noreferrer">管理漂流信試算表 ↗</a>` : ''}
       <a class="tool-btn ghost" href="assets/docs/game-guide.pdf" target="_blank" rel="noopener noreferrer">任務與參數說明 PDF</a>
