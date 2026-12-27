@@ -16,7 +16,7 @@
 | 編號 | 代碼 | 島嶼名稱 | 對應單位／主題 | 辦公室／備註 |
 |---|---|---|---|---|
 | `IC` | `PUIC` | 靜宜國際學院島 | 國際學院總覽・方濟樓主建築＋3D 影音看板 | 方濟樓 107 室 |
-| `01` | `IBAP` | 寰宇管理學島 | 寰宇管理學士學位學程 | 方濟樓 108 室 |
+| `01` | `BIBA` | 寰宇管理學島 | 寰宇管理學士學位學程 | 方濟樓 108 室 |
 | `02` | `GFLEP` | 寰宇外語教育島 | 寰宇外語教育學士學位學程（116 學年度更名「教育科技與語言應用」） | 方濟樓 210 室 |
 | `03` | `IMITA` | 智慧媒體科技島 | 智慧媒體與創新科技應用學士學位學程 | 方濟樓 106 室 |
 | `04` | `GMBA` | 寰宇管理碩士島 | 寰宇管理碩士學位學程（ESDES／Essex 雙聯與三聯） | 方濟樓 108 室 |
@@ -33,7 +33,7 @@
 - **多語系自適應介面與完整對話翻譯**：支援 6 語系（繁體中文、English、日本語、한국어、Tiếng Việt、Bahasa Indonesia），涵蓋頁首、即時時段、12 座 3D 島嶼標籤、歡迎選角卡片、全部 11 位駐點 NPC 校園情境對話選項、9 種動物互動與師資公告中心，切換語系即時生效且桌機／手機自動換行不跑版。
 - **3D 微縮群島與視角控制**：非對稱高低落差地形、日／暮／夜光影切換、5 組預設視角快捷鍵（鍵盤 `1`–`5`），支援桌機滑鼠與手機觸控操作。
 - **關節化 3D 角色與重雕動物模型**：內建 22 個標準 Binary `.glb` 模型（3 款使用者主角＋10 位駐點 NPC＋9 種重雕 3D 動物），具 `BodyRoot / HeadPivot / ArmPivot / LegPivot / TailPivot / WingPivot` 關節階層，支援平滑轉向、步態節奏、待命呼吸、揮手互動與分物種生態動作；點擊 NPC 可進行真實校園情境問答並播放對應語音。
-- **師資資訊館與各系公告整合中心**：彙整國際學院與五大學程（IBAP、GFLEP、IMITA、GMBA、GMET）官網之專兼任師資、行政團隊、最新公告、榮譽榜與法規表單下載，於底部「師資公告」按鈕與各學程島嶼抽屜皆可一鍵直達。
+- **師資資訊館與各系公告整合中心**：彙整國際學院與五大學程（BIBA、GFLEP、IMITA、GMBA、GMET）官網之專兼任師資、行政團隊、最新公告、榮譽榜與法規表單下載，於底部「師資公告」按鈕與各學程島嶼抽屜皆可一鍵直達。
 - **官方宣傳影片看板**：收錄 33 支經 YouTube oEmbed 驗證的靜宜國際學院、學程、ColleGo! 與 411 嘉年華公開影片，開啟影片時自動暫停背景鋼琴音樂（快捷鍵 `M`）。
 - **海面漂流信（Google 試算表永久留名）**：串接 Google Apps Script Web App，訪客留言永久寫入 Google 試算表並於 3D 海面呈現為可點擊的漂流瓶。
 - **探索護照與集章圖卡**：記錄 10 座主題島探索／測驗進度與 9 種動物發現紀錄，可於瀏覽器端即時產生 PNG 紀念圖卡與活動核對序號（不蒐集個資）。
@@ -107,7 +107,7 @@ A static Three.js 3D interactive campus guide for the **International College, P
 | ID | Code | Island | Program / Topic | Office / Source |
 |---|---|---|---|---|
 | `IC` | `PUIC` | International College Isle | College overview, St. Francis Hall & 3D video billboard | St. Francis Hall 107 |
-| `01` | `IBAP` | Global Management Isle | B.B.A. in Global Management | St. Francis Hall 108 |
+| `01` | `BIBA` | Global Management Isle | B.B.A. in Global Management | St. Francis Hall 108 |
 | `02` | `GFLEP` | Global Foreign Language Education Isle | B.A. in Global Foreign Language Education (renamed Educational Technology & Language Application from AY 116) | St. Francis Hall 210 |
 | `03` | `IMITA` | Smart Media & Tech Isle | B.S. in Innovative Media & Information Technology Applications | St. Francis Hall 106 |
 | `04` | `GMBA` | GMBA Graduate Peak | Global Master of Business Administration (ESDES / Essex dual & triple degrees) | St. Francis Hall 108 |

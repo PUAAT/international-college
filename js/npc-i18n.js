@@ -115,7 +115,7 @@ export const NPC_SCENARIOS_I18N = {
       choices: [
         { q: 'My English isn’t fluent yet—will I fall behind in EMI?', a: 'Not at all! Freshmen get free FLC exam prep courses, weekly English Corner sessions with 7 local & international instructors, LiveABC practice banks, and peer study groups to help you transition smoothly.' },
         { q: 'Is writing "I like English" enough for my portfolio?', a: 'Based on ColleGo! (018073), go beyond "I like English"! Showcase visual slides, short video edits, AI/VR projects, English speeches, volunteering, or SDGs reflections to really stand out.' },
-        { q: 'How do I choose among the 3 bachelor’s programs?', a: 'Pick 01 Global Management (IBAP) for business & 2+2 dual degrees; 02 Foreign Language Ed. (renaming to EdTech & Language Applications) for bilingual teaching + AI/VR; or 03 Smart Media (IMITA) for video storytelling & data.' }
+        { q: 'How do I choose among the 3 bachelor’s programs?', a: 'Pick 01 Global Management (BIBA) for business & 2+2 dual degrees; 02 Foreign Language Ed. (renaming to EdTech & Language Applications) for bilingual teaching + AI/VR; or 03 Smart Media (IMITA) for video storytelling & data.' }
       ]
     },
     ja: {
@@ -164,16 +164,16 @@ export const NPC_SCENARIOS_I18N = {
     zh: {
       role: '寰宇管理學長',
       tag: '情境：方濟樓 108 室・選課與雙聯諮詢',
-      greeting: '你好，我是寰宇管理（IBAP）的 Marco。剛從方濟樓 108 室開完英文專題會，想了解商管雙聯或出國研修嗎？',
+      greeting: '你好，我是寰宇管理（BIBA）的 Marco。剛從方濟樓 108 室開完英文專題會，想了解商管雙聯或出國研修嗎？',
       choices: [
         { q: '大三真的每個人都會出國研修一年嗎？', a: '是的！我們畢業前須赴非華語大學研修一學年，除了歐美日姊妹校交換，也可以申請美國、德國、英國的 2+2 或 3+1 雙聯學位。' },
         { q: '除了商管，還能跨修什麼領域？', a: '學程設有六大跨領域學分學程，包含國際貿易行銷、永續管理、數位商務與品牌策略，而且是全英語小班授課。' }
       ]
     },
     en: {
-      role: 'IBAP Senior Student',
+      role: 'BIBA Senior Student',
       tag: 'Scene: St. Francis Hall Rm. 108 · Dual Degree Advising',
-      greeting: 'Hey there, I’m Marco from Global Management (IBAP). Just wrapped up an English capstone meeting in Rm. 108—curious about our dual degrees or year abroad?',
+      greeting: 'Hey there, I’m Marco from Global Management (BIBA). Just wrapped up an English capstone meeting in Rm. 108—curious about our dual degrees or year abroad?',
       choices: [
         { q: 'Does everyone really study abroad for a full year?', a: 'Yes! Completing one academic year at a non-Chinese-speaking university is built into graduation—via sister-school exchange or 2+2 / 3+1 dual degrees in the US, Germany, or the UK.' },
         { q: 'What interdisciplinary tracks can we take beyond business?', a: 'We offer 6 cross-disciplinary credit modules—including global trade marketing, sustainability management, digital commerce, and brand strategy—all in small English-taught classes.' }
@@ -182,7 +182,7 @@ export const NPC_SCENARIOS_I18N = {
     ja: {
       role: 'グローバル経営 先輩',
       tag: 'シーン：方済楼 108号室・履修＆ダブルディグリー相談',
-      greeting: 'こんにちは、グローバル経営（IBAP）のMarcoです。108号室で英語プロジェクト会議を終えたところ。海外留学やダブルディグリーに興味がありますか？',
+      greeting: 'こんにちは、グローバル経営（BIBA）のMarcoです。108号室で英語プロジェクト会議を終えたところ。海外留学やダブルディグリーに興味がありますか？',
       choices: [
         { q: '本当に全員が1年間海外の大学で学ぶのですか？', a: 'はい！卒業要件に非中華圏大学での1年間の海外研修が含まれており、交換留学のほか米・独・英の2+2や3+1ダブルディグリーにも挑戦できます。' },
         { q: '経営以外にどんな分野を学べますか？', a: '国際貿易マーケティング、サステナブル経営、デジタルビジネス、ブランド戦略など6つの横断モジュールを英語少人数クラスで履修できます。' }
@@ -191,16 +191,16 @@ export const NPC_SCENARIOS_I18N = {
     ko: {
       role: '글로벌경영 선배',
       tag: '상황: 프란치스코관 108호 · 복수학위 상담',
-      greeting: '안녕하세요, 글로벌경영(IBAP) 전공 Marco입니다. 방금 108호에서 영어 프로젝트 회의를 마쳤어요. 복수학위나 해외 연수가 궁금하신가요?',
+      greeting: '안녕하세요, 글로벌경영(BIBA) 전공 Marco입니다. 방금 108호에서 영어 프로젝트 회의를 마쳤어요. 복수학위나 해외 연수가 궁금하신가요?',
       choices: [
         { q: '정말 모든 학생이 1년 동안 해외 대학에서 수학하나요?', a: '네! 졸업 전 비중국어권 대학 1년 연수가 필수 과정이며, 교환학생뿐만 아니라 미국·독일·영국 2+2 또는 3+1 복수학위도 지원할 수 있습니다.' },
         { q: '경영 외에 어떤 융합 트랙을 들을 수 있나요?', a: '국제무역 마케팅, 지속가능 경영, 디지털 비즈니스, 브랜드 전략 등 6대 융합 학점 트랙을 소규모 영어 강의로 수강합니다.' }
       ]
     },
     vi: {
-      role: 'Sinh viên năm cuối IBAP',
+      role: 'Sinh viên năm cuối BIBA',
       tag: 'Bối cảnh: Phòng 108 Tòa Francis · Tư vấn Bằng kép',
-      greeting: 'Xin chào, mình là Marco ngành Quản trị Toàn cầu (IBAP). Mình vừa họp dự án tiếng Anh ở phòng 108 xong, bạn muốn tìm hiểu bằng kép hay năm du học không?',
+      greeting: 'Xin chào, mình là Marco ngành Quản trị Toàn cầu (BIBA). Mình vừa họp dự án tiếng Anh ở phòng 108 xong, bạn muốn tìm hiểu bằng kép hay năm du học không?',
       choices: [
         { q: 'Có thật là ai cũng đi du học một năm ở nước ngoài không?', a: 'Đúng vậy! Yêu cầu tốt nghiệp gồm 1 năm học tại đại học không nói tiếng Hoa—bạn có thể đi trao đổi hoặc học bằng kép 2+2, 3+1 tại Mỹ, Đức, Anh.' },
         { q: 'Ngoài kinh doanh còn được học liên ngành nào khác không?', a: 'Chương trình có 6 học phần liên ngành gồm marketing quốc tế, quản trị bền vững, thương mại số và chiến lược thương hiệu—học hoàn toàn bằng tiếng Anh.' }
@@ -209,7 +209,7 @@ export const NPC_SCENARIOS_I18N = {
     id: {
       role: 'Senior Manajemen Global',
       tag: 'Situasi: Gedung Francis R. 108 · Konsultasi Gelar Ganda',
-      greeting: 'Halo, aku Marco dari Manajemen Global (IBAP). Baru selesai rapat proyek bahasa Inggris di R. 108—mau tahu soal gelar ganda atau kuliah ke luar negeri?',
+      greeting: 'Halo, aku Marco dari Manajemen Global (BIBA). Baru selesai rapat proyek bahasa Inggris di R. 108—mau tahu soal gelar ganda atau kuliah ke luar negeri?',
       choices: [
         { q: 'Apa benar semua mahasiswa wajib kuliah 1 tahun di luar negeri?', a: 'Benar! Syarat lulus mencakup 1 tahun studi di universitas non-Mandarin—bisa lewat pertukaran pelajar atau gelar ganda 2+2 / 3+1 di AS, Jerman, dan Inggris.' },
         { q: 'Selain bisnis, bidang lintas disiplin apa saja yang tersedia?', a: 'Ada 6 modul lintas disiplin termasuk pemasaran global, manajemen berkelanjutan, bisnis digital, dan strategi merek dalam kelas kecil berbahasa Inggris.' }

@@ -3,14 +3,14 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js?v=19';
-import * as livingMod from './living.js?v=19';
-import * as rpgMod from './rpg.js?v=19';
-import * as featuresMod from './features.js?v=19';
-import { getLang, setLang, t, applyTranslations } from './i18n.js?v=19';
-import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=19';
-import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=19';
-import { initAuthPortal } from './auth-portal.js?v=20';
+import * as sceneMod from './scene.js?v=21';
+import * as livingMod from './living.js?v=21';
+import * as rpgMod from './rpg.js?v=21';
+import * as featuresMod from './features.js?v=21';
+import { getLang, setLang, t, applyTranslations } from './i18n.js?v=21';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=21';
+import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=21';
+import { initAuthPortal } from './auth-portal.js?v=21';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -51,7 +51,7 @@ const NPC_SCENARIOS = {
     tag: '情境：方濟樓 108 室・選課與雙聯諮詢',
     color: '#1e5347',
     voice: 'warm',
-    greeting: '你好，我是寰宇管理（IBAP）的 Marco。剛從方濟樓 108 室開完英文專題會，想了解商管雙聯或出國研修嗎？',
+    greeting: '你好，我是寰宇管理（BIBA）的 Marco。剛從方濟樓 108 室開完英文專題會，想了解商管雙聯或出國研修嗎？',
     choices: [
       { q: '大三真的每個人都會出國研修一年嗎？', a: '是的！我們畢業前須赴非華語大學研修一學年，除了歐美日姊妹校交換，也可以申請美國、德國、英國的 2+2 或 3+1 雙聯學位。' },
       { q: '除了商管，還能跨修什麼領域？', a: '學程設有六大跨領域學分學程，包含國際貿易行銷、永續管理、數位商務與品牌策略，而且是全英語小班授課。' }
@@ -1326,7 +1326,7 @@ function setupMascotGuide() {
     } else if (q.includes('vr') || q.includes('ar') || q.includes('平板') || q.includes('機器人') || q.includes('科技') || q.includes('智慧教室')) {
       ans = '科技支持島整合 VR 教學演示、高中參訪 VR 體驗、AR 眼鏡雙語教學、互動平板智慧教室、全球數位趨勢論壇（AI 應用）與物聯網／教育機器人探索。';
       targetId = 'island-09';
-    } else if (q.includes('管理') || q.includes('雙聯') || q.includes('2+2') || q.includes('3+1') || q.includes('ibap') || q.includes('108')) {
+    } else if (q.includes('管理') || q.includes('雙聯') || q.includes('2+2') || q.includes('3+1') || q.includes('biba') || q.includes('ibap') || q.includes('108')) {
       ans = '寰宇管理學士學位學程位於方濟樓 108 室（分機 19221），採全英語專業授課，畢業前須赴非華語大學研修一學年，並提供美、德、英 2+2／3+1 雙聯學制。';
       targetId = 'island-01';
     } else if (q.includes('外語') || q.includes('教育') || q.includes('cefr') || q.includes('b2') || q.includes('sdgs') || q.includes('gflep') || q.includes('210')) {

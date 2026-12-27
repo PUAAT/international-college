@@ -52,7 +52,7 @@ const ISLAND_CONFIG = {
   'center':    { x: -2.0,  z: 1.5,   elev: 0.45, radius: 6.4, name: '靜宜國際學院島',                       short: '靜宜國際學院島',   nameEn: 'International College', num: 'IC',  code: 'PUIC',  color: '#1e5f53', labelY: 7.9 },
   'island-04': { x: -12.5, z: -18.5, elev: 0.95, radius: 4.3, name: '寰宇管理碩士學位學程島（GMBA）',       short: '寰宇管理碩士島',   nameEn: 'GMBA',                  num: '04',  code: 'GMBA',  color: '#274363', labelY: 6.3 },
   'island-05': { x: 3.5,   z: -22.0, elev: 1.15, radius: 4.3, name: '教育科技碩士學位學程島（GMET）',       short: '教育科技碩士島',   nameEn: 'GMET',                  num: '05',  code: 'GMET',  color: '#3b5d85', labelY: 6.3 },
-  'island-01': { x: 18.0,  z: -11.5, elev: 0.20, radius: 4.5, name: '寰宇管理學士學位學島',                 short: '寰宇管理學島',     nameEn: 'IBAP',                  num: '01',  code: 'IBAP',  color: '#1e5f53', labelY: 6.2 },
+  'island-01': { x: 18.0,  z: -11.5, elev: 0.20, radius: 4.5, name: '寰宇管理學士學位學島',                 short: '寰宇管理學島',     nameEn: 'BIBA',                  num: '01',  code: 'BIBA',  color: '#1e5f53', labelY: 6.2 },
   'island-02': { x: 24.5,  z: 3.5,   elev: 0.05, radius: 4.6, name: '寰宇外語教育學士學位學程島',           short: '寰宇外語教育島',   nameEn: 'GFLEP',                 num: '02',  code: 'GFLEP', color: '#2d6491', labelY: 6.2 },
   'island-03': { x: 16.0,  z: 16.5,  elev: 0.25, radius: 4.4, name: '智慧媒體與創新科技應用學士學位學程島', short: '智慧媒體科技島',   nameEn: 'IMITA',                 num: '03',  code: 'IMITA', color: '#9c453c', labelY: 6.2 },
   'island-06': { x: -24.5, z: -8.5,  elev: 0.40, radius: 4.4, name: '國際交流島',                           short: '國際交流島',       nameEn: 'Global Mobility',       num: '06',  code: '411',   color: '#b55d2b', labelY: 6.6 },

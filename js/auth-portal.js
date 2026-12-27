@@ -22,7 +22,7 @@ let authTabMode = 'login';
 const DEMO_USERS = [
   {
     id: 'demo-s1', email: 'demo-student@pu.edu.tw', display_name: '林采薇（示範學生）',
-    role: 'student', department: '高中參訪生／IBAP 興趣', avatar: 'explorer',
+    role: 'student', department: '高中參訪生／BIBA 興趣', avatar: 'explorer',
     exp: 85, level: 3, visited_islands: ['center', 'island-01', 'island-02', 'island-05', 'island-10'],
     stamps: ['island-01', 'island-05'], found_animals: ['cat', 'squirrel', 'penguin'],
     answered_count: 6, updated_at: new Date().toISOString()
@@ -178,7 +178,7 @@ function renderAuthForm(bodyEl) {
             <label for="auth-dept">所屬或興趣學程</label>
             <select id="auth-dept">
               <option value="高中參訪生">高中參訪生</option>
-              <option value="01 寰宇管理 (IBAP)">01 寰宇管理 (IBAP)</option>
+              <option value="01 寰宇管理 (BIBA)">01 寰宇管理 (BIBA)</option>
               <option value="02 寰宇外語教育 (GFLEP)">02 寰宇外語教育 (GFLEP)</option>
               <option value="03 智慧媒體 (IMITA)">03 智慧媒體 (IMITA)</option>
               <option value="04 寰宇管理碩士 (GMBA)">04 寰宇管理碩士 (GMBA)</option>

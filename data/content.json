@@ -461,7 +461,7 @@
       }
     ],
     "units": [
-      "寰宇管理學士學位學程 (IBAP)",
+      "寰宇管理學士學位學程 (BIBA)",
       "寰宇外語教育學士學位學程 (GFLEP)",
       "智慧媒體與創新科技應用學士學位學程 (IMITA)",
       "寰宇管理碩士學位學程 (GMBA)",
@@ -489,11 +489,11 @@
     {
       "id": "island-01",
       "order": 1,
-      "code": "IBAP",
+      "code": "BIBA",
       "color": "#9b4632",
       "name": "寰宇管理學士學位學島",
       "officialName": "寰宇管理學士學位學程",
-      "nameEn": "Global Management (IBAP)",
+      "nameEn": "Global Management (BIBA)",
       "group": "學士學程",
       "intro": "全英語商管學士學程，大三起可赴歐美日姊妹校研修一年或修讀 2+2、3+1 雙聯學位。",
       "introEn": "English-taught business core with a mandatory full year of overseas study.",
@@ -545,7 +545,7 @@
       ],
       "graduation": "須修畢畢業學分並通過指定英語檢定（如 TOEFL iBT 61／ITP 500、IELTS 5.5 或 TOEIC 600 等，多益須配合出國累計滿一年），完成海外研修一學年，並取得至少 1 張跨領域學分學程證書或校內外競賽初賽通過以上。",
       "careers": "外商與跨國企業管理、國際貿易與全球物流、品牌行銷、財務會計、人力資源。",
-      "landmark": "方濟樓 108 室（紅磚會議廳＋風車＋IBAP 院徽）",
+      "landmark": "方濟樓 108 室（紅磚會議廳＋風車＋BIBA 院徽）",
       "extra": "方濟樓 108 室",
       "link": "https://ibap.pu.edu.tw/",
       "collegeLink": "https://b011.pu.edu.tw/app/index.php",

@@ -88,7 +88,7 @@ export const CAMPUS_UNITS = [
   },
   {
     islandId: 'island-01',
-    unitName: { zh: '01 寰宇管理學士學位學程 (IBAP)', en: '01 Global Management (IBAP)', ja: '01 グローバル経営 (IBAP)', ko: '01 글로벌경영 (IBAP)', vi: '01 Quản trị Toàn cầu (IBAP)', id: '01 Manajemen Global (IBAP)' },
+    unitName: { zh: '01 寰宇管理學士學位學程 (BIBA)', en: '01 Global Management (BIBA)', ja: '01 グローバル経営 (BIBA)', ko: '01 글로벌경영 (BIBA)', vi: '01 Quản trị Toàn cầu (BIBA)', id: '01 Manajemen Global (BIBA)' },
     room: '方濟樓 108 室',
     faculty: [
       { label: { zh: '專任師資', en: 'Full-Time Faculty', ja: '専任教員', ko: '전임교수', vi: 'Giảng viên cơ hữu', id: 'Dosen Tetap' }, url: 'https://ibap.pu.edu.tw/p/404-1095-14149.php?Lang=zh-tw' },
@@ -96,11 +96,11 @@ export const CAMPUS_UNITS = [
       { label: { zh: '行政人員', en: 'Admin Staff', ja: '事務スタッフ', ko: '행정직원', vi: 'Nhân viên hành chính', id: 'Staf Administrasi' }, url: 'https://ibap.pu.edu.tw/p/404-1095-16580.php?Lang=zh-tw' }
     ],
     news: [
-      { label: { zh: 'IBAP 系所公告', en: 'IBAP Announcements', ja: 'IBAP お知らせ', ko: 'IBAP 학과 공지', vi: 'Thông báo IBAP', id: 'Pengumuman IBAP' }, url: 'https://ibap.pu.edu.tw/#cmb_12_0' },
+      { label: { zh: 'BIBA 系所公告', en: 'BIBA Announcements', ja: 'BIBA お知らせ', ko: 'BIBA 학과 공지', vi: 'Thông báo BIBA', id: 'Pengumuman BIBA' }, url: 'https://ibap.pu.edu.tw/#cmb_12_0' },
       { label: { zh: '實習機構公告', en: 'Internship Partners', ja: 'インターン先一覧', ko: '인턴십 기관 공지', vi: 'Đối tác thực tập', id: 'Mitra Magang' }, url: 'https://ibap.pu.edu.tw/p/404-1095-58442.php?Lang=zh-tw' }
     ],
     service: [
-      { label: { zh: 'IBAP 官網與修業資訊', en: 'IBAP Portal & Guidelines', ja: 'IBAP 公式サイト', ko: 'IBAP 공식 사이트', vi: 'Cổng thông tin IBAP', id: 'Portal Resmi IBAP' }, url: 'https://ibap.pu.edu.tw/' }
+      { label: { zh: 'BIBA 官網與修業資訊', en: 'BIBA Portal & Guidelines', ja: 'BIBA 公式サイト', ko: 'BIBA 공식 사이트', vi: 'Cổng thông tin BIBA', id: 'Portal Resmi BIBA' }, url: 'https://ibap.pu.edu.tw/' }
     ]
   },
   {

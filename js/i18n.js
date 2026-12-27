@@ -91,7 +91,7 @@ export const UI_DICT = {
     videoModalTitle: '公式プロモーション動画', videoModalDesc: '静宜大学国際学院・各学科および ColleGo! の公式 YouTube 動画33本を収録。', videoOpenYt: 'YouTubeで開く',
     passportTitle: '探索パスポート', rewardsTitle: 'スタンプ特典', listTitle: '全島ディレクトリ', searchTitle: '学科・キーワード検索', weatherTitle: '台湾リアルタイム天気', sourcesTitle: '情報出典・免責事項',
     islands: {
-      'center': '静宜国際学院島', 'island-01': 'グローバル経営 (IBAP)', 'island-02': '外国語教育 (GFLEP)',
+      'center': '静宜国際学院島', 'island-01': 'グローバル経営 (BIBA)', 'island-02': '外国語教育 (GFLEP)',
       'island-03': 'スマートメディア (IMITA)', 'island-04': 'GMBA 修士課程', 'island-05': 'GMET 教育工学修士',
       'island-06': '411 国際交流', 'island-07': 'ボランティア・奉仕', 'island-08': '語学トレーニング',
       'island-09': 'VR・教育テック', 'island-10': '高校生Q&A島', 'weather': '気象ステーション'
@@ -119,7 +119,7 @@ export const UI_DICT = {
     videoModalTitle: '학과 공식 홍보 영상관', videoModalDesc: '정이대 국제대학, 각 전공 및 ColleGo! 공식 유튜브 영상 33편.', videoOpenYt: 'YouTube에서 열기',
     passportTitle: '탐험 여권', rewardsTitle: '스탬프 보상함', listTitle: '전체 섬 안내', searchTitle: '전공 및 내용 검색', weatherTitle: '대만 실시간 날씨', sourcesTitle: '자료 출처 및 고지',
     islands: {
-      'center': '정이 국제대학섬', 'island-01': '글로벌경영 (IBAP)', 'island-02': '외국어교육 (GFLEP)',
+      'center': '정이 국제대학섬', 'island-01': '글로벌경영 (BIBA)', 'island-02': '외국어교육 (GFLEP)',
       'island-03': '스마트미디어 (IMITA)', 'island-04': 'GMBA 석사', 'island-05': 'GMET 교육공학 석사',
       'island-06': '411 국제교류', 'island-07': '사회봉사', 'island-08': '외국어 훈련',
       'island-09': 'VR·에듀테크', 'island-10': '고교생 Q&A', 'weather': '기상 관측소'
