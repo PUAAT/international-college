@@ -478,7 +478,8 @@ function renderStudentPortal(bodyEl) {
       <button type="button" class="tool-btn primary" id="btn-sync-now">立即同步雲端</button>
       <button type="button" class="tool-btn ghost" id="btn-prof-lb">查看排行榜</button>
       <button type="button" class="tool-btn ghost" id="btn-prof-rewards">集章獎勵室</button>
-      <a class="tool-btn ghost" href="assets/docs/game-guide.pdf" target="_blank" rel="noopener noreferrer">任務說明 PDF</a>
+      <a class="tool-btn ghost" href="assets/docs/user-manual.pdf" target="_blank" rel="noopener noreferrer">完整使用說明書 PDF</a>
+      <a class="tool-btn ghost" href="assets/docs/game-guide.pdf" target="_blank" rel="noopener noreferrer">參數架構 PDF</a>
       <button type="button" class="tool-btn ghost danger" id="btn-logout">登出</button>
     </div>
     <p class="auth-msg" id="sync-status-msg" role="status"></p>
@@ -588,7 +589,8 @@ async function renderTeacherPortal(bodyEl) {
       <div class="profile-actions">
         <button type="button" class="tool-btn primary" id="btn-export-csv">匯出 CSV 報表</button>
         ${sheetUrl ? `<a class="tool-btn ghost" href="${sheetUrl}" target="_blank" rel="noopener noreferrer">管理漂流信試算表 ↗</a>` : ''}
-        <a class="tool-btn ghost" href="assets/docs/game-guide.pdf" target="_blank" rel="noopener noreferrer">任務說明 PDF</a>
+        <a class="tool-btn ghost" href="assets/docs/user-manual.pdf" target="_blank" rel="noopener noreferrer">完整使用說明書 PDF</a>
+      <a class="tool-btn ghost" href="assets/docs/game-guide.pdf" target="_blank" rel="noopener noreferrer">參數架構 PDF</a>
       </div>
     `;
     sub.querySelector('#btn-export-csv').onclick = () => {
