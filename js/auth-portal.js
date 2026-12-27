@@ -21,21 +21,21 @@ let authTabMode = 'login';
 
 const DEMO_USERS = [
   {
-    id: 'demo-s1', email: 'demo-student@pu.edu.tw', display_name: '林采薇（示範學生）',
+    id: 'demo-s1', email: 'explorer01@example.com', display_name: '林采薇（示範學生）',
     role: 'student', department: '高中參訪生／BIBA 興趣', avatar: 'explorer',
     exp: 85, level: 3, visited_islands: ['center', 'island-01', 'island-02', 'island-05', 'island-10'],
     stamps: ['island-01', 'island-05'], found_animals: ['cat', 'squirrel', 'penguin'],
     answered_count: 6, updated_at: new Date().toISOString()
   },
   {
-    id: 'demo-s2', email: 'demo-student2@pu.edu.tw', display_name: '陳宇軒（大一新生）',
+    id: 'demo-s2', email: 'explorer02@example.com', display_name: '陳宇軒（大一新生）',
     role: 'student', department: '03 智慧媒體 (IMITA)', avatar: 'creator',
     exp: 140, level: 3, visited_islands: ['center', 'island-01', 'island-03', 'island-06', 'island-08', 'island-09', 'island-10'],
     stamps: ['island-03', 'island-06', 'island-09'], found_animals: ['cat', 'butterfly', 'duck', 'whale', 'seal'],
     answered_count: 9, updated_at: new Date().toISOString()
   },
   {
-    id: 'demo-t1', email: 'demo-teacher@pu.edu.tw', display_name: '國際學院指導教師（示範）',
+    id: 'demo-t1', email: 'faculty@example.com', display_name: '國際學院指導教師（示範）',
     role: 'teacher', department: '靜宜大學國際學院', avatar: 'scholar',
     exp: 0, level: 1, visited_islands: ['center'], stamps: [], found_animals: [],
     answered_count: 0, updated_at: new Date().toISOString()
@@ -154,8 +154,8 @@ function renderAuthForm(bodyEl) {
     </div>
     <form id="auth-form" class="auth-form">
       <div class="auth-field">
-        <label for="auth-email">電子郵件 Email（Supabase 雲端帳號）</label>
-        <input id="auth-email" type="email" required placeholder="例如 s1131234@o365st.pu.edu.tw">
+        <label for="auth-email">電子郵件 Email</label>
+        <input id="auth-email" type="email" required placeholder="例如 name@example.com">
       </div>
       <div class="auth-field">
         <label for="auth-password">密碼（至少 6 碼）</label>
@@ -188,8 +188,8 @@ function renderAuthForm(bodyEl) {
           </div>
         </div>
         <div class="auth-field" id="teacher-code-wrap" hidden>
-          <label for="auth-invite">教師端邀請碼（由資料庫伺服器端驗證，預設：<code>PUIC2026</code>）</label>
-          <input id="auth-invite" type="text" placeholder="請輸入教師邀請碼">
+          <label for="auth-invite">教師端邀請碼</label>
+          <input id="auth-invite" type="password" placeholder="請輸入系辦提供之教師邀請碼">
         </div>
       ` : ''}
       <p class="auth-msg" id="auth-msg" role="status"></p>

@@ -2706,6 +2706,10 @@ html[data-lang]:not([data-lang="zh"]) .site-title-en {
   gap: 4px;
 }
 
+.auth-field[hidden] {
+  display: none !important;
+}
+
 .auth-field label {
   font-size: 0.8rem;
   font-weight: 600;
