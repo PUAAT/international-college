@@ -3,13 +3,14 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js?v=17';
-import * as livingMod from './living.js?v=17';
-import * as rpgMod from './rpg.js?v=17';
-import * as featuresMod from './features.js?v=17';
-import { getLang, setLang, t, applyTranslations } from './i18n.js?v=17';
-import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=17';
-import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=17';
+import * as sceneMod from './scene.js?v=19';
+import * as livingMod from './living.js?v=19';
+import * as rpgMod from './rpg.js?v=19';
+import * as featuresMod from './features.js?v=19';
+import { getLang, setLang, t, applyTranslations } from './i18n.js?v=19';
+import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=19';
+import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=19';
+import { initAuthPortal } from './auth-portal.js?v=19';
 
 let contentData = null;
 let lastTime = performance.now();
@@ -268,6 +269,7 @@ async function bootstrap() {
   setupToolbarEvents();
   setupVideoModal();
   setupCampusHubModal();
+  initAuthPortal(contentData, rpgMod);
   setupRewardsModal();
   setupLangToggle();
   setupMoreMenu();
@@ -641,6 +643,9 @@ export function openIslandPanel(islandId) {
 
   panel.hidden = false;
   panel.setAttribute('aria-hidden', 'false');
+  // 依主任建議：每次切換開啟新島嶼時，右側資料區自動捲回最上方
+  panel.scrollTop = 0;
+  requestAnimationFrame(() => { panel.scrollTop = 0; });
 }
 
 function setupIslandPanel() {
@@ -660,7 +665,7 @@ function setupIslandPanel() {
     if (styleM && !styleM.hidden) { styleM.hidden = true; return; }
     if (!panel.hidden) { panel.hidden = true; sceneMod.returnToOverview(); }
     closeBubbles();
-    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'campus-hub-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
+    ['weather-panel', 'palette-panel', 'island-list-modal', 'search-modal', 'rpg-passport-panel', 'rewards-modal', 'video-modal', 'campus-hub-modal', 'account-modal', 'bag-modal', 'sources-modal', 'guide-qa-modal', 'rpg-quiz-modal', 'rpg-cert-modal'].forEach(id => {
       const m = document.getElementById(id);
       if (m) m.hidden = true;
     });
