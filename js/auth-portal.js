@@ -242,7 +242,11 @@ function renderAuthForm(bodyEl) {
       const meta = { displayName, role, department, inviteCode };
       try { localStorage.setItem(PENDING_REG_KEY, JSON.stringify(meta)); } catch {}
 
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: 'https://puaat.github.io/international-college/' }
+      });
       if (error) {
         msgEl.textContent = `註冊失敗：${error.message}`;
         return;

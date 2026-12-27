@@ -10,7 +10,7 @@ import * as featuresMod from './features.js?v=21';
 import { getLang, setLang, t, applyTranslations } from './i18n.js?v=21';
 import { getNpcScenario, getExtraResident, getAnimalI18n, getBubbleUI } from './npc-i18n.js?v=21';
 import { CAMPUS_UNITS, getHubUI, getIslandQuickLinks } from './campus-hub.js?v=21';
-import { initAuthPortal } from './auth-portal.js?v=22';
+import { initAuthPortal } from './auth-portal.js?v=23';
 
 let contentData = null;
 let lastTime = performance.now();
