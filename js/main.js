@@ -3,7 +3,7 @@
  * 整合 3D 場景、生活感、RPG 探索、即時氣象、搜尋、分類清單、問答、音效與資料來源。
  */
 import * as THREE from 'three';
-import * as sceneMod from './scene.js?v=25';
+import * as sceneMod from './scene.js?v=26';
 import * as livingMod from './living.js?v=25';
 import * as rpgMod from './rpg.js?v=25';
 import * as featuresMod from './features.js?v=25';

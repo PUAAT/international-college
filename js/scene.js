@@ -2692,7 +2692,8 @@ function tick(dt) {
 // #13 互動彩紙星光爆發粒子
 const _burstSystems = [];
 function spawnBurstParticles(islandId) {
-  if (!scene || isReducedMotion) return;
+  try {
+    if (!scene || reducedMotion) return;
   const cfg = ISLAND_CONFIG[islandId];
   if (!cfg) return;
   const count = 28;
@@ -2713,6 +2714,7 @@ function spawnBurstParticles(islandId) {
   const pts = new THREE.Points(geo, mat);
   scene.add(pts);
   _burstSystems.push({ points: pts, vels, age: 0 });
+  } catch {}
 }
 
 // #14 季節與節慶氛圍切換（snow / sakura / festive）
